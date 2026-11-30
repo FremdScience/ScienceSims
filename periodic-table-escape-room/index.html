@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Periodic Table Escape Room | Fremd Science Simulations</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--line:#2b3a50;--text:#f1f5fb;--muted:#aab9cc;--accent:#70e1d3;--lock:#ef7b72;font-family:Inter,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffe4a0;outline-offset:4px}[hidden]{display:none!important}.skip{position:absolute;top:-100px;background:var(--accent);color:var(--bg);padding:12px;z-index:10}.skip:focus{top:10px}
+header{display:flex;align-items:center;justify-content:space-between;padding:26px clamp(20px,4vw,64px);border-bottom:1px solid var(--line);gap:20px}.brand{display:flex;align-items:center;gap:16px}.element-mark{display:grid;border:1px solid var(--accent);color:var(--accent);width:54px;height:60px;text-align:center;font-size:28px;font-weight:650;border-radius:5px}.element-mark small{font-size:9px;padding-top:4px;letter-spacing:1px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:1.9px;color:var(--muted);margin:0 0 8px}h1{font-size:clamp(17px,2.1vw,25px);letter-spacing:-.7px;margin:0;font-weight:650}.clock{display:grid;text-align:right;flex-shrink:0}.clock #timer{font:27px ui-monospace,Consolas,monospace;color:var(--accent);font-variant-numeric:tabular-nums}.clock .eyebrow{font-size:9px}
+main{max-width:1440px;padding:30px clamp(20px,4vw,64px) 18px;margin:auto}.progress-heading{display:flex;justify-content:space-between;gap:12px;font-size:12px}.muted{color:var(--muted)}progress{appearance:none;width:100%;height:4px;display:block;margin:12px 0 22px;border:0;border-radius:4px;background:var(--line)}progress::-webkit-progress-bar{background:var(--line);border-radius:4px}progress::-webkit-progress-value{background:var(--accent);border-radius:4px}progress::-moz-progress-bar{background:var(--accent)}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:25px}.nav-lock{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;border:1px solid var(--line);background:#101a2a;color:var(--text);border-radius:8px;font-size:13px}.nav-lock[aria-current=step]{border-color:var(--accent);background:#142c34}.nav-lock .number{font:12px ui-monospace,monospace;color:var(--muted)}.nav-lock .nav-state{font-size:10px;display:block;color:var(--muted);margin-top:3px}.nav-lock.solved .number,.nav-lock.solved .nav-state{color:var(--accent)}.nav-lock:disabled{opacity:.7}
+.workspace{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:490px}.stage{display:flex;flex-direction:column;position:relative;min-height:490px;background:radial-gradient(ellipse at 50% 48%,#263348 0%,#121d2d 62%,#101927 100%)}.stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#96c5d106 1px,transparent 1px),linear-gradient(90deg,#96c5d106 1px,transparent 1px);background-size:36px 36px;pointer-events:none}.stage-top,.stage-bottom{position:relative;padding:24px 28px;display:flex;justify-content:space-between;align-items:center;gap:10px}.stage-top .eyebrow{margin:0}.badge{border:1px solid #506076;border-radius:20px;padding:6px 10px;font-size:9px;letter-spacing:1.4px}.badge.open{color:var(--accent);border-color:var(--accent)}#visual{position:relative;min-height:290px;flex:1;display:grid;place-items:center}#visual canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}#fallback-lock{position:relative;width:210px;height:270px;filter:drop-shadow(0 20px 20px #0007)}.shackle{position:absolute;width:126px;height:152px;top:0;left:42px;border:19px solid #bac8d7;border-bottom:0;border-radius:65px 65px 0 0;background:transparent;box-shadow:inset 4px 0 0 #627185;transition:transform .7s;transform-origin:90% 90%}.lock-body{position:absolute;bottom:0;width:210px;height:160px;border-radius:17px;background:linear-gradient(120deg,color-mix(in srgb,var(--lock),white 15%),var(--lock) 60%,color-mix(in srgb,var(--lock),black 35%));border:1px solid #ffffff44;padding:26px 22px;text-align:center;box-shadow:inset -8px -5px 0 #0002}.lock-body #lock-display{font:25px ui-monospace,Consolas,monospace;letter-spacing:4px;background:#101821;border:3px solid #374454;border-radius:5px;padding:8px 2px;color:#e6f9f6;white-space:nowrap}.lock-body span{font-size:7px;letter-spacing:2px;color:#111d2b}.lock-detail{color:#172536;padding:12px 0 3px;font-size:15px}.stage.solved .shackle{transform:translateY(-24px) rotate(25deg)}.stage-bottom{flex-direction:column;gap:14px;font-size:12px;color:var(--muted);padding-top:16px}.stage-bottom .eyebrow{font-size:8px;margin:0;color:#899eb9}.challenge{background:var(--panel);padding:32px;min-width:0;border-left:1px solid var(--line)}h2{font-size:30px;line-height:1.16;letter-spacing:-.8px;margin:8px 0 24px}.clue{border-left:2px solid var(--accent);padding:4px 0 4px 17px;margin-bottom:26px}.clue p{font-size:14px;color:#d5dfeb;line-height:1.7;margin:8px 0 0;white-space:pre-line}.clue .eyebrow{color:var(--accent);font-size:9px}label{display:block;font-size:13px;font-weight:600}.helper{font-size:12px;line-height:1.6;color:var(--muted);margin:8px 0 12px}input{display:block;width:100%;min-width:0;font:25px ui-monospace,Consolas,monospace;letter-spacing:6px;padding:15px;border:1px solid #46566e;border-radius:7px;background:#0b1422;color:var(--text);text-align:center;text-transform:uppercase}input[aria-invalid=true]{border-color:#ff9b9b}.primary,.secondary{border-radius:7px;font-weight:650;font-size:13px;min-height:44px;padding:12px 18px}.primary{border:1px solid var(--accent);background:var(--accent);color:#0b252b}.primary:hover{background:#a4f1e7}.primary:disabled:hover{background:var(--accent)}#unlock{margin-top:14px;width:100%}.secondary{border:1px solid #4b6079;color:var(--text);background:transparent}.secondary:hover{background:#ffffff0c}#hidden-clue{width:100%;margin:-8px 0 24px}#feedback{min-height:22px;font-size:12px;line-height:1.6;margin:14px 0 0}#feedback.error{color:#ffadad}#feedback.success{color:var(--accent)}.dpad{display:grid;grid-template-columns:repeat(3,48px);justify-content:center;gap:7px;margin:17px 0}.dpad button{font-size:24px;color:var(--text);background:#20324b;border:1px solid #536781;border-radius:7px;min-height:44px}.dpad button:first-child{grid-column:2}.dpad button:nth-child(2){grid-row:2;grid-column:1}.dpad button:nth-child(3){grid-row:2;grid-column:2}.dpad button:nth-child(4){grid-row:2;grid-column:3}.sequence-actions{display:flex;gap:8px}.sequence-actions button{flex:1;font-size:12px;padding:10px 8px}footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted);padding:18px 0;line-height:1.7}.text-button{border:0;background:none;color:#c1cddd;text-decoration:underline;padding:7px}footer .text-button{margin-left:auto}dialog{background:#132136;color:var(--text);border:1px solid #48627a;border-radius:16px;padding:36px;width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 30px 120px #0008}dialog::backdrop{background:#050c16dc;backdrop-filter:blur(7px)}dialog h2{font-size:34px;margin-top:12px}dialog p,blockquote{font-size:14px;line-height:1.8;color:#c4d2e4}dialog>.primary{width:100%;margin-top:12px}blockquote{margin:0;padding:0 0 0 18px;border-left:2px solid var(--accent);font-style:italic}.finish-time{font:42px ui-monospace,Consolas,monospace;color:var(--accent);margin:25px 0}.success-note{color:var(--accent)}.dialog-actions{display:flex;gap:10px;margin-top:24px}.dialog-actions button{flex:1}
+@media(min-width:1500px){main{padding-top:40px}.workspace{min-height:560px}.challenge{padding:42px}.stage{min-height:560px}}
+@media(max-width:850px){header{padding:20px}.element-mark{display:none}main{padding:22px 20px}.workspace{grid-template-columns:1fr 1fr}.challenge{padding:24px}.stage-top{padding:22px 18px}.nav-lock{padding:12px 10px;gap:8px;font-size:12px}.progress-heading .muted{display:none}}
+@media(max-width:620px){header{gap:12px}.brand .eyebrow{font-size:8px;letter-spacing:1px}h1{font-size:18px;max-width:220px}.clock #timer{font-size:22px}.clock .eyebrow{font-size:8px;letter-spacing:1px}main{padding:20px 14px}.workspace{grid-template-columns:1fr}.stage{min-height:280px}.stage-top{padding:16px 20px}#visual{min-height:180px}#fallback-lock{transform:scale(.64);height:260px;margin:-40px 0}.stage-bottom{padding:12px 16px 18px}.stage-bottom .eyebrow{display:none}.challenge{border-left:0;border-top:1px solid var(--line);padding:26px 22px}nav{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}.nav-lock{min-height:58px}h2{font-size:28px}footer{gap:6px}footer>span:first-child{width:100%}footer .text-button{margin-left:0;padding-left:0}#save-status{margin-left:auto}dialog{padding:28px}dialog h2{font-size:29px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Instrument-panel finish: restrained cyan light, precision borders, readable type. */
+:root{--bg:#080f1b;--panel:#111e30;--line:#293e55;--accent:#78ece0}
+body{min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#14374b66,transparent 48%),radial-gradient(ellipse at 95% 80%,#16234f55,transparent 45%),var(--bg)}
+header{position:relative;background:linear-gradient(100deg,#101f30e8,#0b1422e8);box-shadow:0 8px 40px #0002}
+header::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),#7bb8ff,transparent);opacity:.8}
+.brand .eyebrow{color:#92b9c9}.element-mark{background:linear-gradient(140deg,#76e2dd1a,#76e2dd03);box-shadow:inset 0 0 20px #66ffdd08,0 0 20px #66ffdd08;border-radius:8px;font:650 25px ui-monospace,Consolas,monospace}
+.element-mark small{font-family:"Segoe UI",sans-serif;letter-spacing:2px}.clock{border:1px solid #345166;background:#060e19;padding:10px 18px;border-radius:8px;box-shadow:inset 0 1px 10px #0005}.clock #timer{text-shadow:0 0 18px #66e6dc40}.clock .eyebrow{color:#9ab3c6}
+.progress-heading{font-size:12px}.progress-heading>span:first-child{font-weight:650;color:#d4e9ee}progress{height:3px;box-shadow:0 0 14px #6ef5da12}
+.nav-lock{position:relative;transition:border-color .18s,background .18s,box-shadow .18s;background:linear-gradient(120deg,#142235,#0c1725);border-color:#2b4058;min-height:65px}
+.nav-lock:not(:disabled):hover{border-color:#5b879d;background:#172c3f}.nav-lock[aria-current=step]{border-color:#65bdbb;background:linear-gradient(110deg,#1a3e46,#122733);box-shadow:inset 0 1px 0 #b6ffff14,0 0 20px #66ddcc09}
+.nav-lock[aria-current=step]::after{content:"";position:absolute;bottom:-1px;left:18px;width:35px;height:2px;background:var(--accent);box-shadow:0 0 12px #77ffee80}
+.nav-lock .number{display:grid;place-items:center;min-width:29px;height:29px;border:1px solid #3d5569;border-radius:6px;background:#080f1b66;color:#b3c8d7;font-size:11px}.nav-lock[aria-current=step] .number{border-color:#65bdbb;color:var(--accent)}.nav-lock.solved .number{background:#163a37;border-color:#4b9e8d;color:#a5ffe2}.nav-lock .nav-state{margin-top:5px;font-size:10px}
+.workspace{border-color:#365168;box-shadow:0 28px 70px #0004,0 0 0 5px #101c2b80;border-radius:12px}
+.stage{isolation:isolate;background:radial-gradient(ellipse at 50% 44%,#254452aa,transparent 58%),linear-gradient(150deg,#132637,#0b1625 80%)}
+.stage::before{background-image:linear-gradient(#78d6e40a 1px,transparent 1px),linear-gradient(90deg,#78d6e40a 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(ellipse,#000,transparent 85%)}
+.stage::after{content:"";position:absolute;inset:12px;z-index:-1;pointer-events:none;background:linear-gradient(#5c99a8,#5c99a8) top left/18px 1px no-repeat,linear-gradient(#5c99a8,#5c99a8) top left/1px 18px no-repeat,linear-gradient(#5c99a8,#5c99a8) bottom right/18px 1px no-repeat,linear-gradient(#5c99a8,#5c99a8) bottom right/1px 18px no-repeat;opacity:.65}
+.stage-top{padding-bottom:12px}.stage-top .eyebrow{color:#a4c1d0;font-family:ui-monospace,Consolas,monospace;font-weight:500;font-size:10px}
+.badge{display:flex;align-items:center;gap:7px;background:#07111c88;border-color:#416077;color:#c9dce8;font:10px ui-monospace,Consolas,monospace}.badge::before{content:"";height:5px;width:5px;border-radius:50%;background:#e9bd81;box-shadow:0 0 8px #e9bd8155}.badge.open::before{background:#78ece0;box-shadow:0 0 10px #78ece088}
+#visual{isolation:isolate}#visual canvas{z-index:1;touch-action:none;cursor:grab;outline-offset:-5px}#visual canvas.dragging{cursor:grabbing}#visual canvas:focus-visible{outline:2px solid #a3eee2;outline-offset:-8px;border-radius:12px}
+.reticle{position:absolute;left:50%;top:50%;width:min(330px,78%);aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid #76b7c519;border-radius:50%;pointer-events:none;z-index:-1;box-shadow:0 0 0 30px #70b1c104,0 0 0 31px #76b7c50a}
+.reticle::before{content:"";position:absolute;inset:15%;border:1px dashed #76b7c526;border-radius:50%}.reticle::after{content:"";position:absolute;inset:-9%;background:linear-gradient(#7fbacc44,#7fbacc44) top center/1px 12px no-repeat,linear-gradient(#7fbacc44,#7fbacc44) bottom center/1px 12px no-repeat,linear-gradient(#7fbacc44,#7fbacc44) center left/12px 1px no-repeat,linear-gradient(#7fbacc44,#7fbacc44) center right/12px 1px no-repeat}
+.stage-bottom{gap:13px;padding-top:8px}.stage-bottom>span:first-of-type{font-size:11px;color:#b2cad8}.stage-bottom>.eyebrow{color:#829faf}
+.view-controls{display:flex;align-items:center;gap:3px;max-width:100%;padding:5px;border:1px solid #37536a;border-radius:9px;background:#091422df;box-shadow:0 8px 24px #0003;z-index:2}
+.view-controls button{display:grid;place-items:center;min-width:40px;min-height:40px;padding:6px;border:1px solid transparent;border-radius:5px;background:transparent;color:#d0e9ed;font-size:23px;line-height:1;transition:background .15s,border-color .15s}.view-controls button:hover{background:#234452;border-color:#4b7b8e;color:#b3fff4}.view-controls .reset-view{padding:7px 10px;min-width:auto;font-size:10px;font-weight:650;letter-spacing:.3px}.control-divider{width:1px;height:18px;background:#2e465c;margin:0 3px}
+.challenge{position:relative;background:linear-gradient(140deg,#15253a,#101d2e 75%);border-color:#365168}.challenge::before{content:"";position:absolute;left:32px;right:32px;top:0;height:1px;background:linear-gradient(90deg,#7ee6df80,transparent)}
+.challenge>.eyebrow{color:#8bb2c4;font-size:9px}.challenge h2{font-weight:620;font-size:32px;letter-spacing:-1px;margin-top:10px}.clue{background:#08152555;border:1px solid #30475c;border-left:2px solid #66c9c5;padding:15px 17px;border-radius:0 7px 7px 0}.clue .eyebrow{letter-spacing:1.5px;color:#a2d9d8}.clue p{font-size:13px;line-height:1.8}
+input{background:linear-gradient(180deg,#060e19,#0b1827);border-color:#466177;box-shadow:inset 0 3px 12px #0003;color:#c8fff4;text-shadow:0 0 15px #67f5df22;min-height:63px;font-size:27px}input::placeholder{color:#658094;opacity:1;text-shadow:none}input:focus{border-color:#7ee6df}
+.primary{background:linear-gradient(110deg,#8aeee0,#61cfcf);border-color:#9af3e6;box-shadow:inset 0 1px 0 #ffffff44,0 5px 18px #3bb8b518;letter-spacing:.3px;transition:box-shadow .18s,filter .18s}.primary:hover{background:linear-gradient(110deg,#adfff1,#80e8e3);box-shadow:0 5px 25px #3bb8b530}.primary:active{filter:brightness(.94)}.primary:disabled{box-shadow:none}
+.secondary{border-color:#466278;background:#09162555}.secondary:hover{background:#1c3448}.dpad button{background:linear-gradient(140deg,#264258,#182c40);border-color:#4c6e85}.dpad button:not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
+dialog{background:radial-gradient(ellipse at top left,#1d3a4c66,transparent 65%),#101f31;border-color:#4a7389;box-shadow:0 40px 140px #0009,inset 0 1px 0 #a1e8e81a}dialog .eyebrow{color:#8ee6df}dialog::backdrop{background:#050d18df}dialog h2{font-weight:620}.finish-time{text-shadow:0 0 35px #73eadc33}
+@media(max-width:850px){.challenge h2{font-size:28px}.clock{padding:8px 13px}}
+@media(max-width:620px){.clock{padding:8px 10px}.clock .eyebrow{font-size:7px}.stage{min-height:360px}#visual{min-height:220px}.stage-top{padding-bottom:8px}.stage-bottom{padding-bottom:20px;gap:11px}.challenge::before{left:22px;right:22px}.view-controls{padding:4px}.view-controls button{min-width:38px;min-height:40px}.reticle{width:210px}.nav-lock{min-height:65px}.brand .eyebrow{max-width:210px;line-height:1.5}.workspace{box-shadow:0 20px 50px #0004}header{padding:18px 16px}}
+
+/* Each lock is a separate instrument module, with a shared readable layout. */
+:root{--accent:#ffb1a6;--accent-rgb:255,140,123}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(var(--accent-rgb),.11),transparent 48%),radial-gradient(ellipse at 95% 80%,rgba(var(--accent-rgb),.045),transparent 45%),var(--bg)}
+header::before{background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.brand .eyebrow{color:color-mix(in srgb,var(--accent),#aab9cc 55%)}.element-mark{background:linear-gradient(140deg,rgba(var(--accent-rgb),.13),rgba(var(--accent-rgb),.015));box-shadow:inset 0 0 20px rgba(var(--accent-rgb),.04),0 0 20px rgba(var(--accent-rgb),.04)}
+.clock{border-color:color-mix(in srgb,var(--accent),#22384c 75%)}.clock #timer{text-shadow:0 0 18px rgba(var(--accent-rgb),.25)}
+.nav-lock .number{border-color:color-mix(in srgb,var(--nav-accent),#2b4058 65%);color:var(--nav-accent)}
+.nav-lock:not(:disabled):hover{border-color:var(--nav-accent);background:color-mix(in srgb,var(--nav-accent) 9%,#101b2c)}
+.nav-lock[aria-current=step]{border-color:var(--accent);background:linear-gradient(110deg,rgba(var(--accent-rgb),.15),#122333);box-shadow:inset 0 1px 0 rgba(var(--accent-rgb),.09),0 0 20px rgba(var(--accent-rgb),.035)}
+.nav-lock[aria-current=step]::after{box-shadow:0 0 12px rgba(var(--accent-rgb),.5)}.nav-lock[aria-current=step] .number{border-color:var(--accent)}
+.nav-lock.solved .number{background:color-mix(in srgb,var(--nav-accent) 12%,#10232b);border-color:color-mix(in srgb,var(--nav-accent) 55%,#243649);color:var(--nav-accent)}.nav-lock.solved .nav-state{color:var(--nav-accent)}
+.workspace{border-color:color-mix(in srgb,var(--accent) 22%,#263e53)}
+.stage{background:radial-gradient(ellipse at 50% 44%,rgba(var(--accent-rgb),.13),transparent 60%),linear-gradient(150deg,#132334,#0b1625 80%)}
+.stage::before{background-image:linear-gradient(rgba(var(--accent-rgb),.055) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--accent-rgb),.055) 1px,transparent 1px)}
+.stage::after{background:linear-gradient(var(--accent),var(--accent)) top left/18px 1px no-repeat,linear-gradient(var(--accent),var(--accent)) top left/1px 18px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom right/18px 1px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom right/1px 18px no-repeat;opacity:.4}
+.badge::before{background:var(--accent);box-shadow:0 0 8px rgba(var(--accent-rgb),.3)}.badge.open{color:#a1f7ce;border-color:#68bd98}.badge.open::before{background:#8ce9b9;box-shadow:0 0 10px #8ce9b966}
+.reticle{border-color:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 30px rgba(var(--accent-rgb),.015),0 0 0 31px rgba(var(--accent-rgb),.04)}.reticle::before{border-color:rgba(var(--accent-rgb),.19)}.reticle::after{background:linear-gradient(var(--accent),var(--accent)) top center/1px 12px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom center/1px 12px no-repeat,linear-gradient(var(--accent),var(--accent)) center left/12px 1px no-repeat,linear-gradient(var(--accent),var(--accent)) center right/12px 1px no-repeat;opacity:.3}
+[data-theme=valence] .reticle::before{inset:11%;border-style:solid;box-shadow:inset 0 0 0 15px rgba(var(--accent-rgb),.015)}
+[data-theme=word] .stage::before{background-image:radial-gradient(rgba(var(--accent-rgb),.19) 1px,transparent 1px);background-size:23px 23px}
+[data-theme=word] .reticle{border-radius:20px;transform:translate(-50%,-50%) rotate(45deg);width:min(250px,62%)}
+[data-theme=word] .reticle::before{border-radius:12px;inset:12%;border-style:dashed}
+[data-theme=digit] .stage::before{background-size:20px 20px}
+[data-theme=digit] .reticle{border-radius:8px;box-shadow:0 0 0 15px rgba(var(--accent-rgb),.02),0 0 0 16px rgba(var(--accent-rgb),.07)}
+[data-theme=digit] .reticle::before{border-radius:3px;border-style:dashed;inset:8%}
+[data-theme=directional] .stage::before{background-image:repeating-linear-gradient(45deg,rgba(var(--accent-rgb),.035) 0 1px,transparent 1px 28px);background-size:auto}
+[data-theme=directional] .reticle::before{inset:10%;border-style:dashed;transform:rotate(45deg)}
+[data-theme=directional] .reticle::after{transform:rotate(45deg);opacity:.55}
+.view-controls{border-color:color-mix(in srgb,var(--accent) 25%,#263e53)}.view-controls button:hover{background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.5);color:var(--accent)}#visual canvas:focus-visible{outline-color:var(--accent)}
+.challenge{background:linear-gradient(140deg,rgba(var(--accent-rgb),.045),transparent 75%),#101d2e;border-color:color-mix(in srgb,var(--accent) 22%,#263e53)}.challenge::before{background:linear-gradient(90deg,var(--accent),transparent);opacity:.5}.challenge>.eyebrow{color:color-mix(in srgb,var(--accent),#aab9cc 50%)}
+.clue{border-left-color:var(--accent)}.clue .eyebrow{color:var(--accent)}input{color:color-mix(in srgb,var(--accent),white 40%);text-shadow:0 0 15px rgba(var(--accent-rgb),.1)}input:focus{border-color:var(--accent)}
+.primary{background:linear-gradient(110deg,var(--accent),color-mix(in srgb,var(--accent),#163744 17%));border-color:color-mix(in srgb,var(--accent),white 22%);box-shadow:inset 0 1px 0 #ffffff44,0 5px 18px rgba(var(--accent-rgb),.08)}.primary:hover{background:linear-gradient(110deg,color-mix(in srgb,var(--accent),white 20%),var(--accent));box-shadow:0 5px 25px rgba(var(--accent-rgb),.15)}.primary:disabled:hover{background:var(--accent)}
+dialog{background:radial-gradient(ellipse at top left,rgba(var(--accent-rgb),.1),transparent 65%),#101f31;border-color:color-mix(in srgb,var(--accent) 40%,#294357)}dialog .eyebrow{color:var(--accent)}.finish-time{text-shadow:0 0 35px rgba(var(--accent-rgb),.2)}
+@media(max-width:620px){[data-theme=word] .reticle{width:170px}}
+
+/* ---- Countdown, penalties, reward tiles, iPad touch ---- */
+button,.dpad button,.nav-lock{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.element-mark{font-family:"Segoe UI",Inter,sans-serif;font-weight:700;line-height:1}
+.element-mark small{text-align:left;padding:5px 0 3px 6px;font-weight:600}
+.clock{position:relative;transition:border-color .3s,background .3s}
+.clock.warning #timer{color:#ffd27a;text-shadow:0 0 18px #ffb84a55}
+.clock.warning{border-color:#a6803c}
+.clock.overtime{border-color:#c95b5b;background:#1e0b10}
+.clock.overtime #timer{color:#ff8a8a;text-shadow:0 0 18px #ff5a5a55}
+.clock.overtime .eyebrow{color:#ff9d9d}
+#penalty-flash{position:absolute;right:14px;bottom:-26px;font:700 15px ui-monospace,Consolas,monospace;color:#ff8a8a;opacity:0;pointer-events:none}
+#penalty-flash.show{animation:penalty 1.6s ease-out}
+@keyframes penalty{0%{opacity:0;transform:translateY(-8px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(6px)}}
+.timeup{margin:0 0 20px;padding:14px 18px;border:1px solid #c95b5b;border-radius:10px;background:linear-gradient(100deg,#3a1219,#1b0d14);color:#ffd6d6;font-size:15px;text-align:center;animation:timeup 2.4s ease-in-out infinite}
+.timeup strong{color:#ff9d9d;margin-right:6px}
+@keyframes timeup{50%{box-shadow:0 0 24px #ff5a5a40}}
+input.directional{letter-spacing:4px}
+input.directional::placeholder{font:600 14px Inter,"Segoe UI",sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+.rules{margin:0 0 18px;padding-left:20px;font-size:14px;line-height:1.7;color:#c4d2e4}
+.rules li{margin-bottom:6px}
+#riddle{margin-bottom:10px}
+#penalty-note{margin:-14px 0 14px}
+/* Win screen */
+#win{width:min(760px,calc(100% - 32px));text-align:center}
+#win h2{font-size:44px;margin:8px 0 6px}
+#win .finish-time{font-size:52px;margin:16px 0 18px}
+#credit{font-size:17px;color:#e8f0fa}
+.reward{margin:6px 0 10px}
+.tiles{display:flex;justify-content:center;gap:10px;margin:12px 0;flex-wrap:nowrap}
+.tile{position:relative;display:flex;flex-direction:column;width:76px;height:92px;border:3px solid;color:#111;border-radius:3px;box-shadow:0 0 16px #ffffff40;animation:tile-in .5s cubic-bezier(.2,1.4,.4,1) both}
+.tile b{position:absolute;top:4px;left:6px;font-size:13px}
+.tile span{font:700 38px/1 "Segoe UI",Inter,sans-serif;margin-top:22px}
+.tile i{font-style:normal;font-size:10px;margin-top:auto;margin-bottom:6px}
+.t-blue{background:#a1c9f4;border-color:#729fcf}.t-yellow{background:#ffeb3b;border-color:#fbc02d}.t-green{background:#a5d6a7;border-color:#66bb6a}.t-pink{background:#f48fb1;border-color:#ec407a}
+.tiles:nth-child(1) .tile:nth-child(1){animation-delay:.2s}.tiles:nth-child(1) .tile:nth-child(2){animation-delay:.3s}.tiles:nth-child(1) .tile:nth-child(3){animation-delay:.4s}.tiles:nth-child(1) .tile:nth-child(4){animation-delay:.5s}
+.tiles:nth-child(2) .tile:nth-child(1){animation-delay:.7s}.tiles:nth-child(2) .tile:nth-child(2){animation-delay:.8s}.tiles:nth-child(2) .tile:nth-child(3){animation-delay:.9s}.tiles:nth-child(2) .tile:nth-child(4){animation-delay:1s}.tiles:nth-child(2) .tile:nth-child(5){animation-delay:1.1s}
+@keyframes tile-in{from{opacity:0;transform:scale(.4) rotate(-8deg)}to{opacity:1;transform:none}}
+#win .success-note{font-size:22px;font-weight:700;color:#7dff9a;text-shadow:0 0 14px #3dff6a55;margin:18px 0 6px}
+#win.early{border-color:#d9c06a;box-shadow:0 0 80px #ffd75a30,0 40px 140px #0009}
+@media(max-width:620px){
+  .tiles{gap:6px}.tile{width:52px;height:64px;border-width:2px}.tile span{font-size:24px;margin-top:16px}.tile b{font-size:9px;top:2px;left:4px}.tile i{font-size:7px;margin-bottom:4px}
+  #win h2{font-size:34px}#win .finish-time{font-size:40px}
+  #penalty-flash{bottom:-22px}
+}
+/* Touch screens keep :hover "stuck" on the last tapped button; neutralize it. */
+@media(hover:none){.dpad button:not(:disabled):hover{border-color:#4c6e85;color:var(--text)}.nav-lock:not(:disabled):hover{border-color:#2b4058}.nav-lock[aria-current=step]:hover{border-color:var(--accent)}.secondary:hover{background:#09162555}.view-controls button:hover{background:transparent;border-color:transparent;color:#d0e9ed}}
+/* Confetti on the win screen */
+#win{position:relative;overflow-x:hidden}
+#confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#confetti i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;opacity:0;animation:confetti 3s ease-in forwards}
+#win>*:not(#confetti){position:relative;z-index:1}
+@keyframes confetti{0%{opacity:1;transform:translate(0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(var(--drift),720px) rotate(var(--spin))}}
+#finished-at{margin:14px 0 0}
+
+footer .hub-link{margin-left:0;padding-left:0}
+</style>
+<!-- Optional enhancement. The game works without this library or WebGL. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#challenge">Skip to lock controls</a>
+<header>
+  <div class="brand"><span class="element-mark" aria-hidden="true"><small>99</small>Es</span><div><p class="eyebrow">CHEMISTRY · ESCAPE CHALLENGE</p><h1>Periodic Table Escape Room</h1></div></div>
+  <div class="clock" id="clock"><span class="eyebrow" id="clock-label">TIME REMAINING</span><span id="timer" role="timer" aria-label="Time remaining">40:00</span><span id="penalty-flash" aria-hidden="true"></span></div>
+</header>
+<main id="game">
+  <div id="timeup" class="timeup" role="status" hidden><strong>Time’s up!</strong> Keep working. You can still escape!</div>
+  <section class="progress-panel" aria-label="Your progress">
+    <div class="progress-heading"><span id="progress-text">0 of 4 locks opened</span><span class="muted" id="progress-hint">Start with Valence. Then choose your path.</span></div>
+    <progress id="progress" max="4" value="0" aria-label="Locks opened"></progress>
+    <nav id="locks" aria-label="Choose a lock"></nav>
+  </section>
+  <div class="workspace">
+    <section class="stage" aria-label="Interactive lock viewer">
+      <div class="stage-top"><span class="eyebrow" id="stage-label">LOCK 01 / 04</span><span id="stage-status" class="badge">LOCKED</span></div>
+      <div id="visual"><div class="reticle" aria-hidden="true"></div><div id="fallback-lock" aria-hidden="true"><div class="shackle"></div><div class="lock-body"><div id="lock-display">•••</div><div class="lock-detail">● &nbsp; ● &nbsp; ●</div></div></div></div>
+      <div class="stage-bottom">
+        <div id="view-controls" class="view-controls" role="group" aria-label="3D view controls" hidden>
+          <button type="button" id="rotate-left" aria-label="Rotate lock left" title="Rotate left">↶</button><button type="button" id="rotate-right" aria-label="Rotate lock right" title="Rotate right">↷</button><span class="control-divider" aria-hidden="true"></span><button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button><button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button><span class="control-divider" aria-hidden="true"></span><button type="button" id="reset-view" class="reset-view" title="Reset orientation and zoom">Reset view</button>
+        </div>
+        <span id="visual-caption">Find the combination. Open the lock.</span><span class="eyebrow">FOUR LOCKS. ONE WAY OUT.</span>
+      </div>
+    </section>
+    <section id="challenge" class="challenge" tabindex="-1" aria-labelledby="lock-title">
+      <p id="challenge-step" class="eyebrow">YOUR FIRST CHALLENGE</p><h2 id="lock-title">Valence Lock</h2>
+      <div class="clue" id="clue-box"><span class="eyebrow">CLUE</span><p id="clue-text"></p></div>
+      <button id="hidden-clue" class="secondary" hidden>Read the hidden clue again</button>
+      <form id="code-form" novalidate>
+        <label for="code" id="code-label">3-digit combination</label><p class="helper" id="input-help"></p>
+        <input id="code" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-describedby="input-help feedback">
+        <div id="directions" hidden>
+          <div class="dpad" role="group" aria-label="Enter directions"><button type="button" data-dir="U" aria-label="Up">↑</button><button type="button" data-dir="L" aria-label="Left">←</button><button type="button" data-dir="D" aria-label="Down">↓</button><button type="button" data-dir="R" aria-label="Right">→</button></div>
+          <div class="sequence-actions"><button type="button" id="undo" class="secondary">Undo last</button><button type="button" id="clear" class="secondary">Clear sequence</button></div>
+        </div>
+        <button id="unlock" class="primary" type="submit">Unlock →</button>
+        <p id="feedback" role="status" aria-live="polite"></p>
+      </form>
+      <button id="next" class="secondary" hidden>Choose the next lock →</button>
+    </section>
+  </div>
+  <footer><a class="text-button hub-link" href="../">← All simulations</a><span>Use the physical clues at your station to solve each combination.</span><button id="restart" class="text-button">Start over</button><span id="save-status" class="muted"></span></footer>
+</main>
+<dialog id="welcome" aria-labelledby="welcome-title"><p class="eyebrow">YOUR MISSION</p><h2 id="welcome-title">Four locks.<br>Put your chemistry to work.</h2><p>Gather your team and the physical clues at your lab station. Solve the Valence Lock first to reveal a hidden clue and open the other three challenges.</p><ul class="rules"><li>You have <strong>40 minutes</strong>. The clock starts when you tap <strong>Begin challenge</strong>.</li><li>Each wrong combination adds <strong>10 seconds</strong> to your time, so think before you guess!</li><li>If time runs out, keep working. You can still escape.</li></ul><button id="begin" class="primary">Begin challenge →</button></dialog>
+<dialog id="clue-dialog" aria-labelledby="clue-title"><p class="eyebrow">VALENCE LOCK OPENED</p><h2 id="clue-title">A hidden clue appears.</h2><blockquote id="riddle"></blockquote><p class="helper">You can reopen this clue from the Valence Lock.</p><button id="continue" class="primary">Choose your next lock →</button></dialog>
+<dialog id="win" aria-labelledby="win-title"><div id="confetti" aria-hidden="true"></div><p class="eyebrow">4 OF 4 LOCKS OPENED</p><h2 id="win-title">You escaped!</h2><p>Your team cracked every combination.</p><div class="finish-time" id="final-time"></div><p class="helper" id="penalty-note"></p><p id="credit"></p>
+  <div id="reward" class="reward" aria-label="Extra credit" hidden>
+    <div class="tiles"><div class="tile t-yellow"><b>-1</b><span>e</span><i>Electron</i></div><div class="tile t-blue"><b></b><span>X</span><i>X Boson</i></div><div class="tile t-pink"><b></b><span>τ</span><i>Tau</i></div><div class="tile t-green"><b>88</b><span>Ra</span><i>Radium</i></div></div>
+    <div class="tiles"><div class="tile t-pink"><b>6</b><span>C</span><i>Carbon</i></div><div class="tile t-blue"><b>75</b><span>Re</span><i>Rhenium</i></div><div class="tile t-yellow"><b>1</b><span>D</span><i>Deuterium</i></div><div class="tile t-green"><b>53</b><span>I</span><i>Iodine</i></div><div class="tile t-pink"><b></b><span>τ</span><i>Tau</i></div></div>
+  </div><p class="helper" id="finished-at"></p><p class="success-note">Show this screen to your instructor.</p><button id="play-again" class="primary">Play again</button></dialog>
+<dialog id="reset-dialog" aria-labelledby="reset-title"><h2 id="reset-title">Start a new attempt?</h2><p>This clears this attempt’s locks and resets the clock to 40:00.</p><div class="dialog-actions"><button id="cancel-reset" class="secondary">Keep playing</button><button id="confirm-reset" class="primary">Start over</button></div></dialog>
+<noscript>This escape room needs JavaScript enabled to check combinations.</noscript>
+<script id="app-js">
+'use strict';
+(() => {
+  // ---- Teacher settings -------------------------------------------------
+  const TIME_LIMIT_MIN = 40;    // countdown length; finishing under this earns the EXTRA CREDIT screen
+  const PENALTY_SECONDS = 10;   // added to the team's time for each wrong full-length guess
+  const EXPIRE_MIN = 60;        // a refresh can recover an unfinished game for this many minutes after Begin
+  // -----------------------------------------------------------------------
+
+  // Answers are stored as one-way hashes so they are not readable in the page source.
+  // To change an answer, see README.md ("Changing an answer").
+  const LOCKS = [
+    {name:'Valence Lock',len:3,hash:'f252bea0cb2819e8',kind:'number',color:'#ed665e',theme:'valence',accent:'#ffb1a6',rgb:'255,140,123',clue:"Consult the physical 'Valence' clue in your lab station.\n\nPut your answer in 3 digits! If it is a 1 or 2 digit number, add zeros in front of it. (Like 35=035)",help:'Enter exactly 3 digits.'},
+    {name:'Word Lock',len:5,hash:'72f894e1a952dd81',kind:'word',color:'#43c78e',theme:'word',accent:'#8ce9b9',rgb:'78,218,151',clue:'',help:'Enter a 5-letter word. Uppercase and lowercase both work.'},
+    {name:'Digit Code',len:4,hash:'654638f2272b7970',kind:'number',color:'#598ce8',theme:'digit',accent:'#a9caff',rgb:'114,166,255',clue:'',help:'Enter exactly 4 digits, in the order given by your clue.'},
+    {name:'Directional',len:5,hash:'5e283be7d54b936f',kind:'directional',color:'#e6b94e',theme:'directional',accent:'#f5d88c',rgb:'238,193,87',clue:'',help:'Tap the arrow buttons to enter 5 moves. Use Undo to fix a mistake.'}
+  ];
+  const RIDDLE = 'V2l0aCBteSBjb2xsYXIgY2xvc2VkLCBJIGFtIHllbGxvdyBhbmQgd2VhaywKT3BlbiBtZSB1cCwgYW5kIGEgaG90IGJsdWUgY29uZSB5b3Ugd2lsbCBzZWUuClRvIGZpbmQgdGhlIGtleSB0aGF0IHlvdSBub3cgc2VlaywKQ2hlY2sgdGhlIHRvb2wgdGhhdCBwcm92aWRlcyB5b3UgaGVhdC4=';
+  const LIMIT = TIME_LIMIT_MIN * 60000, PENALTY = PENALTY_SECONDS * 1000, EXPIRE = EXPIRE_MIN * 60000;
+  const KEY = 'periodic-escape-v2';
+  const $ = id => document.getElementById(id);
+
+  function hash(s) {
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (b >>> 0).toString(16).padStart(8, '0') + (a >>> 0).toString(16).padStart(8, '0');
+  }
+  const correct = (i, value) => hash(`ptes|${i}|${value}`) === LOCKS[i].hash;
+  const fresh = () => ({started:null,finished:null,active:0,solved:[],inputs:['','','',''],penalty:0,wrong:0});
+
+  let state = fresh(), storageOK = true;
+  try { localStorage.removeItem('periodic-escape-v1'); } catch {}
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY)), now = Date.now();
+    const int = n => Number.isSafeInteger(n) && n >= 0;
+    // Only unfinished games recover, and only within an hour of Begin. Finished games never come back on reload.
+    if (s && int(s.started) && s.started > 0 && s.started <= now && now - s.started < EXPIRE && s.finished === null && s.solved?.length < 4
+      && int(s.penalty) && int(s.wrong) && Number.isInteger(s.active) && s.active >= 0 && s.active < 4
+      && Array.isArray(s.solved) && s.solved.every(n => Number.isInteger(n) && n >= 0 && n < 4) && new Set(s.solved).size === s.solved.length
+      && (!s.solved.length || s.solved.includes(0)) && (s.active === 0 || s.solved.includes(0))
+      && Array.isArray(s.inputs) && s.inputs.length === 4
+      && s.inputs.every((v, i) => typeof v === 'string' && v.length <= LOCKS[i].len && (LOCKS[i].kind === 'number' ? /^\d*$/ : LOCKS[i].kind === 'word' ? /^[A-Z]*$/ : /^[UDLR]*$/).test(v))
+      && s.solved.every(i => correct(i, s.inputs[i]))
+      ) state = s;
+  } catch { storageOK = false; }
+
+  const solved = () => state.solved.includes(state.active);
+  const lock = () => LOCKS[state.active];
+  const format = ms => { const sec = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; };
+  const elapsed = () => state.started ? (state.finished ?? Date.now()) - state.started + state.penalty : 0;
+  const arrows = text => [...text].map(c => ({U:'↑',D:'↓',L:'←',R:'→'}[c])).join(' ');
+  const unit = () => lock().kind === 'directional' ? 'moves' : lock().kind === 'word' ? 'letters' : 'digits';
+
+  function save() {
+    try { if (state.started && !state.finished) localStorage.setItem(KEY, JSON.stringify(state)); else localStorage.removeItem(KEY); } catch { storageOK = false; }
+    $('save-status').textContent = !storageOK ? 'Progress cannot be saved in this browser' : state.finished ? 'Finished. Reloading starts a new game.' : `A refresh keeps your progress for ${EXPIRE_MIN} min after you begin`;
+  }
+  function feedback(message = '', type = '') { $('feedback').textContent = message; $('feedback').className = type; $('code').setAttribute('aria-invalid', String(type === 'error')); }
+  function updateVisual() {
+    const text = state.inputs[state.active];
+    $('lock-display').textContent = solved() ? 'OPEN' : lock().kind === 'directional' ? arrows(text) || '• • • • •' : text || '•'.repeat(lock().len);
+    window.escapeViewer?.update(lock(), solved(), text);
+  }
+
+  function render() {
+    const item = lock(), open = solved(), directional = item.kind === 'directional', root = document.documentElement;
+    root.style.setProperty('--lock', item.color); root.style.setProperty('--accent', item.accent); root.style.setProperty('--accent-rgb', item.rgb);
+    root.setAttribute('data-theme', item.theme);
+    $('locks').replaceChildren(...LOCKS.map((l, i) => {
+      const b = document.createElement('button'), done = state.solved.includes(i);
+      b.type = 'button'; b.style.setProperty('--nav-accent', l.accent); b.className = `nav-lock${done ? ' solved' : ''}`;
+      b.disabled = i > 0 && !state.solved.includes(0);
+      b.setAttribute('aria-label', `${l.name}: ${done ? 'opened' : b.disabled ? 'solve Valence first' : 'available'}`);
+      if (i === state.active) b.setAttribute('aria-current', 'step');
+      b.innerHTML = `<span class="number">${done ? '✓' : String(i + 1).padStart(2, '0')}</span><span>${l.name}<span class="nav-state">${done ? 'Opened' : b.disabled ? 'Solve Valence first' : 'Ready to solve'}</span></span>`;
+      b.addEventListener('click', () => { state.active = i; feedback(); render(); save(); $('challenge').focus({preventScroll:true}); });
+      return b;
+    }));
+    const n = state.solved.length;
+    $('progress').value = n; $('progress-text').textContent = `${n} of 4 locks opened`;
+    $('progress-hint').textContent = n === 4 ? 'Every lock is open!' : state.solved.includes(0) ? 'Solve the remaining locks in any order.' : 'Start with Valence. Then choose your path.';
+    $('stage-label').textContent = `LOCK ${String(state.active + 1).padStart(2, '0')} / 04`;
+    $('stage-status').textContent = open ? 'OPENED' : 'LOCKED'; $('stage-status').className = `badge${open ? ' open' : ''}`;
+    document.querySelector('.stage').classList.toggle('solved', open);
+    $('lock-title').textContent = item.name;
+    $('challenge-step').textContent = open ? 'COMBINATION CRACKED' : state.active === 0 ? 'YOUR FIRST CHALLENGE' : 'FOLLOW YOUR PHYSICAL CLUE';
+    $('clue-text').textContent = item.clue; $('clue-box').hidden = !item.clue;
+    $('hidden-clue').hidden = state.active !== 0 || !open;
+    $('code-label').textContent = directional ? 'Directional sequence' : item.kind === 'word' ? '5-letter combination' : `${item.len}-digit combination`;
+    $('input-help').textContent = item.help;
+    const value = state.inputs[state.active], input = $('code');
+    input.value = directional ? arrows(value) : value;
+    input.readOnly = directional; input.disabled = open; input.maxLength = directional ? 20 : item.len;
+    input.inputMode = item.kind === 'number' ? 'numeric' : 'text';
+    input.placeholder = directional ? 'tap the arrows' : '—'.repeat(item.len);
+    input.classList.toggle('directional', directional);
+    input.setAttribute('aria-label', directional ? `Directional sequence: ${value.split('').map(c => ({U:'up',D:'down',L:'left',R:'right'}[c])).join(', ') || 'empty'}` : $('code-label').textContent);
+    $('directions').hidden = !directional;
+    document.querySelectorAll('[data-dir]').forEach(b => b.disabled = open || value.length === item.len);
+    $('undo').disabled = open || !value; $('clear').disabled = open || !value;
+    $('unlock').disabled = open; $('unlock').textContent = open ? '✓ Lock opened' : 'Unlock →';
+    $('next').hidden = !open || n === 4;
+    if (open) feedback('Lock opened. Choose another available lock.', 'success');
+    updateVisual();
+  }
+
+  function setInput(value) { state.inputs[state.active] = value; feedback(); save(); if (lock().kind === 'directional') render(); else updateVisual(); }
+  $('code').addEventListener('input', e => {
+    if (lock().kind === 'directional') return;
+    const value = e.target.value.toUpperCase().replace(lock().kind === 'number' ? /[^0-9]/g : /[^A-Z]/g, '').slice(0, lock().len);
+    e.target.value = value; setInput(value);
+  });
+  function direction(dir) {
+    if (!state.started || state.finished || solved() || lock().kind !== 'directional') return;
+    if (state.inputs[state.active].length < lock().len) setInput(state.inputs[state.active] + dir);
+  }
+  document.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => direction(b.dataset.dir)));
+  $('undo').addEventListener('click', () => setInput(state.inputs[state.active].slice(0, -1)));
+  $('clear').addEventListener('click', () => setInput(''));
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || document.querySelector('dialog[open]') || lock().kind !== 'directional' || solved() || e.altKey || e.ctrlKey || e.metaKey) return;
+    const dir = {ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];
+    if (dir) { e.preventDefault(); direction(dir); }
+  });
+
+  function flashPenalty() {
+    const el = $('penalty-flash');
+    el.textContent = `+${PENALTY_SECONDS}s`; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  }
+  $('code-form').addEventListener('submit', e => {
+    e.preventDefault(); if (!state.started || state.finished || solved()) return;
+    const value = state.inputs[state.active];
+    if (value.length !== lock().len) { feedback(`Enter ${lock().len} ${unit()} before unlocking.`, 'error'); if (lock().kind !== 'directional') $('code').focus(); return; }
+    if (!correct(state.active, value)) {
+      state.penalty += PENALTY; state.wrong++;
+      if (lock().kind === 'directional') state.inputs[state.active] = '';
+      save(); render(); tick(); flashPenalty();
+      feedback(`Not quite. ${PENALTY_SECONDS} seconds added to your time. Try again.`, 'error');
+      return;
+    }
+    state.solved.push(state.active); if (state.solved.length === 4) state.finished = Date.now(); save(); render(); tick();
+    if (state.finished) showWin(); else if (state.active === 0) showRiddle(); else $('next').focus();
+  });
+
+  function showRiddle() {
+    $('riddle').replaceChildren(...atob(RIDDLE).split('\n').flatMap((line, i) => i ? [document.createElement('br'), line] : [line]));
+    $('clue-dialog').showModal();
+  }
+  function next() { const target = LOCKS.findIndex((_, i) => !state.solved.includes(i)); if (target < 0) return; state.active = target; feedback(); render(); save(); $('challenge').focus({preventScroll:true}); }
+  $('next').addEventListener('click', next);
+  $('hidden-clue').addEventListener('click', showRiddle);
+  $('continue').addEventListener('click', () => { $('clue-dialog').close(); next(); });
+  $('begin').addEventListener('click', () => { state = fresh(); state.started = Date.now(); save(); $('welcome').close(); render(); tick(); });
+  $('welcome').addEventListener('cancel', e => e.preventDefault());
+  $('win').addEventListener('cancel', e => e.preventDefault());
+  $('restart').addEventListener('click', () => $('reset-dialog').showModal());
+  $('cancel-reset').addEventListener('click', () => $('reset-dialog').close());
+  function reset() { document.querySelectorAll('dialog[open]').forEach(d => d.close()); state = fresh(); save(); feedback(); render(); tick(); $('welcome').showModal(); }
+  $('confirm-reset').addEventListener('click', reset);
+  // Asks first, so a stray tap can't erase the win screen before the instructor sees it.
+  $('play-again').addEventListener('click', () => $('reset-dialog').showModal());
+
+  function showWin() {
+    const t = elapsed(), early = t < LIMIT;
+    $('final-time').textContent = format(t);
+    $('penalty-note').textContent = state.wrong ? `Includes ${format(state.penalty)} of penalties (${state.wrong} wrong ${state.wrong === 1 ? 'guess' : 'guesses'}).` : 'No wrong guesses. Flawless!';
+    $('credit').textContent = early ? `You finished in under ${TIME_LIMIT_MIN} minutes, so you earned…` : `You kept working past the ${TIME_LIMIT_MIN}-minute mark and still escaped. Great persistence!`;
+    $('reward').hidden = !early;
+    $('finished-at').textContent = `Finished ${new Date(state.finished).toLocaleString([], {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})}`;
+    confetti();
+    $('win').classList.toggle('early', early);
+    if (!$('win').open) $('win').showModal();
+  }
+  function confetti() {
+    const box = $('confetti'); box.replaceChildren();
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = ['#ffeb3b','#a1c9f4','#f48fb1','#a5d6a7','#ffffff'];
+    for (let i = 0; i < 70; i++) {
+      const p = document.createElement('i');
+      p.style.cssText = `left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-delay:${Math.random() * 0.8}s;animation-duration:${2.2 + Math.random() * 1.6}s;--drift:${(Math.random() - 0.5) * 160}px;--spin:${360 + Math.random() * 720}deg`;
+      box.appendChild(p);
+    }
+  }
+  function tick() {
+    const t = elapsed(), left = LIMIT - t, over = state.started && left <= 0;
+    $('timer').textContent = over ? `+${format(-left)}` : format(left);
+    $('clock-label').textContent = over ? 'OVERTIME' : 'TIME REMAINING';
+    const clock = $('clock');
+    clock.classList.toggle('overtime', !!over);
+    clock.classList.toggle('warning', !!state.started && !over && left <= 5 * 60000);
+    $('timeup').hidden = !over || !!state.finished;
+  }
+
+  render(); tick(); setInterval(tick, 1000);
+  save();
+  if (!state.started) $('welcome').showModal();
+  window.addEventListener('escape-viewer-ready', updateVisual);
+})();
+</script>
+<script id="viewer-js">
+'use strict';
+// Optional 3D viewer. The game remains usable without Three.js or WebGL.
+// In the single-file build this runs after the Three.js <script defer> has loaded.
+function initEscapeViewer() {
+  if (!window.THREE || window.escapeViewer) return;
+  const THREE = window.THREE;
+  const $ = id => document.getElementById(id);
+  const host = $('visual'), fallback = $('fallback-lock');
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(39, 1, 0.1, 100);
+  const group = new THREE.Group(), shackle = new THREE.Group(), pivot = new THREE.Group();
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let renderer, observer, frame = 0, texture, disposed = false, open = false, currentLock;
+  const HOME = 10.5; // default camera distance
+  let yaw = -0.27, pitch = 0.1, distance = HOME, drag;
+  const pointers = new Map(), listeners = [];
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  function on(target, event, fn, options) {
+    target.addEventListener(event, fn, options);
+    listeners.push(() => target.removeEventListener(event, fn, options));
+  }
+  function dispose() {
+    if (disposed) return;
+    disposed = true; cancelAnimationFrame(frame); observer?.disconnect();
+    listeners.forEach(remove => remove()); pointers.clear(); texture?.dispose();
+    const geometries = new Set(), materials = new Set();
+    scene.traverse(o => {
+      if (o.geometry) geometries.add(o.geometry);
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => materials.add(m));
+    });
+    geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose());
+    renderer?.dispose(); renderer?.domElement.remove(); fallback.hidden = false;
+    $('view-controls').hidden = true; host.classList.remove('interactive');
+    $('visual-caption').textContent = 'Find the combination. Open the lock.';
+  }
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+    const canvas = renderer.domElement;
+    canvas.tabIndex = 0; canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'Interactive 3D lock. Drag or use arrow keys to rotate. Plus and minus zoom. Home resets the view.');
+    canvas.setAttribute('aria-describedby', 'visual-caption'); host.appendChild(canvas);
+    on(canvas, 'webglcontextlost', e => { e.preventDefault(); dispose(); });
+    scene.add(new THREE.HemisphereLight(0xc5e7ff, 0x122036, 0.55));
+    function light(color, power, x, y, z) { const lamp = new THREE.DirectionalLight(color, power); lamp.position.set(x, y, z); scene.add(lamp); }
+    light(0xffffff, 1.7, 4, 7, 8); light(0x54cfff, 1.2, -5, 3, -2);
+    light(0xffd4b0, 0.8, 4, 2, -5); light(0xb8d9ff, 0.35, -3, -3, 6);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xed665e, metalness: 0.2, roughness: 0.38 });
+    const metal = new THREE.MeshStandardMaterial({ color: 0xc4d3e2, metalness: 0.85, roughness: 0.2 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x142231, metalness: 0.65, roughness: 0.3 });
+    const rubber = new THREE.MeshStandardMaterial({ color: 0x080e18, metalness: 0.1, roughness: 0.85 });
+    const glow = new THREE.MeshStandardMaterial({ color: 0x74e8e2, emissive: 0x41c9d5, emissiveIntensity: 1.5 });
+    function mesh(geometry, material, x, y, z, parent = group) { const item = new THREE.Mesh(geometry, material); item.position.set(x, y, z); parent.add(item); return item; }
+    // Bevelled edges catch the key and rim lighting as the lock turns.
+    const outline = new THREE.Shape();
+    outline.moveTo(-1.75, -1.35); outline.lineTo(1.75, -1.35);
+    outline.quadraticCurveTo(2, -1.35, 2, -1.1); outline.lineTo(2, 1.1);
+    outline.quadraticCurveTo(2, 1.35, 1.75, 1.35); outline.lineTo(-1.75, 1.35);
+    outline.quadraticCurveTo(-2, 1.35, -2, 1.1); outline.lineTo(-2, -1.1);
+    outline.quadraticCurveTo(-2, -1.35, -1.75, -1.35);
+    const enclosure = new THREE.ExtrudeGeometry(outline, { depth: 1.2, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: 0.08, bevelThickness: 0.08 });
+    enclosure.translate(0, 0, -0.6); mesh(enclosure, bodyMat, 0, 0, 0);
+    [-1.12, 1.12].forEach(x => {
+      mesh(new THREE.CylinderGeometry(0.19, 0.19, 1.6, 32), metal, x, 1.9, 0, shackle);
+      mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.12, 32), dark, x, 1.39, 0);
+    });
+    mesh(new THREE.TorusGeometry(1.12, 0.19, 20, 64, Math.PI), metal, 0, 2.7, 0, shackle); group.add(shackle);
+    mesh(new THREE.BoxGeometry(3.5, 1.04, 0.12), dark, 0, 0.32, 0.73);
+    // Unlit so the display reads exactly like the canvas drawn onto it.
+    const screenMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+    mesh(new THREE.PlaneGeometry(3.28, 0.78), screenMat, 0, 0.32, 0.8);
+    mesh(new THREE.BoxGeometry(0.8, 0.035, 0.02), glow, 0, 1.04, 0.72);
+    [-1.78, 1.78].forEach(x => [-1.08, 1.08].forEach(y => {
+      const screw = mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.035, 16), metal, x, y, 0.7); screw.rotation.x = Math.PI / 2;
+      mesh(new THREE.BoxGeometry(0.07, 0.015, 0.012), dark, x, y, 0.73);
+    }));
+    mesh(new THREE.BoxGeometry(3.3, 0.13, 1.3), rubber, 0, -1.33, 0);
+    mesh(new THREE.BoxGeometry(2.65, 1.7, 0.08), dark, 0, 0, -0.7);
+    [-1, -0.5, 0, 0.5, 1].forEach(y => [-1, 1].forEach(side => mesh(new THREE.BoxGeometry(0.055, 0.055, 0.8), dark, side * 2.085, y * 0.65, 0)));
+    const dials = [];
+    for (let i = 0; i < 5; i++) { const dial = mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.11, 24), dark, 0, -0.65, 0.76); dial.rotation.x = Math.PI / 2; dials.push(dial); }
+    const pad = new THREE.Group();
+    mesh(new THREE.BoxGeometry(0.22, 0.67, 0.1), dark, 0, -0.65, 0.75, pad); mesh(new THREE.BoxGeometry(0.67, 0.22, 0.1), dark, 0, -0.65, 0.75, pad); group.add(pad);
+    group.position.y = -0.8; pivot.add(group); scene.add(pivot);
+    function draw() { if (disposed) return; pivot.rotation.set(pitch, yaw, 0); camera.position.set(0, 0.7, distance); camera.lookAt(0, 0.1, 0); renderer.render(scene, camera); }
+    function animate() {
+      if (disposed) return; frame = 0;
+      const y = open ? 0.65 : 0, angle = open ? -0.32 : 0;
+      shackle.position.y += (y - shackle.position.y) * 0.14; shackle.rotation.z += (angle - shackle.rotation.z) * 0.14;
+      if (Math.abs(y - shackle.position.y) > 0.001 || Math.abs(angle - shackle.rotation.z) > 0.001) frame = requestAnimationFrame(animate);
+      else { shackle.position.y = y; shackle.rotation.z = angle; } draw();
+    }
+    function resize() {
+      if (disposed) return; const { width, height } = host.getBoundingClientRect(); if (!width || !height) return;
+      renderer.setSize(width, height, false); camera.aspect = width / height;
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(39) / 2) / Math.min(camera.aspect, 1)));
+      camera.updateProjectionMatrix(); draw();
+    }
+    function reset() { yaw = -0.27; pitch = 0.1; distance = HOME; draw(); }
+    function zoom(delta) { distance = clamp(distance + delta, 7, 18); draw(); }
+    function resetDrag() { const values = [...pointers.values()]; drag = values.length > 1 ? { separation: Math.hypot(values[0].x - values[1].x, values[0].y - values[1].y), distance } : values.length ? { ...values[0], yaw, pitch } : null; }
+    on(canvas, 'pointerdown', e => {
+      if (e.button !== 0) return; canvas.focus({ preventScroll: true }); canvas.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); resetDrag(); canvas.classList.add('dragging');
+    });
+    on(canvas, 'pointermove', e => {
+      if (!pointers.has(e.pointerId)) return; pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size > 1) { const [a, b] = [...pointers.values()]; const separation = Math.hypot(a.x - b.x, a.y - b.y); if (drag.separation > 0 && separation > 0) distance = clamp(drag.distance * drag.separation / separation, 7, 18); }
+      else { yaw = drag.yaw + (e.clientX - drag.x) * 0.009; pitch = clamp(drag.pitch + (e.clientY - drag.y) * 0.009, -1.25, 1.25); } draw();
+    });
+    function endDrag(e) { pointers.delete(e.pointerId); resetDrag(); if (!pointers.size) canvas.classList.remove('dragging'); }
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(event => on(canvas, event, endDrag));
+    // Only capture the wheel after the viewer is focused; otherwise let the page scroll.
+    on(canvas, 'wheel', e => { if (document.activeElement !== canvas || e.ctrlKey || e.metaKey) return; e.preventDefault(); zoom(Math.sign(e.deltaY) * 0.6); }, { passive: false });
+    on(canvas, 'keydown', e => {
+      if (e.altKey || e.ctrlKey || e.metaKey || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', 'Home'].includes(e.key)) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.key === 'ArrowLeft') yaw -= 0.2; if (e.key === 'ArrowRight') yaw += 0.2;
+      if (e.key === 'ArrowUp') pitch = clamp(pitch - 0.15, -1.25, 1.25); if (e.key === 'ArrowDown') pitch = clamp(pitch + 0.15, -1.25, 1.25);
+      if (e.key === '+' || e.key === '=') zoom(-1); if (e.key === '-') zoom(1); if (e.key === 'Home') reset(); draw();
+    });
+    on($('rotate-left'), 'click', () => { yaw -= Math.PI / 6; draw(); }); on($('rotate-right'), 'click', () => { yaw += Math.PI / 6; draw(); });
+    on($('zoom-in'), 'click', () => zoom(-1)); on($('zoom-out'), 'click', () => zoom(1)); on($('reset-view'), 'click', reset);
+    observer = new ResizeObserver(resize); observer.observe(host); resize();
+    window.escapeViewer = { update(lock, solved, text) {
+      if (disposed) return;
+      if (currentLock !== lock.name) { currentLock = lock.name; pointers.clear(); drag = null; canvas.classList.remove('dragging'); reset(); }
+      open = solved; const len = lock.len ?? lock.answer.length;
+      bodyMat.color.set(lock.color); bodyMat.color.convertSRGBToLinear?.();
+      const accent = lock.accent || lock.color;
+      glow.color.set(accent); glow.emissive.set(accent); glow.color.convertSRGBToLinear?.(); glow.emissive.convertSRGBToLinear?.();
+      const count = lock.kind === 'directional' ? 0 : len;
+      dials.forEach((dial, i) => { dial.visible = i < count; dial.position.x = (i - (count - 1) / 2) * 0.53; }); pad.visible = count === 0;
+      const displayCanvas = document.createElement('canvas'); displayCanvas.width = 768; displayCanvas.height = 180;
+      const ctx = displayCanvas.getContext('2d'); ctx.fillStyle = '#06121e'; ctx.fillRect(0, 0, 768, 180);
+      ctx.strokeStyle = solved ? '#8ce9b9' : accent; ctx.lineWidth = 4; ctx.strokeRect(3, 3, 762, 174);
+      ctx.fillStyle = solved ? '#8ce9b9' : accent; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 94px "Segoe UI Symbol", monospace';
+      const display = solved ? 'OPEN' : lock.kind === 'directional' ? [...text].map(c => ({ U: '↑', D: '↓', L: '←', R: '→' }[c])).join(' ') : text;
+      ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 18;
+      ctx.fillText(display || '•'.repeat(len), 384, 96, 710);
+      texture?.dispose(); texture = new THREE.CanvasTexture(displayCanvas); texture.encoding = THREE.sRGBEncoding; screenMat.map = texture; screenMat.needsUpdate = true;
+      if (reduced.matches) { cancelAnimationFrame(frame); frame = 0; shackle.position.y = open ? 0.65 : 0; shackle.rotation.z = open ? -0.32 : 0; }
+      else if (!frame) frame = requestAnimationFrame(animate); draw();
+    } };
+    fallback.hidden = true; host.classList.add('interactive'); $('view-controls').hidden = false;
+    $('visual-caption').textContent = 'Drag to rotate · Pinch or use + / − to zoom';
+    window.dispatchEvent(new Event('escape-viewer-ready')); on(window, 'pagehide', dispose, { once: true });
+  } catch { dispose(); }
+}
+if (window.THREE) initEscapeViewer(); else window.addEventListener('DOMContentLoaded', initEscapeViewer, { once: true });
+</script>
+</body>
+</html>
