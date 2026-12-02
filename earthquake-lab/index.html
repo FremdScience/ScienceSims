@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive Earth science lab for reading seismograms, locating earthquake epicenters, and estimating Richter magnitude.">
+  <meta name="theme-color" content="#152c2e">
+  <title>Earthquake Lab</title>
+  <link rel="icon" href="./favicon.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./model.js"></script>
+  <script defer src="./plots.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#labContent">Skip to the investigation</a>
+  <header class="masthead">
+    <div class="shell header-inner">
+      <a href="#recording" class="brand"><img src="./favicon.png" width="34" height="34" alt=""><span>Earthquake Lab</span></a>
+      <span class="course">Earth Science</span>
+    </div>
+  </header>
+  <div class="tab-band">
+    <div class="shell nav-inner">
+      <nav aria-label="Investigations">
+        <a href="#recording" data-mode="recording" aria-current="page"><span>1</span> Recording Station</a>
+        <a href="#epicenter" data-mode="epicenter"><span>2</span> Find the Epicenter</a>
+        <a href="#magnitude" data-mode="magnitude"><span>3</span> Determine Magnitude</a>
+      </nav>
+    </div>
+  </div>
+  <main id="labContent" class="shell" tabindex="-1">
+    <section class="intro">
+      <div>
+        <h1 id="title">Recording Station</h1>
+        <p id="description">Watch P and S waves reach a seismograph. Measure the time between their arrivals and see how it changes with distance.</p>
+      </div>
+      <label class="case-selector" id="caseField" hidden><span>Earthquake case</span><select id="caseSelect"></select></label>
+    </section>
+    <div id="workspace"></div>
+    <noscript><p class="notice">Enable JavaScript to run the Earthquake Lab.</p></noscript>
+  </main>
+  <footer class="site-footer"><div class="shell"><span>Earthquake Lab</span><p>Simulated seismograms and a simplified travel-time model.</p></div></footer>
+
+  <template id="transportTemplate">
+    <div class="transport">
+      <button type="button" class="primary play-btn" data-action="play">Play</button>
+      <button type="button" class="icon-button" data-action="rewind" title="Rewind the recording">Rewind</button>
+      <button type="button" data-action="full">Show full recording</button>
+      <label class="clock"><span>Elapsed</span><output class="time-readout">0.0 s</output></label>
+    </div>
+    <label class="scrub"><span>Playback position</span><input type="range" class="playhead" data-input="playhead" min="0" step="0.5" value="0"></label>
+  </template>
+</body>
+</html>
