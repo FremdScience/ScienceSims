@@ -121,6 +121,16 @@
       ctx.fillRect(clamp(x - 8, left, right - 16), top, 16, 16);
       label(ctx, name, clamp(x, left + 8, right - 8), top + 12, { color: DARK, align: 'center', weight: 800, size: 10 });
     }
+    function amplitudeRuler(t, amplitude, color) {
+      const x = tx(t);
+      const y = ay(amplitude);
+      line(ctx, x, zero, x, y, color, 2.5);
+      line(ctx, x - 4, zero, x + 4, zero, color, 2);
+      ctx.beginPath();
+      ctx.fillStyle = color;
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
     if (probes) {
       if (probes.p !== null) paintProbe(probes.p, P, 'P', []);
       if (probes.s !== null) paintProbe(probes.s, S, 'S', [5, 3]);
@@ -128,26 +138,24 @@
         for (const amp of probes.amp === 0 ? [0] : [probes.amp, -probes.amp]) {
           line(ctx, left, ay(amp), right, ay(amp), '#f0b6f9', 1.5, [2, 4]);
         }
+        const point = probes.ampPoint;
+        if (point && point.time <= time && probes.amp <= maxAmplitude) {
+          amplitudeRuler(point.time, point.sign * probes.amp, '#f0b6f9');
+        }
       }
     }
     if (reveal) {
       line(ctx, tx(trace.p), top, tx(trace.p), bottom, P, 2, [2, 3]);
       line(ctx, tx(trace.s), top, tx(trace.s), bottom, S, 2, [2, 3]);
       if (showAmplitude) {
-        const x = tx(trace.maximum.t);
-        const y = ay(trace.maximum.amplitude);
-        line(ctx, x, zero, x, y, '#f0b6f9', 2.5);
-        ctx.fillStyle = '#f0b6f9';
-        ctx.beginPath();
-        ctx.arc(x, y, 4, 0, Math.PI * 2);
-        ctx.fill();
+        amplitudeRuler(trace.maximum.t, trace.maximum.amplitude, '#bcebbc');
       }
     }
     ctx.restore();
     return {
       hit(x, y) {
         if (x < left - 4 || x > right + 4 || y < top - 3 || y > bottom + 3) return null;
-        return { t: clamp(view.start + (x - left) / (right - left) * span, view.start, view.end), amp: Math.abs((zero - y) / half * maxAmplitude) };
+        return { t: clamp(view.start + (x - left) / (right - left) * span, view.start, view.end), amplitude: (zero - y) / half * maxAmplitude };
       },
     };
   }

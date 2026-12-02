@@ -59,6 +59,7 @@
   let guide = null;
   let recordingTime = 0;
   let playing = false;
+  let playbackSpeed = 15;
   let raf = 0;
   let lastFrame = 0;
   let paintFrame = 0;
@@ -159,7 +160,7 @@
     const elapsed = Math.min((now - lastFrame) / 1000, .12);
     lastFrame = now;
     const priorTime = currentTime();
-    setTime(Math.min(coverage(), priorTime + elapsed * 15));
+    setTime(Math.min(coverage(), priorTime + elapsed * playbackSpeed));
     if (currentTime() >= coverage()) stop();
     draw(true);
     transportState();
@@ -205,6 +206,7 @@
           ${mode === 'magnitude' ? btn('probeAmp', 'Amplitude', 'data-probe="amp" aria-pressed="false"') : ''}
         </div>
         <p>Select a probe, then place it on the waveform. You can also enter a reading or use the sliders.</p>
+        ${mode === 'magnitude' ? '<p>For amplitude, mark the largest S-wave peak or trough. The ruler measures from the zero line to your point.</p>' : ''}
         ${probeRow('p', 'P arrival (s)', .1)}
         ${probeRow('s', 'S arrival (s)', .1)}
         ${mode === 'magnitude' ? probeRow('amp', 'Amplitude (mm)', .1) : ''}
@@ -292,14 +294,14 @@
           </table></div></div>`)}
       </div>
       <div>
-        ${panel('Epicenter map', 'Draw each station’s circle. Mark the best common location on the map.',
+        ${panel('Epicenter map', 'Set each radius in kilometers, then turn on the circles one at a time.',
           `${canvas('map','map','Epicenter map with Stations A, B, and C. Station coordinates, circle controls, and location fields are below.',true)}
           <div class="inline map-tools"><div class="legend">${geometryLegend()}</div>${toggle('grid','Show grid',grid)}</div>
           ${M.STATIONS.map((s,i) => `<div class="radius-line">
             <label class="toggle"><input id="circle-${i}" type="checkbox" data-input="circle-${i}"><span>${legend(stationColor[i], 'Show station ' + s.name, i > 0)}</span></label>
             <input id="radius-${i}" type="number" min="0" max="1100" step="1" inputmode="decimal" data-input="radius-${i}" placeholder="Radius" aria-label="Station ${s.name} circle radius in kilometers">
           </div>`).join('')}
-          <div class="inline"><span class="help">Radius in km</span>${btn('useDistances','Use my estimated distances','class="quiet"')}</div>
+          <div class="inline">${btn('useDistances','Copy estimates to radii','class="quiet"')}</div>
           <p class="help" id="circleHint"></p>
           <div class="fields">
             ${number('guessX','My epicenter x (km)',0,M.MAP_SIZE,1,'guessX')}
@@ -343,7 +345,7 @@
 
   function magnitudeMarkup() {
     return `<div class="inline mode-switch segmented" role="group" aria-label="Magnitude activity">
-      ${btn('caseMagnitude','Earthquake case','aria-pressed="' + !magPaper + '"')}
+      ${btn('caseMagnitude','Case measurements','aria-pressed="' + !magPaper + '"')}
       ${btn('paperMagnitude','Paper handout tools','aria-pressed="' + magPaper + '"')}
     </div>
     <div class="lab-grid section-gap">
@@ -356,6 +358,7 @@
             <option value="0">Shared station scale</option>
             ${[2,5,10,25,50,100,250,500].map(mm => '<option value="' + mm + '">±' + mm + ' mm</option>').join('')}
           </select></label>
+          <p class="help">Choose a smaller range to enlarge a small trace. Increase the range if a peak is cut off.</p>
           ${traceControls()}
           <div class="metrics">
             <div class="metric"><span>Measured S–P lag</span><strong id="magLag">—</strong></div>
@@ -476,6 +479,8 @@
       byId('zoomIn').disabled = zoom >= 8;
       byId('zoomOut').disabled = zoom <= 1;
       byId('zoomReset').disabled = zoom <= 1;
+      const speedControl = workspace.querySelector('.speed-control');
+      if (speedControl) speedControl.value = String(playbackSpeed);
       setValue('sampleCenter', sampleCenter, force);
       setValue('sampleStep', sampleStep);
       transportState();
@@ -820,9 +825,13 @@
     changePosition({ x: M.RECORD_ORIGIN.x - Number(km) * .8, y: M.RECORD_ORIGIN.y + Number(km) * .6 }, km);
   }
 
-  function setProbe(key, value) {
+  function setProbe(key, value, point = null) {
     const record = fields();
-    if (record[key] === value) return;
+    if (key === 'amp') {
+      const previous = record.ampPoint;
+      if (record.amp === value && previous?.time === point?.time && previous?.sign === point?.sign) return;
+      record.ampPoint = point;
+    } else if (record[key] === value) return;
     record[key] = value;
     clearCheck();
     if (mode === 'epicenter' || mode === 'magnitude') {
@@ -1051,6 +1060,7 @@
         case 'grid': grid = input.checked; break;
         case 'waves': showWaves = input.checked; break;
         case 'reference': showReference = input.checked; break;
+        case 'speed': playbackSpeed = Number(input.value); break;
         case 'playhead':
           stop();
           if (v !== null) setTime(v);
@@ -1125,8 +1135,12 @@
       if (mode === 'epicenter' && Number(target.id.slice(-1)) !== stationIndex()) selectStation(Number(target.id.slice(-1)));
       const availableTime = mode === 'recording' && recordIndex >= 0 ? coverage() : currentTime();
       if (hit.t > availableTime + .05) return;
-      const value = activeProbe === 'amp' ? M.clamp(hit.amp, 0, amplitudeRange()) : hit.t;
-      setProbe(activeProbe, round(value));
+      if (activeProbe === 'amp') {
+        const value = M.clamp(Math.abs(hit.amplitude), 0, amplitudeRange());
+        setProbe('amp', round(value), { time: hit.t, sign: Math.sign(hit.amplitude) });
+      } else {
+        setProbe(activeProbe, round(hit.t));
+      }
     }
     refresh(true);
   }

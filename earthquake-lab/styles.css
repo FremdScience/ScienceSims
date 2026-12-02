@@ -81,6 +81,7 @@ label > span:first-child, .field-label { font-size: .88rem; font-weight: 690; }
 .transport, .chart-actions, .legend, .inline, .station-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .65rem; }
 .transport { margin: .8rem 0 .1rem; }
 .play-btn { min-width: 78px; }
+.playback-speed { display: inline-flex; align-items: center; gap: .4rem; }
 .clock { margin-left: auto; display: inline-grid; line-height: 1.15; min-width: 76px; text-align: right; }
 .clock span, .clock output { font-variant-numeric: tabular-nums; }
 .clock span { color: var(--muted); font-size: .8rem; }

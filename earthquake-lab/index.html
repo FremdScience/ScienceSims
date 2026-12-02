@@ -47,6 +47,9 @@
       <button type="button" class="primary play-btn" data-action="play">Play</button>
       <button type="button" class="icon-button" data-action="rewind" title="Rewind the recording">Rewind</button>
       <button type="button" data-action="full">Show full recording</button>
+      <label class="playback-speed"><span>Playback speed</span><select class="speed-control" data-input="speed">
+        <option value="15">Standard</option><option value="5">Slow</option>
+      </select></label>
       <label class="clock"><span>Elapsed</span><output class="time-readout">0.0 s</output></label>
     </div>
     <label class="scrub"><span>Playback position</span><input type="range" class="playhead" data-input="playhead" min="0" step="0.5" value="0"></label>
