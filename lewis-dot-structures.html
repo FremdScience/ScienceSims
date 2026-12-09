@@ -1,0 +1,1848 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lewis Dot Structures · S332</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234338CA'/%3E%3Ccircle cx='18' cy='32' r='11' fill='%23fff'/%3E%3Ccircle cx='46' cy='32' r='11' fill='%23fff'/%3E%3Ccircle cx='32' cy='24' r='4.5' fill='%23FACC15'/%3E%3Ccircle cx='32' cy='40' r='4.5' fill='%23FACC15'/%3E%3C/svg%3E">
+<style>
+/* Layout: header + Learn/Practice tabs; each area = stage (picture) left + panel right; stacks on narrow screens */
+:root{
+  --ind:#4338CA; --ind-dk:#3730A3; --ind-soft:#EEF2FF; --ink:#1E293B; --muted:#475569; --line:#CBD5E1;
+  --paper:#F8FAFC; --card:#FFFFFF; --good:#166534; --good-soft:#DCFCE7; --warn:#92400E; --warn-soft:#FEF3C7;
+  --yellow:#FEF08A; --yborder:#7C3AED;
+  --head:"Lexend","Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 var(--body);-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:10px max(16px,3%);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .ttl{flex:1;min-width:200px}
+header h1{font:600 21px/1.2 var(--head);color:var(--ind);margin:0}
+header p{margin:1px 0 0;font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:6px;background:#E2E8F0;padding:4px;border-radius:12px}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:8px 18px;border-radius:9px;font-weight:600;min-height:44px}
+.tabs button[aria-selected="true"]{background:var(--ind);color:#fff}
+.refbtn{border:2px dashed var(--yborder);background:var(--yellow);color:#3B0764;font-weight:600;border-radius:10px;padding:8px 12px;min-height:44px}
+main{max-width:1180px;margin:0 auto;padding:12px max(12px,2%) 30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+h2{font:600 19px/1.25 var(--head);margin:0 0 6px}
+h3{font:600 16px/1.3 var(--head);margin:0 0 4px}
+p{margin:5px 0 8px}
+.small{font-size:14px;color:var(--muted)}
+.lab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:12px;align-items:start}
+@media(max-width:860px){.lab{grid-template-columns:1fr}}
+.stagewrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stagebar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #E2E8F0;min-height:52px;flex-wrap:wrap}
+.stagebar .lbl{flex:1;font:600 18px var(--head);min-width:120px}
+.stagebar .lbl small{font:400 14px var(--body);color:var(--muted);margin-left:6px}
+.seg{display:flex;gap:4px;background:#E2E8F0;border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:6px 12px;font-weight:600;font-size:14px;color:var(--muted);min-height:38px}
+.seg button.on{background:#fff;color:var(--ind);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.stage{display:block;width:100%;height:min(58vh,500px);min-height:300px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;background:#fff}
+.stage .sym{font:600 34px var(--head);text-anchor:middle;dominant-baseline:central}
+.stage .lab2{font:500 15px var(--body);fill:#475569;text-anchor:middle}
+.stage .glab{font:700 16px var(--head);fill:#4338CA;text-anchor:middle}
+.stage .bl{stroke:#1E293B;stroke-width:3.4;stroke-linecap:round}
+.stage .brk{fill:none;stroke:#1E293B;stroke-width:3;stroke-linejoin:round}
+.stage .chg{font:700 22px var(--head);fill:#1E293B}
+.stage .hit{fill:transparent;stroke:transparent;cursor:pointer}
+.stage .hitb{stroke:transparent;fill:none;cursor:pointer}
+.stage .ghost{fill:none;stroke:#94A3B8;stroke-width:1.5;stroke-dasharray:2 2}
+.stage .bdg{font:700 13px var(--body);fill:#fff;text-anchor:middle;dominant-baseline:central}
+.stage .or{font:italic 600 24px var(--head);fill:#7C3AED;text-anchor:middle;dominant-baseline:central}
+.stage .tapme{fill:#EEF2FF;stroke:#818CF8;stroke-width:2;stroke-dasharray:5 4}
+.panel{display:flex;flex-direction:column;gap:6px}
+.kicker{font-size:13px;font-weight:600;color:var(--ind);text-transform:uppercase;letter-spacing:.04em}
+.narr p{margin:4px 0 8px}
+.narr ul{margin:4px 0 8px;padding-left:20px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.opt{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;min-height:46px;font-weight:600}
+.opt.right{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.opt.wrong{border-color:#B45309;background:var(--warn-soft)}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.right){opacity:.5}
+.qq{font-weight:600;margin:6px 0 2px}
+.fb{font-size:15px;min-height:4px;border-radius:10px}
+.fb:not(:empty){padding:8px 12px}
+.fb.good{background:var(--good-soft);color:var(--good)}
+.fb.bad{background:var(--warn-soft);color:var(--warn)}
+.fb.info{background:var(--ind-soft);color:#312E81}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:10px;background:var(--ind);color:#fff;font-weight:600;padding:10px 16px;min-height:46px}
+.btn:hover{background:var(--ind-dk)}
+.btn.alt{background:#fff;color:var(--ind);border:2px solid var(--ind)}
+.btn.ghostb{background:#fff;color:var(--muted);border:2px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.grow{flex:1}
+.navrow{display:flex;gap:8px;margin-top:4px}
+.navrow .btn{flex:1}
+table.ct{border-collapse:collapse;width:100%;font-size:15px}
+.ct th,.ct td{border:1px solid var(--line);padding:5px 6px;text-align:center}
+.ct th{background:var(--ind-soft);font-size:13px}
+.ct input{width:58px;font-size:18px;text-align:center;padding:5px;border:2px solid var(--line);border-radius:8px}
+.ct input.bad{border-color:#B45309;background:var(--warn-soft)}
+.ct input.ok{border-color:var(--good);background:var(--good-soft)}
+.ct .sub{font-weight:600;color:var(--muted);white-space:nowrap}
+.ct .eln{font:600 17px var(--head);white-space:nowrap}
+.chips{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.chips button{border:2px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;font-weight:600;min-height:40px;font-size:14px}
+.chips button.on{border-color:var(--ind);background:var(--ind-soft);color:var(--ind)}
+.chips.bad button.on{border-color:#B45309;background:var(--warn-soft);color:var(--warn)}
+.chips.ok button.on{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.ecount{display:flex;align-items:center;gap:10px;font-size:15px}
+.ecount b{font:700 22px var(--head)}
+.meter{flex:1;height:14px;background:#E2E8F0;border-radius:7px;overflow:hidden}
+.meter>div{height:100%;background:var(--ind);border-radius:7px;transition:width .2s}
+.meter.over>div{background:#DC2626}
+.meter.full>div{background:#16A34A}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.tog input{width:20px;height:20px}
+.howto{font-size:14px;color:var(--muted);background:#F1F5F9;border-radius:10px;padding:7px 10px}
+/* lesson bar */
+.lessonbar{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;-webkit-overflow-scrolling:touch}
+.lessonbar button{flex:0 0 auto;border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;min-height:42px;color:var(--muted)}
+.lessonbar button.on{border-color:var(--ind);background:var(--ind);color:#fff}
+.lessonbar button .ck{color:#16A34A;margin-left:4px}
+.lessonbar button.on .ck{color:#BBF7D0}
+.dots{display:flex;gap:5px;margin:2px 0}
+.dots span{width:9px;height:9px;border-radius:50%;background:#CBD5E1}
+.dots span.on{background:var(--ind)}
+.dots span.dn{background:#A5B4FC}
+/* tracker */
+.tracker{display:flex;gap:4px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.tracker li{font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:#E2E8F0;color:var(--muted)}
+.tracker li.on{background:var(--ind);color:#fff}
+.tracker li.dn{background:var(--good-soft);color:var(--good)}
+/* practice home */
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.setcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.setcard:hover{border-color:var(--ind)}
+.setcard h3{color:var(--ind)}
+.setcard .fl{font:500 15px var(--head);color:var(--ink);line-height:1.6}
+.setcard .pg{margin-top:auto;font-size:13px;color:var(--muted)}
+.ptop{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.ptop h2{margin:0;flex:1}
+.pdots{display:flex;gap:4px;flex-wrap:wrap}
+.pdots button{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);background:#fff;font-size:12px;font-weight:700;color:var(--muted);padding:0}
+.pdots button.cur{border-color:var(--ind);color:var(--ind)}
+.pdots button.ok{background:var(--good-soft);border-color:#86EFAC;color:var(--good)}
+.pdots button.star{background:#FEF9C3;border-color:#FACC15;color:#854D0E}
+.pdots button.miss{background:#FEF2F2;border-color:#FCA5A5;color:#B91C1C}
+.checklist{margin:6px 0;padding-left:22px}.checklist li{margin:4px 0}
+.papercard{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px;border-left:5px solid var(--ind)}
+.papercard>div:first-child{flex:1;min-width:220px}.papercard h3{margin:0 0 2px;color:var(--ind)}
+.btn.paperbtn{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:150px}
+.work{font:500 16px/1.6 var(--head);background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.work .tot{border-top:2px solid var(--ink);display:inline-block;margin-top:2px;padding-top:1px;font-weight:700}
+.big{font:700 22px var(--head);color:var(--good)}
+.intro{margin-bottom:12px}
+/* reference card (matches the notes) */
+.ycard{background:var(--yellow);border:2px dashed var(--yborder);border-radius:10px;padding:10px 14px;font-size:14px;color:#1E1B4B;max-width:330px}
+.ycard h4{margin:0 0 6px;font:700 15px var(--head)}
+.ycard ol{margin:0;padding:0;list-style:none}
+.ycard li{margin:4px 0}
+.ycard .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#312E81;color:#fff;font-size:12px;font-weight:700;margin-right:6px}
+.ycard ul{margin:2px 0 2px 26px;padding:0;font-size:13px}
+.ycard .exc{display:inline-block;border:1.5px solid #312E81;background:#fff;border-radius:6px;padding:2px 8px;margin:4px 0 4px 26px;font-size:13px}
+.ycard .exc b{font-size:15px}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(860px,96vw);width:860px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+.dlg{padding:16px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+@media(max-width:700px){.dlg{grid-template-columns:1fr}}
+.dlghead{display:flex;align-items:center;padding:12px 16px 0}
+.dlghead h2{flex:1;margin:0}
+#ptable{width:100%;height:auto;display:block}
+:focus-visible{outline:3px solid #B45309;outline-offset:2px}
+.sumlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:6px 0}
+.sumlist div{border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:600 15px var(--head)}
+/* quiz + printable sheets */
+.quizcard{border-left-color:#B45309}
+.quizcard h3{color:#92400E!important}
+.namefield{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;margin-top:6px;flex-wrap:wrap}
+.namefield input,input.num{font:600 17px var(--body);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;min-width:0}
+.namefield input{flex:1;max-width:320px}
+input.num{width:110px;text-align:center}
+.namefield input:focus,input.num:focus{outline:none;border-color:var(--ind)}
+.namemsg{color:#B45309;font-size:14px;font-weight:600;min-height:4px}
+.quizbtns{display:flex;flex-direction:column;gap:8px;min-width:200px}
+.opt.sel{border-color:var(--ind);background:var(--ind-soft);color:var(--ind)}
+.pdots button.qd{background:#E2E8F0;color:var(--muted)}
+.pdots button:disabled{opacity:1}
+.sheetbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.sheetbar .namefield{flex:1;margin:0}
+.pdfhelp{margin-bottom:12px;font-size:15px;background:#FFFBEB;border-color:#FCD34D}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 26px;max-width:900px;margin:0 auto}
+.sheet h2{margin:0;color:var(--ind);font:700 22px var(--head)}
+.sheet h3{margin:18px 0 6px;font:700 16px var(--head)}
+.sheethead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:3px solid var(--ind);padding-bottom:10px}
+.sheet .score{font:700 28px var(--head);color:var(--ind);text-align:right;line-height:1.1}
+.sheet .score small{display:block;font-size:15px;color:var(--muted)}
+.sheet .who{font-size:16px;margin:10px 0}
+.qt{width:100%;border-collapse:collapse;font-size:15px}
+.qt th{background:#EEF2FF;text-align:left;padding:6px 8px;border:1px solid var(--line);font-size:13px}
+.qt td{padding:6px 8px;border:1px solid var(--line);vertical-align:top}
+.sheet .ok{color:#166534;font-weight:700}
+.sheet .no{color:#B91C1C;font-weight:700}
+.sheet .want{color:#166534;font-weight:600}
+.lessonlist{columns:2;margin:0;padding-left:18px;list-style:none}
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.figs figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:6px 8px;break-inside:avoid}
+.figs figure.missfig{border-color:#FCA5A5;grid-column:span 2}
+.figrow{display:flex;gap:6px}.figrow>div{flex:1;min-width:0}
+.stage.mini{height:150px;min-height:0;touch-action:auto}
+@media(max-width:600px){.figs figure.missfig{grid-column:auto}.figrow{flex-direction:column}.sheet{padding:14px}.lessonlist{columns:1}}
+@media print{
+  header,#learn,#pHome,#pProb,.noprint,dialog,.burst{display:none!important}
+  body{background:#fff;font-size:12pt}
+  main{padding:0!important;max-width:none!important}
+  .sheet{border:0;padding:0;max-width:none}
+  .qt tr,.figs figure{break-inside:avoid}
+  .figs{grid-template-columns:repeat(3,1fr)}
+  .figs figure.missfig{grid-column:span 2}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* polish: fades, bond pop, star burst */
+.fadein{animation:fadein .28s ease-out}
+@keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+svg.fadein{animation:sfade .3s ease-out}
+@keyframes sfade{from{opacity:.25}to{opacity:1}}
+.stage .pop{fill:none;stroke:#6366F1;stroke-width:4;animation:pop .55s ease-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{transform:scale(.35);opacity:.95}to{transform:scale(1.9);opacity:0}}
+.stage .lg{font:600 15px var(--body);fill:#334155;dominant-baseline:central}
+.burst{position:fixed;left:50%;top:45%;width:0;height:0;z-index:50;pointer-events:none}
+.burst i{position:absolute;width:10px;height:14px;border-radius:2px;animation:burst 1.1s cubic-bezier(.15,.7,.3,1) forwards;opacity:0}
+@keyframes burst{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 120px)) rotate(var(--r));opacity:0}}
+.big.star{animation:starpop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes starpop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){*,svg{animation:none!important}}
+/* practice hub */
+.hubintro h2{margin:0 0 2px}.hubintro{margin-bottom:12px}
+.hubgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:820px){.hubgrid{grid-template-columns:1fr}}
+.hubcard{position:relative;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px;min-height:200px;cursor:pointer;color:var(--ink);font:inherit}
+.hubcard:hover,.hubcard:focus-visible{border-color:var(--ind);box-shadow:0 4px 14px rgba(67,56,202,.12)}
+.hubcard h3{margin:4px 0 0;font:700 20px var(--head);color:var(--ind)}
+.hubcard p{margin:0;color:var(--muted);font-size:15px}
+.hubgo{margin-top:auto;align-self:flex-start;background:var(--ind);color:#fff;font-weight:600;border-radius:10px;padding:9px 16px}
+.quizhub .hubgo{background:#B45309}.quizhub h3{color:#92400E}.quizhub .hubn{background:#B45309}
+.hubn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ind);color:#fff;font:700 18px var(--head)}
+.hubn.sm{width:28px;height:28px;font-size:15px;vertical-align:2px;margin-right:4px}
+.hubfoot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.subhead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.subhead h2{margin:0}
+.grouph{margin:16px 0 8px;font:700 16px var(--head);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.quizbox{max-width:720px}
+/* full periodic table */
+.hdrbtns{display:flex;gap:8px;flex-wrap:wrap}
+.ptbtn{border:2px solid #0E7490;background:#ECFEFF;color:#155E75;font-weight:600;border-radius:10px;padding:8px 12px;min-height:44px}
+#ptDlg{width:980px;max-width:98vw}
+.ptwrap{padding:10px 16px 16px}
+.ptscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#ptFull{width:100%;min-width:700px;height:auto;display:block;font-family:system-ui,sans-serif}
+#ptFull .pe{cursor:pointer}
+#ptFull .pe rect{stroke:#94A3B8;stroke-width:1}
+#ptFull .pe.cur rect{stroke:#B45309;stroke-width:3;stroke-dasharray:5 3}
+#ptFull .pe.on rect{stroke:#4338CA;stroke-width:4}
+#ptFull .colhl{fill:#6366F1;opacity:.13}
+#ptFull .gh.on rect{fill:#4338CA}#ptFull .gh.on text{fill:#fff}
+.ptinfo{display:flex;gap:16px;align-items:center;margin-top:10px;min-height:96px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}
+.ptinfo svg{width:96px;height:96px;flex:none}
+.ptinfo .big{font:700 22px var(--head)}.ptinfo .facts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px}
+.ptinfo .chip{background:#EEF2FF;color:#3730A3;border-radius:8px;padding:3px 9px;font-weight:600}
+.ptinfo .chip.ve{background:#FEF3C7;color:#92400E}
+/* quiz feedback + attempts */
+.fbscore{display:inline-block;font:700 20px var(--head);background:#F1F5F9;border-radius:10px;padding:6px 14px;margin:2px 0 8px}
+.fbscore.fbgood{background:#DCFCE7;color:#166534}
+.fblist{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:6px}
+.fblist li{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:8px 10px}
+.fblist .fbok{background:#F0FDF4}.fblist .fbno{background:#FEF2F2}
+.fbm{font-weight:800;font-size:18px;line-height:1.2}.fbok .fbm{color:#16A34A}.fbno .fbm{color:#DC2626}
+.fbseg{display:inline-flex;margin:4px 0 2px}
+.qrestart{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:14px;min-height:40px;padding:4px 0;cursor:pointer}
+table.att{margin:6px 0 14px}table.att tr.me td{font-weight:700;background:#EEF2FF}
+</style>
+</head>
+<body>
+<header>
+  <div class="ttl">
+    <h1>Lewis Dot Structures</h1>
+    <p>S332 Bonding · Learn the method step by step, then practice</p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabLearn" aria-selected="true">Learn</button>
+    <button role="tab" id="tabPrac" aria-selected="false">Practice</button>
+  </div>
+  <div class="hdrbtns"><button class="ptbtn" id="ptBtn"><span aria-hidden="true">▦</span> Periodic table</button><button class="refbtn" id="refBtn">Reference card</button></div>
+</header>
+
+<main>
+  <!-- ================= LEARN ================= -->
+  <section id="learn">
+    <div class="lessonbar" id="lessonbar"></div>
+    <div class="lab">
+      <div class="stagewrap">
+        <div class="stagebar">
+          <div class="lbl" id="lLbl"></div>
+          <div class="seg" id="lSeg" hidden><button data-m="dot">Dot form</button><button data-m="dash">Dash form</button></div>
+        </div>
+        <svg class="stage" id="lStage" preserveAspectRatio="xMidYMid meet" aria-label="Lewis structure picture"></svg>
+      </div>
+      <div class="card panel">
+        <div class="kicker" id="lKick"></div>
+        <div class="dots" id="lDots"></div>
+        <h2 id="lTitle"></h2>
+        <div class="narr" id="lNarr"></div>
+        <div id="lX"></div>
+        <div class="fb" id="lFb" aria-live="polite"></div>
+        <div class="navrow"><button class="btn ghostb" id="lBack">← Back</button><button class="btn" id="lNext">Next →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRACTICE ================= -->
+  <section id="practice" hidden>
+    <div id="pHome">
+      <!-- hub: three clear choices -->
+      <div id="hub">
+        <div class="hubintro"><h2>Practice</h2><p class="small">Pick one. Not sure where to start? Go in order: <b>1 → 2 → 3</b>.</p></div>
+        <div class="hubgrid">
+          <button class="hubcard" data-go="subSets"><span class="hubn">1</span><h3>Practice step by step</h3><p>The sim walks you through each problem and helps when you get stuck. Your worksheet compounds plus extra practice.</p><span class="hubgo">Practice →</span></button>
+          <button class="hubcard" data-go="subPaper"><span class="hubn">2</span><h3>Check my worksheet</h3><p>Did Practice #1 or #2 on paper? Compare each of your answers with the key.</p><span class="hubgo">Check →</span></button>
+          <button class="hubcard quizhub" data-go="subQuiz"><span class="hubn">3</span><h3>Take the quiz</h3><p>10 problems, no hints. See how you did on the first 4. Print your results as a PDF for Schoology.</p><span class="hubgo">Quiz →</span></button>
+        </div>
+        <div class="hubfoot"><button class="btn ghostb" id="progBtn">My progress report</button><span class="small">Sharing an iPad? <button class="btn ghostb" id="resetProg" style="min-height:38px;padding:4px 12px">Reset progress on this device</button></span></div>
+      </div>
+      <!-- 1 · step-by-step sets -->
+      <div id="subSets" class="sub" hidden>
+        <div class="subhead"><button class="btn ghostb" data-back>← Practice</button><h2><span class="hubn sm">1</span> Practice step by step</h2></div>
+        <p class="small">Each problem follows your worksheet: <b>what type?</b> → <b>count valence e⁻</b> → <b>arrange the atoms</b> → <b>place the electrons</b>. A ★ means you got every step right on the first try.</p>
+        <h3 class="grouph">Your worksheets</h3><div class="sets" id="sets"></div>
+        <h3 class="grouph">Extra practice</h3><div class="sets" id="sets2"></div>
+      </div>
+      <!-- 2 · check paper -->
+      <div id="subPaper" class="sub" hidden>
+        <div class="subhead"><button class="btn ghostb" data-back>← Practice</button><h2><span class="hubn sm">2</span> Check my worksheet</h2></div>
+        <div class="card"><p>Work each problem on your paper worksheet first. Then pick the worksheet, tap <b>Show the answer</b>, and compare. Mark whether yours matched.</p><div class="row" id="paperSets"></div></div>
+      </div>
+      <!-- 3 · quiz -->
+      <div id="subQuiz" class="sub" hidden>
+        <div class="subhead"><button class="btn ghostb" data-back>← Practice</button><h2><span class="hubn sm">3</span> Take the quiz</h2></div>
+        <div class="card quizbox"><p>10 problems: 6 covalent molecules, 2 ionic compounds, 2 polyatomic ions. No hints.</p><ul class="small" style="margin:4px 0 8px;padding-left:20px"><li>After each of <b>problems 1–4</b> you see what you got right. You can't redo a problem.</li><li><b>Problems 5–10</b> have no feedback until the end.</li><li>Starting over gives you new questions, and <b>every attempt shows on your results</b>.</li></ul><p>When you finish, print your results as a PDF to turn in on Schoology.</p>
+          <label class="namefield">Your name <input id="stuName" type="text" autocomplete="name" placeholder="First and last name" maxlength="60"></label><div class="namemsg" id="nameMsg" aria-live="polite"></div>
+          <div class="row" style="margin-top:10px"><button class="btn" id="quizGo">Start quiz →</button><div id="lastQuiz"></div></div></div>
+      </div>
+    </div>
+    <div id="pProb" hidden>
+      <div class="ptop">
+        <button class="btn ghostb" id="pHomeBtn">← Back</button>
+        <h2 id="pSetName"></h2>
+        <div class="pdots" id="pDots"></div>
+      </div>
+      <div class="lab">
+        <div class="stagewrap">
+          <div class="stagebar">
+            <div class="lbl" id="pLbl"></div>
+            <div class="seg" id="pSeg" hidden><button data-m="dot">Dot form</button><button data-m="dash">Dash form</button></div>
+          </div>
+          <svg class="stage" id="pStage" preserveAspectRatio="xMidYMid meet" aria-label="Lewis structure workspace"></svg>
+        </div>
+        <div class="card panel">
+          <ol class="tracker" id="pTrack"></ol>
+          <div id="pBody"></div>
+          <div class="fb" id="pFb" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+    <div id="sheetView" hidden>
+      <div class="sheetbar noprint">
+        <button class="btn ghostb" id="sheetBack">← Back</button>
+        <label class="namefield" id="sheetName">Name <input id="sheetNameIn" type="text" autocomplete="name" placeholder="First and last name" maxlength="60"></label>
+        <button class="btn" id="sheetPrint">Print / Save as PDF</button>
+      </div>
+      <div class="card pdfhelp noprint"><b>To turn this in on Schoology (iPad):</b> tap <b>Print / Save as PDF</b> → in the Print screen tap the <b>Share</b> button <span aria-hidden="true">(□ with ↑)</span> → <b>Save to Files</b>. Then open the Schoology assignment, tap <b>Submit</b> → <b>Upload</b>, and pick that PDF. <span class="small">Chromebook or computer: choose <b>Save as PDF</b> as the printer.</span></div>
+      <div id="sheet" class="sheet"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="ptDlg">
+  <div class="dlghead"><h2>Periodic table</h2><button class="btn ghostb" id="ptClose">Close</button></div>
+  <div class="ptwrap">
+    <p class="small" style="margin:0 0 8px">Tap an element to see its <b>group</b> (the number at the top of its column). <span id="ptCurNote"></span></p>
+    <div class="ptscroll"><svg id="ptFull" viewBox="0 0 946 452" role="group" aria-label="Periodic table. Tap an element."></svg></div>
+    <div class="ptinfo" id="ptInfo" aria-live="polite"><span class="small">No element picked yet.</span></div>
+  </div>
+</dialog>
+<dialog id="refDlg">
+  <div class="dlghead"><h2>Reference</h2><button class="btn ghostb" id="refClose">Close</button></div>
+  <div class="dlg">
+    <div class="ycard">
+      <h4>Drawing Lewis Structures</h4>
+      <ol>
+        <li><span class="n">1</span><b>Count valence e⁻</b></li>
+        <li><span class="n">2</span><b>Draw the arrangement</b>
+          <ul><li>Atom written <b>first in the formula</b> goes in the middle <b>(except H)</b></li><li>Compact</li><li>Symmetrical</li></ul></li>
+        <li><span class="n">3</span><b>Draw in electrons — follow octet rule</b></li>
+      </ol>
+      <div class="exc">EXCEPTION <b>H</b> only needs <b>2</b> e⁻</div>
+      <div style="margin-left:26px">— = •• &nbsp;1 bond = 2 electrons</div>
+      <hr style="border:0;border-top:1px dashed #7C3AED;margin:8px 0">
+      <div><b>Ionic</b> (metal + nonmetal): metal <b>gives</b> e⁻ → [brackets] + charges</div>
+      <div><b>Ion charge:</b> + → subtract e⁻, − → add e⁻</div>
+    </div>
+    <div>
+      <p class="small" style="margin-top:0">Valence electrons come from the group number at the top of the column: groups 1 and 2 → 1 and 2; groups 13–18 → drop the 1 (13 → 3, 17 → 7, 18 → 8; He has just 2).</p>
+      <svg id="ptable" viewBox="0 0 640 470" aria-label="Periodic table with dot structures"></svg>
+    </div>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+
+/* =====================================================================
+   CHEMISTRY DATA
+   ===================================================================== */
+const VAL={H:1,He:2,Li:1,Be:2,B:3,C:4,N:5,O:6,F:7,Ne:8,Na:1,Mg:2,Al:3,Si:4,P:5,S:6,Cl:7,Ar:8,
+  K:1,Ca:2,Ga:3,Ge:4,As:5,Se:6,Br:7,Kr:8,Rb:1,Sr:2,In:3,Sn:4,Sb:5,Te:6,I:7,Xe:8,Cs:1,Ba:2,Tl:3,Pb:4,Bi:5,Po:6,At:7,Rn:8};
+const GRP=['','1','2','13','14','15','16','17','18'];const grp=el=>el==='He'?'18':GRP[VAL[el]];
+const METALS=new Set('Li Na K Rb Cs Be Mg Ca Sr Ba Al Ga In Sn Tl Pb Bi'.split(' '));
+const METALLOIDS=new Set('B Si Ge As Sb Te Po At'.split(' '));
+const NAME={H:'hydrogen',C:'carbon',N:'nitrogen',O:'oxygen',F:'fluorine',Cl:'chlorine',Br:'bromine',I:'iodine',S:'sulfur',P:'phosphorus',Si:'silicon',As:'arsenic',Sb:'antimony',Se:'selenium',Te:'tellurium',Na:'sodium',K:'potassium',Rb:'rubidium',Mg:'magnesium',Ca:'calcium',Sr:'strontium',Ba:'barium',Al:'aluminum',Li:'lithium',Be:'beryllium',B:'boron',Ne:'neon'};
+const COL={H:'#475569',C:'#111827',N:'#1D4ED8',O:'#DC2626',F:'#15803D',Cl:'#15803D',Br:'#9F1239',I:'#7E22CE',S:'#A16207',P:'#C2410C',Si:'#0E7490',As:'#0F766E',Sb:'#0F766E',Se:'#B45309',Te:'#B45309',Ne:'#6D28D9',Ar:'#6D28D9'};
+const INK='#1E293B';
+const col=el=>COL[el]||(METALS.has(el)?'#0369A1':'#334155');
+const tgtOf=el=>el==='H'?2:8;
+
+function comp(f){const out=[];const re=/([A-Z][a-z]?)(\d*)/g;let m;while((m=re.exec(f))){const n=m[2]?+m[2]:1;const e=out.find(x=>x[0]===m[1]);if(e)e[1]+=n;else out.push([m[1],n]);}return out;}
+const SUBS='₀₁₂₃₄₅₆₇₈₉', SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function supCharge(c){if(!c)return'';const n=Math.abs(c);return (n>1?SUPS[n]:'')+(c>0?'⁺':'⁻');}
+function chargeTxt(c){const n=Math.abs(c);return (n>1?n:'')+(c>0?'+':'−');}
+function fmt(f,charge){return f.replace(/\d/g,d=>SUBS[d])+supCharge(charge||0);}
+
+const MOL={};
+function cov(id,f,name,atoms,bonds,o={}){
+  const A=atoms.split(' ').map(t=>{const m=t.match(/^([A-Z][a-z]?)(-?[\d.]+),(-?[\d.]+)$/);return{el:m[1],x:+m[2],y:+m[3]};});
+  const B=bonds.split(' ').map(t=>{const m=t.match(/^(\d+)([-=#])(\d+)$/);return{a:+m[1],b:+m[3],o:{'-':1,'=':2,'#':3}[m[2]]};});
+  MOL[id]={id,type:'cov',f,name,atoms:A,bonds:B,charge:o.charge||0,note:o.note||'',comp:comp(f)};
+}
+function ionic(id,f,name,metal,mn,nm,nn){MOL[id]={id,type:'ion',f,name,metal,mn,nm,nn,charge:0,comp:comp(f)};}
+const CHAIN='The carbons link together in a chain, and the H atoms go around the outside.';
+const HONO='Put the hydrogens on the oxygens (that is how acids are built).';
+/* ---- Practice #1 ---- */
+cov('ch4','CH4','methane','C0,0 H0,-1 H1,0 H0,1 H-1,0','0-1 0-2 0-3 0-4');
+cov('c2h6','C2H6','ethane','C0,0 C1,0 H-1,0 H0,-1 H0,1 H1,-1 H1,1 H2,0','0-1 0-2 0-3 0-4 1-5 1-6 1-7',{note:CHAIN});
+cov('nf3','NF3','nitrogen trifluoride','N0,0 F-1,0 F1,0 F0,1','0-1 0-2 0-3');
+cov('f2','F2','fluorine gas','F0,0 F1,0','0-1');
+cov('n2','N2','nitrogen gas','N0,0 N1,0','0#1');
+cov('o2','O2','oxygen gas','O0,0 O1,0','0=1');
+cov('hcn','HCN','hydrogen cyanide','H-1,0 C0,0 N1,0','0-1 1#2',{note:'H goes on the end — it can only make one bond.'});
+ionic('nacl','NaCl','sodium chloride','Na',1,'Cl',1);
+ionic('mgbr2','MgBr2','magnesium bromide','Mg',1,'Br',2);
+/* ---- Practice #2 ---- */
+cov('ch3oh','CH3OH','methanol','C0,0 H0,-1 H-1,0 H0,1 O1,0 H2,0','0-1 0-2 0-3 0-4 4-5',{note:'The OH stays together: the last H bonds to the O.'});
+cov('pcl3','PCl3','phosphorus trichloride','P0,0 Cl-1,0 Cl1,0 Cl0,1','0-1 0-2 0-3');
+cov('ph4','PH4','phosphonium ion','P0,0 H0,-1 H1,0 H0,1 H-1,0','0-1 0-2 0-3 0-4',{charge:1});
+cov('sio2','SiO2','silicon dioxide','O-1,0 Si0,0 O1,0','0=1 1=2');
+cov('c3h8','C3H8','propane','C0,0 C1,0 C2,0 H-1,0 H0,-1 H0,1 H1,-1 H1,1 H2,-1 H2,1 H3,0','0-1 1-2 0-3 0-4 0-5 1-6 1-7 2-8 2-9 2-10',{note:CHAIN});
+cov('asi3','AsI3','arsenic triiodide','As0,0 I-1,0 I1,0 I0,1','0-1 0-2 0-3');
+cov('hcl','HCl','hydrogen chloride','H0,0 Cl1,0','0-1');
+cov('hsip','HSiP','practice molecule','H-1,0 Si0,0 P1,0','0-1 1#2',{note:'H goes on the end — it can only make one bond.'});
+cov('scl2','SCl2','sulfur dichloride','S0,0 Cl-1,0 Cl0,1','0-1 0-2');
+cov('h3po4','H3PO4','phosphoric acid','P0,0 O0,-1 O-1,0 O1,0 O0,1 H-2,0 H2,0 H0,2','0-1 0-2 0-3 0-4 2-5 3-6 4-7',{note:HONO});
+ionic('kcl','KCl','potassium chloride','K',1,'Cl',1);
+ionic('albr3','AlBr3','aluminum bromide','Al',1,'Br',3);
+/* ---- Extra practice ---- */
+ionic('nai','NaI','sodium iodide','Na',1,'I',1);
+ionic('rbcl','RbCl','rubidium chloride','Rb',1,'Cl',1);
+ionic('srse','SrSe','strontium selenide','Sr',1,'Se',1);
+ionic('bas','BaS','barium sulfide','Ba',1,'S',1);
+ionic('cacl2','CaCl2','calcium chloride','Ca',1,'Cl',2);
+ionic('mgo','MgO','magnesium oxide','Mg',1,'O',1);
+cov('nh3','NH3','ammonia','N0,0 H-1,0 H1,0 H0,1','0-1 0-2 0-3');
+cov('h2o','H2O','water','O0,0 H-1,0 H0,1','0-1 0-2');
+cov('of2','OF2','oxygen difluoride','O0,0 F-1,0 F0,1','0-1 0-2');
+cov('chcl3','CHCl3','chloroform','C0,0 H0,-1 Cl-1,0 Cl1,0 Cl0,1','0-1 0-2 0-3 0-4');
+cov('ch3br','CH3Br','bromomethane','C0,0 H0,-1 H-1,0 H0,1 Br1,0','0-1 0-2 0-3 0-4');
+cov('sbcl3','SbCl3','antimony trichloride','Sb0,0 Cl-1,0 Cl1,0 Cl0,1','0-1 0-2 0-3');
+cov('ccl4','CCl4','carbon tetrachloride','C0,0 Cl0,-1 Cl1,0 Cl0,1 Cl-1,0','0-1 0-2 0-3 0-4');
+cov('co2','CO2','carbon dioxide','O-1,0 C0,0 O1,0','0=1 1=2');
+cov('cocl2','COCl2','phosgene','C0,0 O0,-1 Cl-1,0 Cl1,0','0=1 0-2 0-3');
+cov('c2h4','C2H4','ethene','C0,0 C1,0 H0,-1 H0,1 H1,-1 H1,1','0=1 0-2 0-3 1-4 1-5',{note:CHAIN});
+cov('c2h2','C2H2','ethyne (acetylene)','H-1,0 C0,0 C1,0 H2,0','0-1 1#2 2-3',{note:CHAIN});
+cov('co','CO','carbon monoxide','C0,0 O1,0','0#1');
+cov('oh','OH','hydroxide ion','O0,0 H1,0','0-1',{charge:-1});
+cov('cn','CN','cyanide ion','C0,0 N1,0','0#1',{charge:-1});
+cov('h3te','H3Te','telluronium ion','Te0,0 H-1,0 H1,0 H0,1','0-1 0-2 0-3',{charge:1});
+cov('clo2','ClO2','chlorite ion','O-1,0 Cl0,0 O1,0','0-1 1-2',{charge:-1});
+cov('no3','NO3','nitrate ion','N0,0 O0,-1 O-1,0 O1,0','0=1 0-2 0-3',{charge:-1});
+cov('nh4','NH4','ammonium ion','N0,0 H0,-1 H1,0 H0,1 H-1,0','0-1 0-2 0-3 0-4',{charge:1});
+cov('hclo4','HClO4','perchloric acid','Cl0,0 O0,-1 O1,0 O0,1 O-1,0 H-2,0','0-1 0-2 0-3 0-4 4-5',{note:HONO});
+cov('hbro3','HBrO3','bromic acid','Br0,0 O-1,0 O0,-1 O1,0 H-2,0','0-1 0-2 0-3 1-4',{note:HONO});
+cov('h2so4','H2SO4','sulfuric acid','S0,0 O0,-1 O-1,0 O1,0 O0,1 H-2,0 H0,2','0-1 0-2 0-3 0-4 2-5 4-6',{note:HONO});
+/* ---- added from the second comparison sim ---- */
+ionic('csi','CsI','cesium iodide','Cs',1,'I',1);
+ionic('cscl','CsCl','cesium chloride','Cs',1,'Cl',1);
+cov('h2co3','H2CO3','carbonic acid','C0,0 O0,-1 O-1,0 O1,0 H-2,0 H2,0','0=1 0-2 0-3 2-4 3-5',{note:HONO});
+cov('hno2','HNO2','nitrous acid','N0,0 O-1,0 O1,0 H-2,0','0-1 0=2 1-3',{note:HONO});
+cov('clo','ClO','hypochlorite ion','Cl0,0 O1,0','0-1',{charge:-1});
+cov('bro','BrO','hypobromite ion','Br0,0 O1,0','0-1',{charge:-1});
+cov('co3','CO3','carbonate ion','C0,0 O0,-1 O-1,0 O1,0','0=1 0-2 0-3',{charge:-2});
+cov('no2','NO2','nitrite ion','N0,0 O-1,0 O1,0','0=1 0-2',{charge:-1});
+cov('nh2','NH2','amide ion','N0,0 H-1,0 H0,1','0-1 0-2',{charge:-1});
+cov('o2_2','O2','peroxide ion','O0,0 O1,0','0-1',{charge:-2});
+cov('hs','HS','hydrosulfide ion','S0,0 H1,0','0-1',{charge:-1});
+
+/* shown on the finished screen of each problem */
+const CC='coordinate covalent bond';
+const TIPS={
+ ch4:'C has 4 unpaired electrons, so it makes 4 bonds and keeps no lone pairs.',
+ c2h6:'The two carbons share one pair. Each C makes 4 bonds: 1 to the other C and 3 to H.',
+ nf3:'N: 3 bonds + 1 lone pair = 8. Each F: 1 bond + 3 lone pairs = 8. Same pattern as NH₃.',
+ f2:'Each F has 1 unpaired electron, so they share one pair. Each F keeps 3 lone pairs.',
+ n2:'N has 3 unpaired electrons, so the two N atoms share 3 pairs — a triple bond — and each keeps 1 lone pair.',
+ o2:'Each O has 2 unpaired electrons → a double bond. Each O keeps 2 lone pairs.',
+ hcn:'H makes 1 bond, C makes 4, N makes 3 → H–C≡N with a lone pair on N.',
+ nacl:'Na gives its 1 valence electron to Cl. [Na]⁺ shows no dots; [Cl]⁻ shows 8.',
+ mgbr2:'Mg has 2 electrons to give, but each Br needs only 1 — that is why there are 2 Br.',
+ ch3oh:'C makes 4 bonds. O makes 2 (one to C, one to H) and keeps 2 lone pairs.',
+ pcl3:'P is in group 15 like N: 3 bonds + 1 lone pair.',
+ ph4:`Like NH₄⁺. One P–H bond is a <b>${CC}</b>: P supplied both electrons to an H⁺ (which had none).`,
+ sio2:'Si is in group 14 like C, so SiO₂ looks just like CO₂: O=Si=O.',
+ c3h8:'Three carbons in a chain. Every C makes 4 bonds; every H makes 1.',
+ asi3:'As is in group 15 like N: 3 bonds + 1 lone pair. Each I: 1 bond + 3 lone pairs.',
+ hcl:'H and Cl each have 1 unpaired electron → one shared pair. Cl keeps 3 lone pairs.',
+ hsip:'Si (group 14) makes 4 bonds: 1 to H and a triple bond to P. P (group 15) makes 3 bonds and keeps 1 lone pair.',
+ scl2:'S is in group 16 like O, so SCl₂ looks like H₂O with Cl in place of H: 2 bonds + 2 lone pairs on S.',
+ h3po4:`Each H is on an O. With the octet rule, P makes 4 single bonds. The top P–O bond is a <b>${CC}</b>: P supplied both electrons.`,
+ kcl:'K gives its 1 valence electron to Cl: [K]⁺ [Cl]⁻.',
+ albr3:'Al has 3 electrons to give and each Br takes 1 — so 3 Br. [Al]³⁺ and three [Br]⁻.',
+ nai:'Na gives 1 electron to I: [Na]⁺ [I]⁻. I is a halogen, just like Cl.',
+ rbcl:'Rb (group 1) gives 1 electron to Cl (group 17): [Rb]⁺ [Cl]⁻.',
+ srse:'Sr (group 2) gives both electrons to Se (group 16): [Sr]²⁺ [Se]²⁻.',
+ bas:'Ba (group 2) gives 2 electrons to S (group 16): [Ba]²⁺ [S]²⁻.',
+ cacl2:'Ca has 2 electrons to give; each Cl takes 1. [Cl]⁻ [Ca]²⁺ [Cl]⁻.',
+ mgo:'Mg gives 2 electrons to O: [Mg]²⁺ [O]²⁻.',
+ nh3:'N: 3 bonds + 1 lone pair = 8.',
+ h2o:'O: 2 bonds + 2 lone pairs = 8. Each H: 2.',
+ of2:'Like H₂O with F in place of H. Each F keeps 3 lone pairs.',
+ chcl3:'C makes 4 single bonds. Each Cl makes 1 bond and keeps 3 lone pairs.',
+ ch3br:'Four single bonds on C; only Br needs lone pairs.',
+ sbcl3:'Sb is in group 15 like N: 3 bonds + 1 lone pair.',
+ ccl4:'C makes 4 bonds; each Cl keeps 3 lone pairs.',
+ co2:'Only 16 electrons, so C shares 2 pairs with each O: O=C=O.',
+ cocl2:'The double bond goes to O (O makes 2 bonds). Halogens like Cl make only 1 bond.',
+ c2h4:'Only 12 electrons, so the carbons share a double bond. Each C: 2 bonds to H + the double bond = 4.',
+ c2h2:'Only 10 electrons, so the carbons share a triple bond: H–C≡C–H.',
+ co:`C≡O with a lone pair on each atom. One of the three bonds is a <b>${CC}</b>: O supplied both electrons.`,
+ oh:'The extra electron gives O a 3rd lone pair. Brackets and a − charge show it is an ion.',
+ cn:'Same 10 electrons as N₂, so the same picture — plus brackets and a − charge.',
+ h3te:`Te is in group 16 like O. One Te–H bond is a <b>${CC}</b>: Te supplied both electrons to an H⁺.`,
+ clo2:`Cl keeps 2 lone pairs. One Cl–O bond is a <b>${CC}</b>: Cl supplied both electrons.`,
+ no3:`One N=O double bond and two N–O single bonds (the double bond can go on any O). One N–O bond is a <b>${CC}</b>: both electrons came from N.`,
+ nh4:`One N–H bond is a <b>${CC}</b>: N supplied both electrons to an H⁺.`,
+ hclo4:`Octet rule: 4 single bonds on Cl, and the H goes on an O. Three Cl–O bonds are <b>${CC}s</b>: Cl supplied both electrons.`,
+ hbro3:`Br keeps 1 lone pair. Two Br–O bonds are <b>${CC}s</b>: Br supplied both electrons.`,
+ h2so4:`Both H are on O atoms. S makes 4 single bonds; the two S–O bonds without H are <b>${CC}s</b>.`,
+ csi:'Cs (group 1) gives its 1 electron to I (group 17): [Cs]⁺ [I]⁻.',
+ cscl:'Cs gives 1 electron to Cl: [Cs]⁺ [Cl]⁻. Same pattern as NaCl.',
+ h2co3:'Both H are on O atoms. C makes 4 bonds: one C=O double bond and two C–O single bonds.',
+ hno2:'H goes on an O. N makes one N=O double bond and one N–O single bond, and keeps 1 lone pair.',
+ clo:'One Cl–O single bond. The extra electron leaves both atoms with 3 lone pairs.',
+ bro:'Same as ClO⁻, because Br is a halogen like Cl: one bond and 3 lone pairs on each atom.',
+ co3:'One C=O double bond and two C–O single bonds. The double bond can go on any of the three O atoms.',
+ no2:'One N=O double bond, one N–O single bond, and 1 lone pair on N. The double bond can go on either O.',
+ nh2:'Same 8 electrons as H₂O, so the same picture: 2 bonds + 2 lone pairs on N, plus brackets and a − charge.',
+ o2_2:'The 2 extra electrons make this an O–O <b>single</b> bond with 3 lone pairs on each O. Compare O₂, which needs a double bond.',
+ hs:'Like OH⁻, because S is in group 16 like O: one S–H bond and 3 lone pairs on S.',
+};
+const totalE=m=>m.comp.reduce((s,[e,n])=>s+n*VAL[e],0)-m.charge;
+function centerOf(m){if(m.type!=='cov'||m.atoms.length<=2)return null;return m.comp.find(([e])=>e!=='H')[0];}
+
+const SETS=[
+  {id:'el',title:'Element dots',desc:'The warm-up row from both worksheets.',items:['Li','Be','B','C','N','O','F','Ne'],elements:true},
+  {id:'p1',title:'Practice #1',desc:'Same compounds as your worksheet.',items:['ch4','c2h6','nf3','f2','n2','o2','hcn','nacl','mgbr2']},
+  {id:'p2',title:'Practice #2',desc:'Same compounds as your worksheet.',items:['ch3oh','pcl3','ph4','sio2','c3h8','asi3','hcl','hsip','scl2','h3po4','kcl','albr3']},
+  {id:'xi',title:'Extra · Ionic compounds',desc:'Metal + nonmetal: transfer electrons.',items:['nai','rbcl','srse','bas','cacl2','csi','cscl']},
+  {id:'xm',title:'Extra · Single bonds',desc:'More molecules with only single bonds.',items:['nh3','h2o','of2','chcl3','ch3br','sbcl3','ccl4']},
+  {id:'xd',title:'Extra · Double & triple bonds',desc:'Run out of electrons? Share more.',items:['co2','cocl2','c2h4','c2h2','co']},
+  {id:'xp',title:'Extra · Polyatomic ions',desc:'Adjust the count for the charge, then bracket it.',items:['oh','cn','nh4','h3te','clo2','no3','clo','bro','nh2','hs','o2_2','no2','co3']},
+  {id:'xa',title:'Extra · Oxyacids (H on O)',desc:'Challenge: the hydrogens go on the oxygens.',items:['h2co3','hno2','hclo4','hbro3','h2so4']},
+  {id:'mix',title:'Mixed review',desc:'Quiz prep: 10 problems with the same mix as the quiz, but with hints and checking. A new set each time.',items:[],random:10},
+];
+
+/* =====================================================================
+   GEOMETRY + DRAWING
+   ===================================================================== */
+const G=100, FS=34, HH=FS*0.36, DR=3.9;
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+function symW(el){let w=0;for(const ch of el){w+=/[A-Z]/.test(ch)?(ch==='M'||ch==='W'?0.88:ch==='I'?0.34:0.7):(/[ilrtf]/.test(ch)?0.36:0.6);}return w*FS;}
+const hwOf=el=>symW(el)/2;
+const sideOff=(el,s)=>s%2?hwOf(el)+10:HH+10;
+function sideOfVec(dx,dy){return Math.abs(dx)>=Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);}
+function bondSide(m,i,j){const A=m.atoms[i],B=m.atoms[j];return sideOfVec(B.x-A.x,B.y-A.y);}
+function bondedSides(m,i){const s=new Set();m.bonds.forEach(b=>{if(b.a===i)s.add(bondSide(m,i,b.b));if(b.b===i)s.add(bondSide(m,i,b.a));});return s;}
+function eCount(m,i){let n=0;m.atoms[i].d.forEach(x=>n+=x.length);m.bonds.forEach(b=>{if(b.a===i||b.b===i)n+=2*b.o;});return n;}
+function lpCount(m,i){return m.atoms[i].d.reduce((s,x)=>s+x.length,0);}
+function usedE(m){let n=0;m.atoms.forEach(a=>a.d.forEach(x=>n+=x.length));m.bonds.forEach(b=>n+=2*b.o);return n;}
+const acol=a=>a.col||col(a.el);
+/* order the dots go on an atom: one per side (right, left, top, bottom), then pair up */
+function dotSeq(n){const s=[1,3,0,2],p=[0,1,2,3],out=[];for(let i=0;i<n;i++)out.push(i<4?s[i]:p[i-4]);return out;}
+function atomDots(el,c){const d=[[],[],[],[]];if(el==='He'){d[1]=[c,c];return d;}dotSeq(VAL[el]).forEach(s=>d[s].push(c));return d;}
+function rotateToFace(d,side){if(d[side].length===1)return d;const s0=[3,1,0,2].find(s=>d[s].length===1);if(s0==null)return d;const r=(side-s0+4)%4,nd=[[],[],[],[]];d.forEach((x,s)=>nd[(s+r)%4]=x);return nd;}
+function sidePrefs(bs){const o=[];bs.forEach(s=>{const op=(s+2)%4;if(!bs.has(op)&&!o.includes(op))o.push(op);});[0,2,3,1].forEach(s=>{if(!o.includes(s))o.push(s);});return o;}
+function relayout(m,i){const a=m.atoms[i];const groups=a.d.filter(x=>x.length);a.d=[[],[],[],[]];const bs=bondedSides(m,i);let gi=0;for(const s of sidePrefs(bs)){if(gi>=groups.length)break;if(!bs.has(s))a.d[s]=groups[gi++];}}
+function placeLPs(m,i,n){const a=m.atoms[i],c=acol(a),bs=bondedSides(m,i);let k=0;for(const s of sidePrefs(bs)){if(k>=n)break;if(!bs.has(s)&&!a.d[s].length){a.d[s]=[c,c];k++;}}}
+function answerLPs(mol){return mol.atoms.map((a,i)=>{let bo=0;mol.bonds.forEach(b=>{if(b.a===i||b.b===i)bo+=b.o;});return(tgtOf(a.el)-2*bo)/2;});}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+
+function svgModel(m,o={}){
+  const mode=o.mode||'dash',dx=o.dx||0,dy=o.dy||0;
+  const P=a=>[(a.x+dx)*G,(a.y+dy)*G];
+  if(typeof o.ghosts==='function')o=Object.assign({},o,{ghosts:o.ghosts()});
+  let s='',hits='';
+  (m.brackets||[]).forEach(br=>{
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    br.ids.forEach(i=>{const a=m.atoms[i],[X,Y]=P(a),hw=hwOf(a.el);x0=Math.min(x0,X-hw-24);x1=Math.max(x1,X+hw+24);y0=Math.min(y0,Y-HH-24);y1=Math.max(y1,Y+HH+24);});
+    s+=`<path class="brk" d="M${x0+11},${y0}H${x0}V${y1}H${x0+11}M${x1-11},${y0}H${x1}V${y1}H${x1-11}"/>`;
+    if(br.charge)s+=`<text class="chg" x="${x1+4}" y="${y0+6}">${br.charge}</text>`;
+  });
+  m.bonds.forEach((b,j)=>{
+    const A=m.atoms[b.a],B=m.atoms[b.b];if(A.hidden||B.hidden)return;
+    const[ax,ay]=P(A),[bx,by]=P(B),L=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/L,uy=(by-ay)/L,px=-uy,py=ux;
+    const edge=el=>Math.abs(ux)>Math.abs(uy)?hwOf(el)+5:HH+7;
+    const ea=edge(A.el),eb=edge(B.el);
+    if(mode==='dash'){
+      ({1:[0],2:[-5,5],3:[-8.5,0,8.5]})[b.o].forEach(k=>{s+=`<line class="bl"${b.lc?` style="stroke:${b.lc}"`:""} x1="${ax+ux*ea+px*k}" y1="${ay+uy*ea+py*k}" x2="${bx-ux*eb+px*k}" y2="${by-uy*eb+py*k}"/>`;});
+    }else{
+      const mx=(ax+bx)/2,my=(ay+by)/2;
+      ({1:[0],2:[-6,6],3:[-12,0,12]})[b.o].forEach((c,ci)=>{const pc=b.cols&&b.cols[ci];[[-6.5,0],[6.5,1]].forEach(([q,k])=>{s+=`<circle cx="${mx+ux*c+px*q}" cy="${my+uy*c+py*q}" r="${DR}" fill="${pc?pc[k]:INK}"/>`;});});
+    }
+    if(o.bondHits&&o.bondHits(j))hits+=`<line class="hitb" data-act="bond" data-j="${j}" x1="${ax+ux*ea}" y1="${ay+uy*ea}" x2="${bx-ux*eb}" y2="${by-uy*eb}" stroke-width="40"/>`;
+  });
+  m.atoms.forEach((a,i)=>{
+    if(a.hidden)return;
+    const[X,Y]=P(a),c=acol(a),bs=bondedSides(m,i),hw=hwOf(a.el);
+    if(a.tap)s+=`<circle class="tapme" cx="${X}" cy="${Y}" r="40"/>`;
+    if(a.hl)s+=`<circle cx="${X}" cy="${Y}" r="44" fill="${a.hl}" opacity=".16"/>`;
+    s+=`<text class="sym" x="${X}" y="${Y}" fill="${c}">${a.el}</text>`;
+    for(let sd=0;sd<4;sd++){
+      const dots=a.d[sd]||[],off=sideOff(a.el,sd),cx=X+DIRS[sd][0]*off,cy=Y+DIRS[sd][1]*off;
+      const perp=sd%2?[0,1]:[1,0];
+      if(dots.length){
+        dots.forEach((dc,k)=>{const q=dots.length===1?0:(k?6.5:-6.5);const x=cx+perp[0]*q,y=cy+perp[1]*q;
+          const isSel=o.sel&&o.sel.i===i&&o.sel.s===sd&&o.sel.k===k;
+          if(isSel)s+=`<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="#F59E0B" stroke-width="3"/>`;
+          if(!(o.hideDot&&o.hideDot.i===i&&o.hideDot.s===sd&&o.hideDot.k===k))s+=`<circle cx="${x}" cy="${y}" r="${DR}" fill="${dc}"/>`;
+          if(o.dotHits&&o.dotHits(i))hits+=`<circle class="hit" data-act="dot" data-i="${i}" data-s="${sd}" data-k="${k}" cx="${x}" cy="${y}" r="17"/>`;
+        });
+      }else if(o.ghosts&&!bs.has(sd)&&a.el!=='H'){
+        [-6.5,6.5].forEach(q=>{s+=`<circle class="ghost" cx="${cx+perp[0]*q}" cy="${cy+perp[1]*q}" r="${DR}"/>`;});
+      }
+      if(o.sideHits&&o.sideHits(i)&&!bs.has(sd)){
+        const w=sd%2?42:66,h=sd%2?66:42,hx=X+DIRS[sd][0]*(off+4),hy=Y+DIRS[sd][1]*(off+4);
+        hits+=`<rect class="hit" data-act="side" data-i="${i}" data-s="${sd}" x="${hx-w/2}" y="${hy-h/2}" width="${w}" height="${h}" rx="8"/>`;
+      }
+    }
+    if(a.label)s+=`<text class="lab2" x="${X}" y="${Y+62}">${a.label}</text>`;
+    if(a.glabel)s+=`<text class="glab" x="${X}" y="${Y-62}">${a.glabel}</text>`;
+    if(o.badges&&!a.noBadge){
+      const n=eCount(m,i),t=tgtOf(a.el),f=n===t?'#16A34A':n>t?'#DC2626':'#D97706';
+      const bx=X+hw+16,by=Y-HH-15;
+      s+=`<circle cx="${bx}" cy="${by}" r="12.5" fill="${f}"/><text class="bdg" x="${bx}" y="${by+0.5}">${n}</text>`;
+    }
+    if(o.atomHits&&o.atomHits(i))hits+=`<circle class="hit" data-act="atom" data-i="${i}" cx="${X}" cy="${Y}" r="${o.atomR||46}"/>`;
+  });
+  return s+hits;
+}
+function frameOf(atoms,dx=0,dy=0){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;atoms.forEach(a=>{x0=Math.min(x0,a.x+dx);x1=Math.max(x1,a.x+dx);y0=Math.min(y0,a.y+dy);y1=Math.max(y1,a.y+dy);});return{x0,x1,y0,y1};}
+function unionF(a,b){return{x0:Math.min(a.x0,b.x0),x1:Math.max(a.x1,b.x1),y0:Math.min(a.y0,b.y0),y1:Math.max(a.y1,b.y1)};}
+
+/* tween with a global epoch so animations from an old step never touch the new one */
+let EPOCH=0;
+function tween(ms,fn,done){const ep=EPOCH,t0=performance.now();const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  function f(now){if(ep!==EPOCH)return;const t=Math.min(1,(now-t0)/ms);fn(ease(t));if(t<1)requestAnimationFrame(f);else done&&done();}requestAnimationFrame(f);}
+function later(ms,fn){const ep=EPOCH;setTimeout(()=>{if(ep===EPOCH)fn();},ms);}
+
+/* =====================================================================
+   STAGE (one per area)
+   ===================================================================== */
+class Stage{
+  constructor(svg,seg){
+    this.svg=svg;this.seg=seg;this.mode='dash';this.scene=null;this.down=null;this.onMode=null;
+    seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{this.mode=b.dataset.m;this.syncSeg();this.draw();this.onMode&&this.onMode(this.mode);});
+    svg.addEventListener('pointerdown',e=>{
+      const t=e.target.closest('[data-act]');if(!t||!this.scene)return;
+      this.down={act:t.dataset.act,ds:{...t.dataset},x:e.clientX,y:e.clientY,moved:false};
+      e.preventDefault();
+    });
+    window.addEventListener('pointermove',e=>{
+      const d=this.down;if(!d)return;
+      if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8)d.moved=true;
+      const sc=this.scene;
+      if(d.moved&&sc&&sc.dragActs&&sc.dragActs.includes(d.act)&&sc.handlers.drop){const p=this.pt(e);sc.drag={x:p.x,y:p.y,ds:d.ds};this.draw();}
+    });
+    window.addEventListener('pointerup',e=>{
+      const d=this.down;this.down=null;if(!d||!this.scene)return;
+      const H=this.scene.handlers||{};
+      if(!d.moved){H[d.act]&&H[d.act](d.ds);return;}
+      const sc=this.scene;
+      if(sc.dragActs&&sc.dragActs.includes(d.act)&&H.drop){const p=this.pt(e);sc.drag=null;const m=sc.model;let best=null,bd=70;
+        m.atoms.forEach((a,i)=>{const dd=Math.hypot(a.x*G-p.x,a.y*G-p.y);if(dd<bd){bd=dd;best=i;}});
+        H.drop(d.ds,best,p);this.draw();}
+    });
+    window.addEventListener('pointercancel',()=>{this.down=null;if(this.scene&&this.scene.drag){this.scene.drag=null;this.draw();}});
+  }
+  pt(e){const p=this.svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(this.svg.getScreenCTM().inverse());}
+  syncSeg(){this.seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===this.mode));}
+  set(sc){if(sc!==this.scene){this.svg.classList.remove('fadein');this.svg.getBoundingClientRect();this.svg.classList.add('fadein');}this.scene=sc;if(sc){sc.stage=this;sc.redraw=()=>this.draw();}this.seg.hidden=!(sc&&sc.toggle);this.syncSeg();this.draw();}
+  draw(){
+    const sc=this.scene;if(!sc){this.svg.innerHTML='';return;}
+    const mode=sc.forceMode||this.mode;
+    let body=sc.render?sc.render(mode):svgModel(sc.model,Object.assign({},sc.opt||{},{mode,sel:sc.sel,hideDot:sc.drag?{i:+sc.drag.ds.i,s:+sc.drag.ds.s,k:+sc.drag.ds.k}:sc.hideDot}));
+    if(sc.extra)body+=sc.extra();
+    if(sc.pop)body+=`<circle class="pop" cx="${sc.pop.x}" cy="${sc.pop.y}" r="22"/>`;
+    if(sc.fly)body+=`<circle cx="${sc.fly.x}" cy="${sc.fly.y}" r="${DR+1}" fill="${sc.fly.c}"/>`;
+    if(sc.drag)body+=sc.dragDraw?sc.dragDraw(sc.drag):`<circle cx="${sc.drag.x}" cy="${sc.drag.y}" r="9" fill="#F59E0B" opacity=".9"/>`;
+    const f=sc.frame||frameOf(sc.model.atoms),pad=sc.pad||0.85;
+    let W=(f.x1-f.x0+2*pad)*G,H=(f.y1-f.y0+2*pad)*G;
+    const mw=sc.minW||470,mh=sc.minH||300;
+    const cx=(f.x0+f.x1)/2*G,cy=(f.y0+f.y1)/2*G;W=Math.max(W,mw);H=Math.max(H,mh);
+    this.svg.setAttribute('viewBox',`${cx-W/2} ${cy-H/2} ${W} ${H}`);
+    this.svg.innerHTML=body;
+  }
+}
+
+/* =====================================================================
+   SCENES
+   ===================================================================== */
+function plainAtoms(mol,pos,withDots){return mol.atoms.map((a,i)=>({el:a.el,x:pos[i].x,y:pos[i].y,d:withDots?atomDots(a.el,col(a.el)):[[],[],[],[]]}));}
+/* atoms side-by-side (before they are arranged), grouped in formula order */
+function rowPositions(mol){
+  const order=[];mol.comp.forEach(([el])=>mol.atoms.forEach((a,i)=>{if(a.el===el)order.push(i);}));
+  const n=order.length,per=n>6?Math.ceil(n/2):n,rows=Math.ceil(n/per),sf=frameOf(mol.atoms),cx=(sf.x0+sf.x1)/2,cy=(sf.y0+sf.y1)/2,pos=[];
+  order.forEach((i,k)=>{const r=Math.floor(k/per),c=k%per,rn=Math.min(per,n-r*per);pos[i]={x:cx+(c-(rn-1)/2)*1.3,y:cy+(r-(rows-1)/2)*1.45};});
+  return pos;
+}
+function rowScene(mol,withDots){
+  const pos=rowPositions(mol);const m={atoms:plainAtoms(mol,pos,withDots),bonds:[],brackets:[]};
+  /* each atom sits on its own tile + caption, so the row never reads as a chain / arrangement */
+  const rf=frameOf(m.atoms);const sc={model:m,forceMode:'dot',frame:unionF(unionF(rf,{x0:rf.x0,x1:rf.x1,y0:rf.y0,y1:rf.y1+0.9}),frameOf(mol.atoms)),opt:{},tiles:true,
+    render(mode){
+      let s='';
+      if(sc.tiles){
+        let yMax=-1e9;
+        m.atoms.forEach(a=>{const X=a.x*G,Y=a.y*G;yMax=Math.max(yMax,Y);s+=`<rect x="${X-50}" y="${Y-50}" width="100" height="100" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>`;});
+        const xs=m.atoms.map(a=>a.x*G);
+        s+=`<text class="lab2" x="${(Math.min(...xs)+Math.max(...xs))/2}" y="${yMax+82}">The atoms (not arranged yet)</text>`;
+      }
+      return s+svgModel(m,{mode});
+    }};
+  return sc;
+}
+/* animate atoms from the row into the skeleton, then call done */
+function arrangeAnim(stage,mol,done){
+  const sc=rowScene(mol,true);sc.tiles=false;stage.set(sc);
+  const from=sc.model.atoms.map(a=>({x:a.x,y:a.y}));
+  tween(800,t=>{sc.model.atoms.forEach((a,i)=>{a.x=from[i].x+(mol.atoms[i].x-from[i].x)*t;a.y=from[i].y+(mol.atoms[i].y-from[i].y)*t;});stage.draw();},done);
+}
+
+/* ---------- covalent builder ---------- */
+function builderScene(mol,cfg={}){
+  const m={atoms:mol.atoms.map(a=>({el:a.el,x:a.x,y:a.y,d:[[],[],[],[]],col:cfg.cols&&cfg.cols[a.el]})),
+    bonds:mol.bonds.map(b=>({a:b.a,b:b.b,o:cfg.init==='answer'?b.o:1})),
+    brackets:mol.charge?[{ids:mol.atoms.map((_,i)=>i),charge:chargeTxt(mol.charge)}]:[]};
+  if(cfg.init==='answer'){const lp=answerLPs(mol);lp.forEach((n,i)=>placeLPs(m,i,n));}
+  if(cfg.prep)cfg.prep(m);
+  const sc={model:m,mol,toggle:true,frame:frameOf(m.atoms),locked:false,
+    opt:{badges:cfg.badges!==false,ghosts:()=>!sc.locked&&!cfg.noGhosts,atomR:26,atomHits:i=>!sc.locked&&!cfg.share&&m.atoms[i].el!=='H',sideHits:i=>!sc.locked&&m.atoms[i].el!=='H',bondHits:()=>!sc.locked&&!cfg.share}};
+  const msg=cfg.onMsg||(()=>{});
+  sc.handlers={
+    /* tap an atom: add ONE electron — finish a pair first, then start a new side, so lone pairs form */
+    atom(ds){
+      const i=+ds.i,a=m.atoms[i];if(sc.locked||cfg.share)return;
+      const bs=bondedSides(m,i),open=sidePrefs(bs).filter(s=>!bs.has(s));
+      const s=open.find(s=>a.d[s].length===1)??open.find(s=>!a.d[s].length);
+      if(s==null){msg(`No room left around ${a.el}: every side is full. Tap the dots on a side to remove them.`,'info');return;}
+      a.d[s].push(acol(a));sc.redraw();cfg.onChange&&cfg.onChange(sc);
+    },
+    side(ds){
+      const i=+ds.i,s=+ds.s,a=m.atoms[i];if(sc.locked)return;
+      if(cfg.share){
+        if(!a.d[s].length){msg('Tap one of the lone pairs (the dots) on an O.','info');return;}
+        const nb=m.bonds.find(b=>(b.a===i||b.b===i)&&eCount(m,b.a===i?b.b:b.a)<8);
+        if(!nb){msg(`${a.el}'s neighbor already has 8. Pick a lone pair next to an atom that is short.`,'bad');return;}
+        a.d[s]=[];nb.o++;
+      }else{
+        {const n=a.d[s].length;a.d[s]=n>=2?[]:Array(n+1).fill(acol(a));}
+      }
+      sc.redraw();cfg.onChange&&cfg.onChange(sc);
+    },
+    bond(ds){
+      if(sc.locked||cfg.share)return;const b=m.bonds[+ds.j];
+      if(m.atoms[b.a].el==='H'||m.atoms[b.b].el==='H'){msg('H only needs 2 electrons, so it always makes just one single bond.','bad');return;}
+      b.o=b.o%3+1;{const A=m.atoms[b.a],B=m.atoms[b.b];sc.pop={x:(A.x+B.x)/2*G,y:(A.y+B.y)/2*G};later(600,()=>{sc.pop=null;});}sc.redraw();cfg.onChange&&cfg.onChange(sc);
+    }
+  };
+  return sc;
+}
+/* "fingerprint" of a structure: each atom + what it bonds to (and how many pairs).
+   Two drawings match when the fingerprints match, so the double bond in NO3- can go on any O,
+   but O≡C–O or a double bond on Cl in COCl2 does not match. */
+function sigs(atoms,bonds,withO){return atoms.map((a,i)=>a.el+'('+bonds.filter(b=>b.a===i||b.b===i).map(b=>(withO?b.o:'')+atoms[b.a===i?b.b:b.a].el).sort().join(',')+')').sort().join(' ');}
+const HAL=new Set(['F','Cl','Br','I']);
+const usualBonds=el=>el==='H'?1:8-VAL[el];
+const bondSum=(m,i)=>m.bonds.reduce((s,b)=>s+(b.a===i||b.b===i?b.o:0),0);
+/* validate a student's covalent structure: right total, octets (H: 2), and the same bonding pattern as the answer */
+function validate(m,mol){
+  const total=totalE(mol),used=usedE(m),short=[],over=[];
+  m.atoms.forEach((a,i)=>{const n=eCount(m,i),t=tgtOf(a.el);if(n<t)short.push([a.el,n]);if(n>t)over.push([a.el,n]);});
+  let ok=used===total&&!short.length&&!over.length;
+  let msg='';
+  const A=mol.answer||mol;
+  if(ok&&sigs(m.atoms,m.bonds,true)!==sigs(A.atoms,A.bonds,true)){
+    ok=false;
+    const hb=m.bonds.find(b=>b.o>1&&(HAL.has(m.atoms[b.a].el)||HAL.has(m.atoms[b.b].el)));
+    const odd=m.atoms.findIndex((a,i)=>a.el!=='H'&&bondSum(m,i)!==usualBonds(a.el)&&A.atoms.every((x,j)=>x.el!==a.el||bondSum(A,j)===usualBonds(a.el)));
+    if(hb){const h=HAL.has(m.atoms[hb.a].el)?m.atoms[hb.a].el:m.atoms[hb.b].el;msg=`Every atom has 8 — nice counting — but <b>${h}</b> is a halogen: it has only 1 unpaired electron, so it makes only <b>one</b> bond. Move the multiple bond somewhere else.`;}
+    else if(odd>=0){const el=m.atoms[odd].el,u=usualBonds(el);msg=`Every atom has 8, but one ${el} has <b>${bondSum(m,odd)}</b> bonds. ${el} has ${u} unpaired electron${u>1?'s':''}, so it usually makes <b>${u}</b> bond${u>1?'s':''} (a double bond counts as 2). Spread the multiple bonds out more evenly.`;}
+    else msg='Every atom has 8 and the count is right, but this is not the best arrangement. Spread the double or triple bonds out evenly between the atoms.';
+  }
+  if(ok&&m.atoms.some(a=>a.d.some(s=>s.length===1))){ok=false;msg='The count is right, but some electrons are <b>unpaired</b>. Lone pairs go 2 on the same side: tap the dots on a side to change them.';}
+  if(ok)msg='';
+  else if(msg){}
+  else if(used>total)msg=`You placed <b>${used}</b> electrons, but ${fmt(mol.f,mol.charge)} only has <b>${total}</b>. Take ${used-total} away.`;
+  else if(over.length)msg=`${over[0][0]} has <b>${over[0][1]}</b> electrons around it — more than ${tgtOf(over[0][0])}. Remove a lone pair or lower a bond.`;
+  else if(used<total)msg=`<b>${total-used}</b> electrons still need a home. Keep adding lone pairs until every atom has 8 (H: 2).`;
+  else msg=`All ${total} electrons are placed, but ${short[0][0]} only has <b>${short[0][1]}</b>. Out of electrons? Share more: tap a bond to make it double, then remove a lone pair so your total still matches.`;
+  return{ok,msg,used,total};
+}
+
+/* ---------- element dots builder (tap a side: 0 → 1 → 2 → 0) ---------- */
+function elemScene(els,cfg={}){
+  const per=cfg.per||(window.innerWidth<600?2:4),atoms=els.map((el,k)=>({el,x:(k%per)*1.75,y:Math.floor(k/per)*1.75,d:[[],[],[],[]]}));
+  const m={atoms,bonds:[],brackets:[]};
+  const sc={model:m,forceMode:'dot',locked:false,minW:cfg.minW||(els.length===1?300:560),minH:cfg.minH||(els.length===1?240:340),pad:0.9,
+    opt:{ghosts:true,sideHits:i=>!sc.locked&&!m.atoms[i].ok}};
+  sc.handlers={side(ds){const a=m.atoms[+ds.i],s=+ds.s,n=a.d[s].length;a.d[s]=n>=2?[]:Array(n+1).fill(col(a.el));a.hl=null;sc.redraw();cfg.onChange&&cfg.onChange(sc);}};
+  return sc;
+}
+function elemCount(a){return a.d.reduce((s,x)=>s+x.length,0);}
+function pairedEarly(a){const n=elemCount(a);if(n>4)return false;return a.d.some(x=>x.length===2);}
+
+/* ---------- ionic transfer ---------- */
+function ionicAtoms(mol){
+  const M=mol.metal,X=mol.nm;let L;
+  if(mol.mn===1&&mol.nn===1)L=[[M,0,0],[X,1.7,0]];
+  else if(mol.mn===1&&mol.nn===2)L=[[X,-1.7,0],[M,0,0],[X,1.7,0]];
+  else if(mol.mn===1&&mol.nn===3)L=[[X,-1.7,0],[M,0,0],[X,1.7,0],[X,0,1.6]];
+  else{L=[];for(let i=0;i<mol.mn;i++)L.push([M,i*1.7,0]);for(let i=0;i<mol.nn;i++)L.push([X,(mol.mn+i)*1.7,0]);}
+  return L.map(([el,x,y])=>({el,x,y,d:atomDots(el,col(el))}));
+}
+function transferScene(mol,cfg={}){
+  const m={atoms:ionicAtoms(mol),bonds:[],brackets:[]};
+  const isM=i=>METALS.has(m.atoms[i].el);
+  const sc={model:m,mol,forceMode:'dot',sel:null,done:false,frame:frameOf(m.atoms),minW:500,minH:300,
+    dragActs:['dot'],opt:{dotHits:i=>isM(i)&&!sc.done&&!sc.fly,atomHits:i=>!isM(i)&&!sc.done&&!sc.fly}};
+  const msg=cfg.onMsg||(()=>{});
+  sc.handlers={
+    dot(ds){if(sc.fly)return;sc.sel={i:+ds.i,s:+ds.s,k:+ds.k};msg(`Now tap the ${NAME[mol.nm]||mol.nm} atom that should get this electron.`,'info');sc.redraw();},
+    atom(ds){if(!sc.sel){msg(`First tap (or drag) one of ${mol.metal}'s electrons.`,'info');return;}move(sc.sel,+ds.i);},
+    drop(ds,ti){if(ti==null||isM(ti)){sc.redraw();return;}move({i:+ds.i,s:+ds.s,k:+ds.k},ti);}
+  };
+  function move(from,ti){
+    const T=m.atoms[ti];
+    if(elemCount(T)>=8){msg(`That ${T.el} already has 8 valence electrons — its octet is full. Give this electron to a different ${T.el}.`,'bad');sc.sel=null;sc.redraw();return;}
+    const A=m.atoms[from.i],c=A.d[from.s][from.k];
+    const so=sideOff(A.el,from.s),sx=A.x*G+DIRS[from.s][0]*so,sy=A.y*G+DIRS[from.s][1]*so;
+    let ts=[0,1,2,3].find(s=>T.d[s].length===1);if(ts==null)ts=[0,1,2,3].find(s=>!T.d[s].length);
+    const to=sideOff(T.el,ts),tx=T.x*G+DIRS[ts][0]*to+(ts%2?0:6.5),ty=T.y*G+DIRS[ts][1]*to+(ts%2?6.5:0);
+    A.d[from.s].splice(from.k,1);sc.sel=null;sc.fly={x:sx,y:sy,c};
+    tween(420,t=>{sc.fly.x=sx+(tx-sx)*t;sc.fly.y=sy+(ty-sy)*t-Math.sin(t*Math.PI)*40;sc.redraw();},()=>{
+      sc.fly=null;T.d[ts].push(c);if(T.d[ts].length===2&&T.d[ts][0]!==c){/* keep metal-colored dot second */}
+      sc.redraw();
+      const left=m.atoms.filter(a=>METALS.has(a.el)).reduce((s,a)=>s+elemCount(a),0);
+      if(left===0){sc.done=true;sc.redraw();cfg.onDone&&cfg.onDone(sc);}
+      else cfg.onMove&&cfg.onMove(sc,left);
+    });
+  }
+  return sc;
+}
+function bracketIons(sc,known){
+  const m=sc.model;m.brackets=m.atoms.map((a,i)=>({ids:[i],charge:known?ionCharge(a.el):'?'}));
+  m.atoms.forEach(a=>{if(!METALS.has(a.el))relayoutDots(a);});sc.redraw&&sc.redraw();
+}
+function relayoutDots(a){/* spread 8 dots as 4 pairs, keeping colors */const all=a.d.flat();a.d=[[],[],[],[]];all.forEach((c,k)=>a.d[[0,1,2,3][Math.floor(k/2)%4]].push(c));}
+function ionCharge(el){return METALS.has(el)?chargeTxt(VAL[el]):chargeTxt(-(8-VAL[el]));}
+function ionicFinal(mol){
+  const sc=transferScene(mol);const m=sc.model;
+  m.atoms.forEach(A=>{if(!METALS.has(A.el))return;});
+  const mets=m.atoms.filter(a=>METALS.has(a.el)),nms=m.atoms.filter(a=>!METALS.has(a.el));
+  mets.forEach(A=>{A.d.forEach(side=>{while(side.length){const c=side.pop();const T=nms.find(t=>elemCount(t)<8);let ts=[0,1,2,3].find(s=>T.d[s].length===1);if(ts==null)ts=[0,1,2,3].find(s=>!T.d[s].length);T.d[ts].push(c);}});});
+  sc.done=true;bracketIons(sc,true);return sc;
+}
+
+/* ---------- puzzle-piece snapping ---------- */
+function puzzleScene(cfg){
+  const C=cfg.center,cc=C.col||col(C.el);
+  const atoms=[{el:C.el,x:0,y:0,col:cc,d:C.d?C.d(cc):atomDots(C.el,cc)}];
+  cfg.outers.forEach(o=>{const oc=o.col||col(o.el);const face=sideOfVec(-o.to[0],-o.to[1]);atoms.push({el:o.el,x:o.from[0],y:o.from[1],col:oc,d:rotateToFace(atomDots(o.el,oc),face),to:o.to,snapped:false,tap:true});});
+  const m={atoms,bonds:[],brackets:[]};
+  const sc={model:m,forceMode:'dot',frame:unionF(frameOf(atoms),{x0:-1.2,x1:1.2,y0:-1,y1:1}),minW:500,minH:320,busy:false,
+    opt:{atomHits:i=>i>0&&!m.atoms[i].snapped&&!sc.busy}};
+  sc.handlers={atom(ds){
+    const i=+ds.i,A=m.atoms[i];if(sc.busy||A.snapped)return;sc.busy=true;A.tap=false;
+    const fx=A.x,fy=A.y;
+    tween(550,t=>{A.x=fx+(A.to[0]-fx)*t;A.y=fy+(A.to[1]-fy)*t;sc.redraw();},()=>{
+      const sC=sideOfVec(A.to[0],A.to[1]);
+      const singlesO=[0,1,2,3].filter(s=>A.d[s].length===1);const k=singlesO.length;
+      singlesO.forEach(s=>A.d[s]=[]);
+      const order=[sC,(sC+1)%4,(sC+3)%4,(sC+2)%4],Cd=m.atoms[0].d;let took=0;
+      order.forEach(s=>{if(took<k&&Cd[s].length===1){Cd[s]=[];took++;}});
+      m.bonds.push({a:0,b:i,o:k,cols:Array(k).fill([A.col,cc])});
+      A.snapped=true;relayout(m,i);
+      if(![0,1,2,3].some(s=>m.atoms[0].d[s].length===1))relayout(m,0);
+      sc.busy=false;sc.redraw();
+      const all=m.atoms.slice(1).every(a=>a.snapped);
+      if(all)sc.frame=frameOf(m.atoms);
+      cfg.onSnap&&cfg.onSnap(sc,A);if(all){sc.toggle=true;sc.forceMode=null;if(sc.stage){sc.stage.mode='dot';sc.stage.set(sc);}cfg.onDone&&cfg.onDone(sc);}
+    });
+  }};
+  return sc;
+}
+/* fast-forward a puzzle scene to its finished state (used when revisiting a step) */
+function puzzleFinished(cfg){
+  const sc=puzzleScene(cfg);const m=sc.model;
+  for(let i=1;i<m.atoms.length;i++){const A=m.atoms[i];A.x=A.to[0];A.y=A.to[1];A.tap=false;
+    const sC=sideOfVec(A.to[0],A.to[1]);const singlesO=[0,1,2,3].filter(s=>A.d[s].length===1);const k=singlesO.length;singlesO.forEach(s=>A.d[s]=[]);
+    const order=[sC,(sC+1)%4,(sC+3)%4,(sC+2)%4];let took=0;order.forEach(s=>{if(took<k&&m.atoms[0].d[s].length===1){m.atoms[0].d[s]=[];took++;}});
+    m.bonds.push({a:0,b:i,o:k,cols:Array(k).fill([A.col,m.atoms[0].col])});A.snapped=true;relayout(m,i);}
+  relayout(m,0);sc.toggle=true;sc.forceMode=null;sc.frame=frameOf(m.atoms);return sc;
+}
+
+/* ---------- finished structure: dot form "or" dash form, like the key ---------- */
+/* color key: shared pairs (bonds) in indigo, lone pairs in amber */
+const SHC='#4338CA',LPC='#D97706';
+function roleColored(m0){const m=clone(m0);m.atoms.forEach(a=>{a.d=a.d.map(s=>s.map(()=>LPC));});m.bonds.forEach(b=>{b.cols=Array(b.o).fill([SHC,SHC]);b.lc=SHC;});return m;}
+function legendSVG(cx,y){
+  const d=(x,c)=>`<circle cx="${x}" cy="${y}" r="${DR+0.6}" fill="${c}"/><circle cx="${x+12}" cy="${y}" r="${DR+0.6}" fill="${c}"/>`;
+  return `<g>${d(cx-190,SHC)}<text class="lg" x="${cx-170}" y="${y}">or</text><line x1="${cx-146}" y1="${y}" x2="${cx-120}" y2="${y}" stroke="${SHC}" stroke-width="3.4" stroke-linecap="round"/><text class="lg" x="${cx-110}" y="${y}">shared pair (bond)</text>${d(cx+50,LPC)}<text class="lg" x="${cx+72}" y="${y}">lone pair</text></g>`;
+}
+function resultScene(m0){
+  const m=roleColored(m0);
+  const f=frameOf(m.atoms),w=f.x1-f.x0,h=f.y1-f.y0;
+  /* pick side-by-side or stacked, whichever draws bigger in a ~4:3 stage; if both are tiny, show one form with the toggle */
+  const fit=(W,H)=>Math.min(1.35/(W+1.8),1/(H+1.8)),fs=fit(2*w+2.2,h+0.9),fv=fit(w,2*h+2.9);
+  if(Math.max(fs,fv)<0.13){const sc={model:m,toggle:true,frame:{...f,y1:f.y1+0.9},pad:0.8,minW:500,opt:{},
+    render(mode){return svgModel(m,{mode})+legendSVG((f.x0+f.x1)/2*G,(f.y1+1.05)*G);}};return sc;}
+  const side=fs>=fv,gap=side?w+2.2:0,vgap=side?0:h+2.0;
+  const fr=side?{x0:f.x0,x1:f.x1+gap,y0:f.y0,y1:f.y1}:{x0:f.x0,x1:f.x1,y0:f.y0,y1:f.y1+vgap};
+  const sc={model:m,toggle:false,frame:{...fr,y1:fr.y1+0.9},minW:500,minH:300,pad:0.9,
+    render(){
+      let s=svgModel(m,{mode:'dot'})+svgModel(m,{mode:'dash',dx:gap,dy:vgap});
+      const ox=side?(f.x1+1.1)*G:(f.x0+f.x1)/2*G,oy=side?(f.y0+f.y1)/2*G:(f.y1+1.0)*G;
+      s+=`<text class="or" x="${ox}" y="${oy}">or</text>`;
+      s+=legendSVG((fr.x0+fr.x1)/2*G,(fr.y1+1.05)*G);return s;}};
+  return sc;
+}
+
+/* =====================================================================
+   SMALL UI HELPERS
+   ===================================================================== */
+function div(html,cls){const d=document.createElement('div');if(cls)d.className=cls;d.innerHTML=html;return d;}
+function btn(label,cls,fn){const b=document.createElement('button');b.className='btn '+(cls||'');b.innerHTML=label;b.onclick=fn;return b;}
+function choice(host,{q,opts,onOk,onWrong,fbEl}){
+  const w=div(`${q?`<p class="qq">${q}</p>`:''}<div class="opts"></div>`);const box=w.querySelector('.opts');let done=false;
+  opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.innerHTML=o.label;b.onclick=()=>{
+    if(done)return;
+    if(o.ok){done=true;b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);onOk&&onOk(o);}
+    else{b.classList.add('wrong');onWrong&&onWrong(o);}
+  };box.append(b);});
+  host.append(w);return w;
+}
+function typeInfo(mol){
+  const els=mol.comp.map(c=>c[0]);const metal=els.find(e=>METALS.has(e));
+  if(metal){const nm=els.find(e=>!METALS.has(e));return{ionic:true,kind:'ion',why:`${metal} is a <b>metal</b> and ${nm} is a <b>nonmetal</b> → the metal gives its electrons to the nonmetal. <b>Ionic compound.</b>`};}
+  const mtd=els.filter(e=>METALLOIDS.has(e));
+  let why=els.length===1?`${mol.atoms.length>1?'Every atom is':'It is'} ${els[0]}, a nonmetal`:`${els.slice(0,-1).join(', ')} and ${els[els.length-1]} are nonmetals`;
+  if(mtd.length)why+=` (${mtd.join(', ')} is a metalloid — with nonmetals it shares)`;
+  why+=` → they <b>share</b> electrons.`;
+  if(mol.charge)why+=` The ${supCharge(mol.charge)} charge means the whole group ${mol.charge>0?'lost':'gained'} ${Math.abs(mol.charge)} electron${Math.abs(mol.charge)>1?'s':''}. <b>Polyatomic ion.</b>`;
+  else why+=` No charge. <b>Covalent molecule.</b>`;
+  return{ionic:false,kind:mol.charge?'poly':'cov',why};
+}
+/* three kinds, like the notes: ionic compound / covalent molecule / polyatomic ion */
+const KINDS=[{k:'ion',label:'Ionic compound',sub:'metal + nonmetal: electrons transfer'},{k:'cov',label:'Covalent molecule',sub:'nonmetals share electrons, no charge'},{k:'poly',label:'Polyatomic ion',sub:'nonmetals share electrons, with a charge'}];
+const KINDNAME={ion:'Ionic compound',cov:'Covalent molecule',poly:'Polyatomic ion'};
+const kindOf=mol=>typeInfo(mol).kind;
+function kindHint(picked,real){
+  return({'ion>cov':'Ionic compounds need a <b>metal</b>. Is there a metal in this formula?',
+    'ion>poly':'Ionic compounds need a <b>metal</b>. Is there one here? Look at the end of the formula too.',
+    'cov>ion':'Check the periodic table: is one of these elements a <b>metal</b>? Metal + nonmetal → transfer.',
+    'cov>poly':'Look at the end of the formula. A <b>charge</b> means it is an ion, not a neutral molecule.',
+    'poly>ion':'Is there a metal here? Polyatomic ions are built only from nonmetals.',
+    'poly>cov':'A polyatomic ion carries a <b>charge</b> (+ or −). Does this formula have one?'})[picked+'>'+real];
+}
+function typeChoice(host,mol,{onOk,onWrong,say}){
+  const ti=typeInfo(mol);
+  return choice(host,{q:`What kind of substance is ${fmt(mol.f,mol.charge)}?`,opts:KINDS.map(o=>({label:`${o.label}<br><span class="small">${o.sub}</span>`,ok:o.k===ti.kind,k:o.k})),
+    onOk:()=>{say(ti.why,'good');onOk();},
+    onWrong:o=>{say(kindHint(o.k,ti.kind),'bad');onWrong&&onWrong();}});
+}
+/* count-the-valence-electrons table, set up like the key: 1 N × 5 = 5 */
+function countTable(host,mol,{onOk,onWrong,say}){
+  const total=totalE(mol);let tries=0;
+  const w=div(`<table class="ct"><tr><th>Atoms</th><th>× valence e⁻</th><th>= e⁻</th></tr>${mol.comp.map(([el,n],r)=>`<tr><td class="eln">${n} ${el}</td><td>× <input data-r="${r}" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="valence electrons for ${el}"></td><td class="sub" id="sub${r}">=&nbsp;?</td></tr>`).join('')}
+    ${mol.charge?`<tr><td class="eln">charge <b>${chargeTxt(mol.charge).replace(/^([+−])$/,'1$1')}</b></td><td><div class="chips" id="adj">${[1,2,-1,-2].map(v=>`<button data-v="${v}">${v>0?'add':'take away'} ${Math.abs(v)} e⁻</button>`).join('')}</div></td><td class="sub" id="subq">=&nbsp;?</td></tr>`:''}
+    <tr><td class="eln">Total</td><td colspan="2"><input id="ctTot" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="total valence electrons"> e⁻</td></tr></table>`);
+  const btnC=btn('Check count','grow',check);const r=div('','row');r.style.marginTop='8px';r.append(btnC);w.append(r);host.append(w);
+  let adj=null;
+  w.querySelectorAll('input[data-r]').forEach(inp=>inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'');inp.classList.remove('bad','ok');const k=+inp.dataset.r,n=mol.comp[k][1];w.querySelector('#sub'+k).innerHTML=inp.value?`= ${n*+inp.value}`:'=&nbsp;?';});
+  w.querySelector('#ctTot').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'');e.target.classList.remove('bad','ok');};
+  w.querySelectorAll('#adj button').forEach(b=>b.onclick=()=>{adj=+b.dataset.v;w.querySelectorAll('#adj button').forEach(x=>x.classList.toggle('on',x===b));w.querySelector('#adj').className='chips';w.querySelector('#subq').textContent=(adj>0?'+ ':'− ')+Math.abs(adj);});
+  w.querySelectorAll('input').forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();}));
+  function check(){
+    tries++;let bad=[];
+    w.querySelectorAll('input[data-r]').forEach(inp=>{const el=mol.comp[+inp.dataset.r][0];const ok=+inp.value===VAL[el]&&inp.value!=='';inp.classList.toggle('bad',!ok);inp.classList.toggle('ok',ok);if(!ok)bad.push(el);});
+    let msg='';
+    if(bad.length){msg=tries<2?`Check ${bad.join(' and ')}: find the group number at the top of ${bad.length>1?'their columns':'its column'} (groups 13–18: drop the 1).`:bad.map(el=>`${el} is in group ${grp(el)} → <b>${VAL[el]}</b> valence e⁻.`).join(' ');}
+    else if(mol.charge&&adj!==-mol.charge){w.querySelector('#adj').className='chips bad';msg=`Fix the charge row. A <b>−</b> charge means the ion has <b>extra</b> electrons → add them. A <b>+</b> charge means it <b>lost</b> electrons → take them away. The number tells you how many.`;}
+    else{if(mol.charge)w.querySelector('#adj').className='chips ok';const t=w.querySelector('#ctTot');if(+t.value!==total||t.value===''){t.classList.add('bad');msg=`Add up the column${mol.charge?' and the charge adjustment':''}. ${tries>=2?`The total is <b>${total}</b>.`:''}`;}else t.classList.add('ok');}
+    if(msg){say(msg,'bad');onWrong&&onWrong();return;}
+    w.querySelectorAll('input,button').forEach(x=>x.disabled=true);
+    say(`<b>${total}</b> valence electrons. Every correct structure for ${fmt(mol.f,mol.charge)} uses exactly ${total}.`,'good');onOk&&onOk(total);
+  }
+  return w;
+}
+function workHTML(mol){
+  let s=mol.comp.map(([el,n])=>`${n} ${el} × ${VAL[el]} = ${n*VAL[el]}`).join('<br>');
+  if(mol.charge)s+=`<br>charge ${chargeTxt(mol.charge).replace(/^([+−])$/,'1$1')}: ${mol.charge>0?'take away':'add'} ${Math.abs(mol.charge)} = ${mol.charge>0?'−':'+'}${Math.abs(mol.charge)}`;
+  return `<div class="work">${s}<br><span class="tot">${totalE(mol)} e⁻</span></div>`;
+}
+function eCounterHTML(){return `<div class="ecount"><span><b id="eUsed">0</b> / <span id="eTot">0</span> e⁻ placed</span><div class="meter" id="eMeter"><div></div></div></div>`;}
+function updCounter(host,m,mol){const u=usedE(m),t=totalE(mol);const U=host.querySelector('#eUsed');if(!U)return;U.textContent=u;host.querySelector('#eTot').textContent=t;const me=host.querySelector('#eMeter');me.firstChild.style.width=Math.min(100,u/t*100)+'%';me.classList.toggle('over',u>t);me.classList.toggle('full',u===t);}
+
+/* =====================================================================
+   SAVE
+   ===================================================================== */
+const SKEY='lewis-dots-s332-v1';
+let SAVE={p:{},l:{}};
+try{const r=localStorage.getItem(SKEY);if(r)SAVE=Object.assign(SAVE,JSON.parse(r));}catch(e){}
+function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
+
+/* =====================================================================
+   LEARN
+   ===================================================================== */
+const lStage=new Stage($('lStage'),$('lSeg'));
+const H2O_PUZ={center:{el:'O',col:'#DC2626'},outers:[{el:'H',col:'#2563EB',from:[-2.3,0],to:[-1,0]},{el:'H',col:'#2563EB',from:[0,2.1],to:[0,1]}]};
+const CCL4_PUZ={center:{el:'C',col:'#111827'},outers:[{el:'Cl',col:'#16A34A',from:[-2.4,0],to:[-1,0]},{el:'Cl',col:'#16A34A',from:[2.4,0],to:[1,0]},{el:'Cl',col:'#16A34A',from:[0,-1.9],to:[0,-1]},{el:'Cl',col:'#16A34A',from:[0,1.9],to:[0,1]}]};
+const CO2_PUZ={center:{el:'C',col:'#EA580C'},outers:[{el:'O',col:'#1D4ED8',from:[-2.5,0],to:[-1,0]},{el:'O',col:'#1D4ED8',from:[2.5,0],to:[1,0]}]};
+
+function singleElemAnim(L,el){
+  EPOCH++;const c=col(el);const sc={model:{atoms:[{el,x:0,y:0,d:[[],[],[],[]],glabel:`group ${grp(el)}`}],bonds:[]},forceMode:'dot',minW:280,minH:230,opt:{}};
+  L.stage.set(sc);L.lbl(`${el} <small>${NAME[el]||''}</small>`);
+  dotSeq(VAL[el]).forEach((s,k)=>later(220+k*260,()=>{sc.model.atoms[0].d[s].push(c);sc.redraw();}));
+}
+function miniTable(onPick){
+  const rows=[['H','','','','','','',''],['Li','Be','B','C','N','O','F','Ne'],['Na','Mg','Al','Si','P','S','Cl','Ar'],['K','Ca','Ga','Ge','As','Se','Br','Kr']];
+  const w=div(`<table class="ct" style="table-layout:fixed"><tr>${GRP.slice(1).map(r=>`<th>${r}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(e=>e?`<td style="padding:2px"><button class="opt" style="width:100%;padding:4px 0;min-height:40px;color:${col(e)}" data-e="${e}">${e}</button></td>`:'<td></td>').join('')}</tr>`).join('')}</table>`);
+  w.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{w.querySelectorAll('[data-e]').forEach(x=>x.style.borderColor='');b.style.borderColor='#4338CA';onPick(b.dataset.e);});
+  return w;
+}
+function elemTask(L,el,doneMsg){
+  const sc=elemScene([el],{onChange:()=>L.say('')});L.stage.set(sc);L.lbl(`${el} <small>group ${grp(el)}</small>`);
+  const r=div('','row');r.append(btn('Check my dots','grow',()=>{
+    const a=sc.model.atoms[0],n=elemCount(a);
+    if(n!==VAL[el]){a.hl='#F59E0B';sc.redraw();L.say(`You drew <b>${n}</b> dot${n===1?'':'s'}. ${el} is in group <b>${grp(el)}</b>, so it needs <b>${VAL[el]}</b>.`,'bad');return;}
+    a.hl='#16A34A';sc.locked=true;sc.redraw();
+    L.done(doneMsg+(pairedEarly(a)?' <br><i>Tip: most chemists put one dot on each side before pairing — it shows the unpaired electrons that can bond.</i>':''));
+  }));L.x.append(r);
+}
+function builderTask(L,mol,cfg={}){
+  const x=L.x;const holder=div(eCounterHTML());x.append(holder);
+  const sc=builderScene(mol,Object.assign({onMsg:(t,c)=>L.say(t,c),onChange:s=>{updCounter(holder,s.model,mol);L.say('');cfg.onChange&&cfg.onChange(s);}},cfg));
+  L.stage.set(sc);updCounter(holder,sc.model,mol);L.lbl(`${fmt(mol.f,mol.charge)} <small>${mol.name}</small>`);
+  if(cfg.check!==false){const r=div('','row');r.style.marginTop='6px';
+    r.append(btn('Check','grow',()=>{const v=validate(sc.model,mol);if(v.ok){sc.locked=true;sc.redraw();L.done(cfg.doneMsg);}else L.say(v.msg,'bad');}));
+    r.append(btn('Start over','ghostb',()=>{const fresh=builderScene(mol,Object.assign({},cfg));Object.assign(sc.model,fresh.model);sc.redraw();updCounter(holder,sc.model,mol);L.say('');}));
+    x.append(r);}
+  x.append(div('Tap an atom to add <b>one</b> electron (two on a side make a lone pair). Tap the dots on a side to change that side (1 → 2 → none). Tap a bond to cycle single → double → triple.','howto'));
+  return sc;
+}
+
+const LESSONS=[
+{id:'val',title:'1 · Valence electrons',steps:[
+ {t:'Dots = valence electrons',task:true,
+  html:`<p>A Lewis dot structure shows only an atom's <b>valence electrons</b> — the outer electrons it uses to bond.</p><p>The <b>group number</b> at the top of the column tells you how many: groups 1 and 2 have 1 and 2. For groups 13–18, <b>drop the 1</b> (group 15 → 5 valence e⁻). Tap <b>three</b> elements to watch their dots go on.</p>`,
+  setup(L){const seen=new Set();singleElemAnim(L,'C');
+    L.x.append(miniTable(el=>{singleElemAnim(L,el);seen.add(el);const v=VAL[el];
+      L.say(`<b>${el}</b> is in group <b>${grp(el)}</b> → <b>${v}</b> valence electron${v>1?'s':''}. ${v>4?'One dot on each side first, then the extras pair up.':v===1?'':'One dot on each side first.'}${v===8?' A full set of 8 — noble gases are already stable.':''}`,'info');
+      if(seen.size>=3)L.done();}));}},
+ {t:'Your turn: nitrogen',task:true,
+  html:`<p>Nitrogen is in group <b>15</b>. Tap a side of the N to add a dot. Tap the same side again for a second dot (a pair); a third tap clears it.</p>`,
+  setup(L){elemTask(L,'N','Nice — 5 dots: one pair and <b>three unpaired</b> dots. Those 3 unpaired dots are why N usually makes 3 bonds.');}},
+ {t:'Your turn: chlorine',task:true,
+  html:`<p>Chlorine is in group <b>17</b>. Draw its dot structure.</p>`,
+  setup(L){elemTask(L,'Cl','Cl has 7 dots — the same as F right above it. <b>Same group → same number of valence electrons → same dot pattern.</b>');}},
+ {t:'The pattern',
+  html:`<p>Every element in a column has the same dot pattern, because it has the same number of valence electrons.</p><p>Groups <b>1, 2 and 13</b> are metals (mostly): they have few electrons to <b>give away</b>. Groups <b>15–17</b> are nonmetals: they are close to 8 and want to <b>gain or share</b>.</p>`,
+  setup(L){const els=['Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar'];
+    const atoms=els.map((el,k)=>({el,x:(k%8)*1.2,y:Math.floor(k/8)*1.3,d:atomDots(el,col(el)),glabel:k<8?grp(el):''}));
+    L.stage.set({model:{atoms,bonds:[]},forceMode:'dot',opt:{},pad:0.75});L.lbl('Periods 2 and 3');}}
+]},
+{id:'ion',title:'2 · Ionic: transfer',steps:[
+ {t:'Metals give, nonmetals take',task:true,
+  html:`<p>When a <b>metal</b> meets a <b>nonmetal</b>, electrons <b>transfer</b>. That is an <b>ionic bond</b>.</p><p>Mg (group 2) has 2 valence electrons. O (group 16) has 6 and wants 8.</p><p><b>Drag</b> each of Mg's electrons onto O — or tap the electron, then tap O.</p>`,
+  setup(L){const sc=transferScene(MOL.mgo,{onMsg:(t,c)=>L.say(t,c),onMove:()=>L.say('One down, one to go.','info'),onDone:()=>L.done('Mg gave away both electrons, so O now has <b>8</b> — a full octet. Mg is left with the stable electrons of neon underneath.')});L.stage.set(sc);L.lbl('MgO <small>magnesium oxide</small>');}},
+ {t:'Brackets and charges',task:true,
+  html:`<p>An atom that gains or loses electrons becomes an <b>ion</b>. Draw each ion inside <b>[brackets]</b> with its charge.</p><p>Electrons are negative. <b>Lose</b> them → <b>positive</b> ion. <b>Gain</b> them → <b>negative</b> ion.</p>`,
+  setup(L){const sc=ionicFinal(MOL.mgo);bracketIons(sc,false);L.stage.set(sc);L.lbl('MgO <small>magnesium oxide</small>');let got=0;
+    const fin=()=>{if(++got<2)return;bracketIons(sc,true);L.done('[Mg]²⁺ [O]²⁻. The metal ion shows <b>no dots</b> (it gave them all away). The nonmetal ion shows <b>8</b>.');};
+    choice(L.x,{q:'Mg lost 2 electrons. Its charge is…',opts:[{label:'2+',ok:true},{label:'2−'},{label:'6+'}],onOk:()=>{sc.model.brackets[0].charge='2+';sc.redraw();fin();},onWrong:()=>L.say('It <b>lost</b> negative electrons, so it ends up positive — by how many?','bad')});
+    choice(L.x,{q:'O gained 2 electrons. Its charge is…',opts:[{label:'2+'},{label:'2−',ok:true},{label:'8−'}],onOk:()=>{sc.model.brackets[1].charge='2−';sc.redraw();fin();},onWrong:()=>L.say('It <b>gained</b> 2 negative electrons. Count only the electrons it gained.','bad')});}},
+ {t:'Calcium chloride, CaCl₂',task:true,
+  html:`<p>Ca (group 2) has <b>2</b> electrons to give, but each Cl (group 17) only needs <b>1</b>. That is why the formula has <b>two</b> chlorines.</p><p>Move Ca's electrons — one to each Cl.</p>`,
+  setup(L){const sc=transferScene(MOL.cacl2,{onMsg:(t,c)=>L.say(t,c),onMove:()=>L.say('Good. Where does the other one go?','info'),onDone:s=>{later(250,()=>bracketIons(s,true));L.done('[Cl]⁻ [Ca]²⁺ [Cl]⁻. One Ca²⁺ balances two Cl⁻, so the compound is neutral.');}});L.stage.set(sc);L.lbl('CaCl₂ <small>calcium chloride</small>');}},
+ {t:'Ionic recap',
+  html:`<ul><li><b>Metal + nonmetal</b> → ionic.</li><li>The metal <b>gives</b> all its valence electrons; the nonmetal <b>takes</b> them until it has 8.</li><li>Draw each ion in <b>[brackets]</b> with its <b>charge</b>. The metal ion has no dots.</li><li>Need more electrons than one metal can give? Use more metal atoms — or more nonmetals for a metal with extra to give (like CaCl₂).</li></ul><p class="small">The colored dot on Cl shows the electron that came from Na.</p>`,
+  setup(L){L.stage.set(ionicFinal(MOL.nacl));L.lbl('NaCl <small>sodium chloride</small>');}}
+]},
+{id:'cov',title:'3 · Covalent: sharing',steps:[
+ {t:'The puzzle-piece method 🧩',task:true,
+  html:`<p>Two <b>nonmetals</b> both want electrons, so neither gives them up. Instead they <b>share</b> a pair — a <b>covalent bond</b>.</p><p>Unpaired dots are the puzzle tabs. O has <b>2</b> unpaired dots; each H has <b>1</b>. <b>Tap each H</b> to snap it onto O.</p>`,
+  setup(L){const sc=puzzleScene(Object.assign({},H2O_PUZ,{onSnap:()=>L.say('Snap! A red dot and a blue dot now sit between the atoms — one shared pair.','info'),onDone:()=>L.done('Count around O: 4 shared + 4 unshared = <b>8</b> ✓. Each H has <b>2</b> ✓ (H only needs 2).')}));L.stage.set(sc);L.lbl('H₂O <small>water</small>');}},
+ {t:'1 bond = 2 electrons = 1 line',task:true,
+  html:`<p>Chemists usually draw each shared pair as a <b>line</b>. Same molecule, faster to draw: <b>— = ••</b></p><p>Tap <b>Dash form</b> above the picture, then try <b>Dot form</b> again.</p>`,
+  setup(L){lStage.mode='dot';L.stage.set(puzzleFinished(H2O_PUZ));L.lbl('H₂O <small>water</small>');lStage.onMode=m=>{if(m==='dash')L.done('H–O–H. Each line replaces one shared pair. The unshared pairs (<b>lone pairs</b>) stay as dots.');};}},
+ {t:'Carbon tetrachloride, CCl₄',task:true,
+  html:`<p>C (group 14) has <b>4</b> unpaired dots, so it can make <b>4</b> bonds. Each Cl (group 17) has <b>1</b> unpaired dot. Snap all four Cl atoms on.</p>`,
+  setup(L){lStage.mode='dot';const sc=puzzleScene(Object.assign({},CCL4_PUZ,{onDone:()=>L.done('C shares 4 pairs = <b>8</b> ✓. Each Cl has 6 of its own + 2 shared = <b>8</b> ✓. This is the CCl₄ example from your notes.')}));L.stage.set(sc);L.lbl('CCl₄ <small>carbon tetrachloride</small>');}},
+ {t:'How many bonds?',
+  html:`<p>Unpaired dots = the number of bonds an atom usually makes:</p><ul><li><b>H</b> and the halogens (F, Cl, Br, I): <b>1</b></li><li><b>O</b>, S: <b>2</b></li><li><b>N</b>, P: <b>3</b></li><li><b>C</b>, Si: <b>4</b></li></ul><p class="small">Useful for checking your answers: if a carbon in your drawing doesn't have 4 bonds, look again.</p>`,
+  setup(L){const els=[['H','1 bond'],['Cl','1 bond'],['O','2 bonds'],['N','3 bonds'],['C','4 bonds']];
+    L.stage.set({model:{atoms:els.map(([el,lb],k)=>({el,x:k*1.4,y:0,d:atomDots(el,col(el)),label:lb})),bonds:[]},forceMode:'dot',opt:{},pad:0.9});L.lbl('Unpaired dots');}}
+]},
+{id:'steps',title:'4 · The 3-step method',steps:[
+ {t:'Step 1 · Count valence e⁻',task:true,
+  html:`<p>For bigger molecules, use the 3 steps on your yellow card. Example: <b>NF₃</b>.</p><p>Fill in the valence electrons for each element, then the total.</p>`,
+  setup(L){const sc=rowScene(MOL.nf3,false);L.stage.set(sc);L.lbl('NF₃ <small>nitrogen trifluoride</small>');
+    countTable(L.x,MOL.nf3,{say:L.say,onOk:()=>{L.stage.set(rowScene(MOL.nf3,true));L.done();}});}},
+ {t:'Step 2 · Draw the arrangement',task:true,
+  html:`<p>The atom written <b>first in the formula</b> goes in the middle (<b>except H</b> — it only makes 1 bond). Keep it <b>compact</b> and <b>symmetrical</b>.</p><p>Pick the middle atom, then build it: <b>drag</b> each atom onto the grid and tap the <b>+</b> between two atoms to bond them.</p>`,
+  setup(L){L.stage.set(rowScene(MOL.nf3,true));L.lbl('NF₃ <small>nitrogen trifluoride</small>');
+    choice(L.x,{q:'Which atom goes in the middle?',opts:[{label:'N',ok:true},{label:'F'}],onWrong:()=>L.say('Which element is written first in NF₃?','bad'),
+      onOk:()=>{
+        L.say('<b>N</b> goes in the middle. Now drag the atoms onto the grid: N in the middle, the three F around it. Tap the <b>+</b> between two atoms to bond them.','info');
+        const sc=skeletonScene(MOL.nf3,{onMsg:L.say,onChange:()=>{}});L.stage.set(sc);let tries=0;
+        const r=div('','row');r.style.marginTop='8px';
+        const ok=()=>{sc.locked=true;sc.sel=null;sc.redraw();r.remove();L.done('N in the middle, three F around it, joined by single bonds. Each line is a shared pair: 3 bonds × 2 = <b>6</b> electrons used. <b>20</b> left to place.');};
+        r.append(btn('Check skeleton','grow',()=>{if(sc.locked)return;const m=checkSkeleton(sc.model,MOL.nf3);
+          if(m){tries++;L.say(m,'bad');if(tries>=2&&!r.querySelector('.showme')){const s=btn('Show me','ghostb showme',()=>{sc.reveal();ok();});r.append(s);}return;}ok();}));
+        L.x.append(r);}});}},
+ {t:'Step 3 · Outer atoms first',task:true,
+  html:`<p>Place the other 20 electrons as <b>lone pairs</b> (unshared pairs). Start with the <b>outer</b> atoms.</p><p>Tap each F to add electrons, one per tap, until its counter shows <b>8</b>. The little number on each atom counts every electron around it — shared + unshared.</p>`,
+  setup(L){builderTask(L,MOL.nf3,{check:false,onChange:s=>{const m=s.model;if(m.atoms.every((a,i)=>a.el!=='F'||eCount(m,i)===8)&&!L.isDone()){L.done(`Each F: 1 bond (2) + 3 lone pairs (6) = 8 ✓. You've used <b>${usedE(m)}</b> of 26.`);}}});}},
+ {t:'Step 3 · Leftovers go in the middle',task:true,
+  html:`<p>Any electrons left over go on the <b>central atom</b> as a lone pair. Then check: every atom has 8 and you used exactly <b>26</b>.</p>`,
+  setup(L){builderTask(L,MOL.nf3,{prep:m=>{[1,2,3].forEach(i=>placeLPs(m,i,3));},doneMsg:'That matches the key: N has 3 bonds + 1 lone pair = 8. Try the <b>Dot form</b> button to see it the other way.'});}},
+ {t:'Build a skeleton: C₂H₆',task:true,
+  html:`<p>Some molecules have <b>two</b> middle atoms. In ethane, the two C atoms bond to each other in a chain, and the 6 H atoms go around the outside.</p><p><b>Drag</b> atoms from the tray onto the grid (or tap an atom, then tap a dot). Tap the <b>+</b> between two atoms to bond them. Then <b>Check</b>.</p>`,
+  setup(L){let sc;const start=()=>{sc=skeletonScene(MOL.c2h6,{onMsg:(t,c)=>L.say(t,c),onChange:()=>L.say('')});L.stage.set(sc);};start();L.lbl('C₂H₆ <small>ethane</small>');
+    const r=div('','row');r.append(btn('Check skeleton','grow',()=>{if(sc.locked)return;const msg=checkSkeleton(sc.model,MOL.c2h6);if(msg){L.say(msg,'bad');return;}sc.locked=true;sc.sel=null;sc.redraw();L.done('C–C in the middle, 3 H on each C. Every C has 4 bonds, every H has 1. You will build skeletons like this in Practice for chains and acids.');}));
+    r.append(btn('Start over','ghostb',()=>{if(!sc.locked){start();L.say('');}}));L.x.append(r);}},
+ {t:'Try one: CH₃OH',task:true,
+  html:`<p>From your notes. C is first, so C goes in the middle. The <b>OH</b> stays together: the last H bonds to the O.</p><p>CH₃OH has 4 + 4(1) + 6 = <b>14</b> e⁻. Place the lone pairs, then <b>Check</b>.</p>`,
+  setup(L){builderTask(L,MOL.ch3oh,{doneMsg:'C: 4 bonds = 8 ✓. O: 2 bonds + 2 lone pairs = 8 ✓. Every H: 2 ✓. 14 electrons used.'});}}
+]},
+{id:'mult',title:'5 · Double & triple bonds',steps:[
+ {t:'Puzzle pieces: CO₂',task:true,
+  html:`<p>C has <b>4</b> unpaired dots. Each O has <b>2</b>. When an O snaps on, <b>both</b> of its unpaired dots pair with C's → <b>two</b> shared pairs = a <b>double bond</b>.</p><p>Tap each O.</p>`,
+  setup(L){lStage.mode='dot';const sc=puzzleScene(Object.assign({},CO2_PUZ,{onDone:()=>L.done('O=C=O. Each double bond is 4 shared electrons. C: 8 ✓. Each O: 4 shared + 4 unshared = 8 ✓.')}));L.stage.set(sc);L.lbl('CO₂ <small>carbon dioxide</small>');}},
+ {t:'3-step method: run out? Share more',task:true,
+  html:`<p>Counting gives CO₂ <b>16</b> e⁻. Single bonds use 4 and the two O atoms take the other 12… but <b>C only has 4</b>.</p><p>Fix it: <b>tap a lone pair on an O</b> to slide it into the bond, so C can share it. Keep going until C has 8.</p>`,
+  setup(L){lStage.mode='dot';builderTask(L,MOL.co2,{share:true,check:false,prep:m=>{placeLPs(m,0,3);placeLPs(m,2,3);},
+    onChange:s=>{const m=s.model;if(eCount(m,1)===8&&!L.isDone()){s.locked=true;s.redraw();L.done('Two lone pairs became shared pairs → two double bonds. Same answer as the puzzle method, still 16 electrons.');}}});}},
+ {t:'Your turn: N₂',task:true,
+  html:`<p>N₂ has 2 × 5 = <b>10</b> e⁻. Tap the bond to make it double or triple, and add lone pairs so each N has 8. Then <b>Check</b>.</p>`,
+  setup(L){builderTask(L,MOL.n2,{doneMsg:'N≡N with one lone pair on each N: 6 shared + 2 unshared = 8 ✓, using all 10.'});}},
+ {t:'Your turn: HCN',task:true,
+  html:`<p>H is on the end (it makes only 1 bond), C in the middle. HCN has 1 + 4 + 5 = <b>10</b> e⁻.</p><p class="small">Rule of thumb: not enough electrons for everyone to have 8? Make a double (4 e⁻) or triple (6 e⁻) bond.</p>`,
+  setup(L){builderTask(L,MOL.hcn,{doneMsg:'H–C≡N: with a lone pair on N. C: 2 + 6 = 8 ✓, N: 6 + 2 = 8 ✓.'});}}
+]},
+{id:'poly',title:'6 · Polyatomic ions',steps:[
+ {t:'Count with a charge',task:true,
+  html:`<p>A <b>polyatomic ion</b> is a covalent group of atoms that carries a charge. Example from your notes: ammonium, <b>NH₄⁺</b>.</p><p>The <b>+</b> means the group <b>lost</b> an electron → subtract 1. A <b>−</b> charge means extra electrons → add.</p>`,
+  setup(L){L.stage.set(rowScene(MOL.nh4,false));L.lbl('NH₄⁺ <small>ammonium</small>');countTable(L.x,MOL.nh4,{say:L.say,onOk:()=>{L.stage.set(rowScene(MOL.nh4,true));L.done();}});}},
+ {t:'Draw NH₄⁺',task:true,
+  html:`<p>N in the middle with 4 H around it. Place any leftover electrons, then <b>Check</b>.</p><p>The <b>[brackets]</b> and charge go around the <b>whole</b> ion.</p>`,
+  setup(L){builderTask(L,MOL.nh4,{doneMsg:'4 bonds × 2 = 8 electrons — all used, and N has 8 ✓. No lone pairs this time.'});}},
+ {t:'Count hydroxide, OH⁻',task:true,
+  html:`<p>Now a negative ion. Count O and H, then adjust for the <b>1−</b> charge.</p>`,
+  setup(L){L.stage.set(rowScene(MOL.oh,false));L.lbl('OH⁻ <small>hydroxide</small>');countTable(L.x,MOL.oh,{say:L.say,onOk:()=>{L.stage.set(rowScene(MOL.oh,true));L.done();}});}},
+ {t:'Draw OH⁻',task:true,
+  html:`<p>Two atoms, so they simply bond to each other. Place the other electrons and <b>Check</b>.</p>`,
+  setup(L){builderTask(L,MOL.oh,{doneMsg:'O: 1 bond + 3 lone pairs = 8 ✓, using all 8 electrons. That’s everything — head to <b>Practice</b>!'});}}
+]}
+];
+
+const LS={li:0,si:0,done:false};
+function lessonBar(){
+  $('lessonbar').innerHTML='';LESSONS.forEach((L,i)=>{const b=document.createElement('button');b.className=i===LS.li?'on':'';b.innerHTML=L.title+(SAVE.l[L.id]?'<span class="ck">✓</span>':'');b.onclick=()=>openLesson(i,0);$('lessonbar').append(b);});
+}
+function openLesson(li,si){LS.li=li;LS.si=si;lessonBar();renderStep();}
+const LAPI={
+  stage:lStage,get x(){return $('lX');},
+  say(t,c){const f=$('lFb');f.innerHTML=t||'';f.className='fb'+(t?' '+(c||'info'):'');},
+  done(t){LS.done=true;$('lNext').disabled=false;if(t)LAPI.say('✓ '+t,'good');},
+  isDone(){return LS.done;},
+  lbl(t){$('lLbl').innerHTML=t;}
+};
+function renderStep(){
+  EPOCH++;lStage.onMode=null;
+  const L=LESSONS[LS.li],st=L.steps[LS.si];
+  $('lKick').textContent=`Lesson ${L.title} · step ${LS.si+1} of ${L.steps.length}`;
+  $('lDots').innerHTML=L.steps.map((_,i)=>`<span class="${i===LS.si?'on':i<LS.si?'dn':''}"></span>`).join('');
+  {const pn=$('lTitle').parentNode;pn.classList.remove('fadein');void pn.offsetWidth;pn.classList.add('fadein');}$('lTitle').textContent=st.t;$('lNarr').innerHTML=st.html;$('lX').innerHTML='';LAPI.say('');LAPI.lbl('');
+  LS.done=!st.task;$('lNext').disabled=!LS.done;$('lBack').disabled=LS.li===0&&LS.si===0;
+  const last=LS.si===L.steps.length-1;$('lNext').textContent=last?(LS.li<LESSONS.length-1?'Next lesson →':'Go to Practice →'):'Next →';
+  st.setup(LAPI);
+}
+$('lNext').onclick=()=>{const L=LESSONS[LS.li];if(LS.si<L.steps.length-1){LS.si++;renderStep();return;}
+  SAVE.l[L.id]=true;persist();if(LS.li<LESSONS.length-1)openLesson(LS.li+1,0);else{lessonBar();showTab('prac');}};
+$('lBack').onclick=()=>{if(LS.si>0){LS.si--;renderStep();}else if(LS.li>0){const p=LESSONS[LS.li-1];openLesson(LS.li-1,p.steps.length-1);}};
+
+/* =====================================================================
+   PRACTICE
+   ===================================================================== */
+const pStage=new Stage($('pStage'),$('pSeg'));
+const PS={set:null,idx:0,step:0,steps:[],wrong:0,helped:false,hint:0,sc:null};
+const STEPNAMES={type:'What type?',count:'Count e⁻',arrange:'Arrange',build:'Build skeleton',draw:'Place electrons',give:'Who gives?',transfer:'Transfer',charges:'Charges',dots:'Draw dots',done:'Done'};
+function setProgress(set){const r=SAVE.p[set.id]||{};const ids=set.elements?['all']:set.items;const st=ids.filter(i=>r[i]==='star').length,dn=ids.filter(i=>r[i]).length;return{st,dn,n:ids.length};}
+let HUB='hub';
+function showSub(id){HUB=id;['hub','subSets','subPaper','subQuiz'].forEach(k=>{$(k).hidden=k!==id;});
+  const el=$(id);el.classList.remove('fadein');void el.offsetWidth;el.classList.add('fadein');window.scrollTo(0,0);}
+document.querySelectorAll('.hubcard').forEach(c=>c.onclick=()=>showSub(c.dataset.go));
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showSub('hub'));
+function renderSets(){
+  $('sets').innerHTML='';$('sets2').innerHTML='';
+  SETS.forEach(set=>{const pr=setProgress(set);const b=document.createElement('button');b.className='setcard';
+    const list=set.random?'Ionic · single bonds · double &amp; triple bonds · ions · acids':set.elements?set.items.join('  '):set.items.map(id=>fmt(MOL[id].f,MOL[id].charge)).join(', ');
+    const pg=set.random?`${set.random} problems`:set.elements?(pr.dn?(pr.st?'★ done':'✓ done'):`${set.items.length} elements`):pr.dn?`${pr.dn} of ${pr.n} done${pr.st?` · ★ ${pr.st}`:''}`:`${pr.n} problems`;
+    b.innerHTML=`<h3>${set.title}</h3><div class="small">${set.desc}</div><div class="fl">${list}</div><div class="pg">${pg}</div>`;
+    b.onclick=()=>openSet(set.id);$(['el','p1','p2'].includes(set.id)?'sets':'sets2').append(b);});
+}
+function newMix(set){
+  const all=[...new Set(SETS.filter(s=>!s.elements&&!s.random).flatMap(s=>s.items))];
+  for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]];}
+  set.items=quizPick();SAVE.p[set.id]={};persist(); /* same balanced mix as the quiz */
+}
+function openSet(id,idx=0){PP.set=null;QZ.on=false;$('sheetView').hidden=true;const set=SETS.find(s=>s.id===id);if(set.random&&(idx===0||!set.items.length))newMix(set);PS.set=set;$('pHome').hidden=true;$('pProb').hidden=false;$('pSetName').textContent=PS.set.title;loadProblem(idx);}
+function goHome(){EPOCH++;PS.set=null;PP.set=null;QZ.on=false;$('sheetView').hidden=true;renderQuizCard();$('pHome').hidden=false;$('pProb').hidden=true;renderSets();renderPaperCards();showSub(HUB);}
+$('pHomeBtn').onclick=()=>{if(QZ.on){if(!confirm('Leave the quiz?\n\nThis attempt will still show on your results sheet. Next time you start, you get new questions from problem 1.'))return;attSave('left');}QZ.on=false;goHome();};
+$('resetProg').onclick=()=>{if(!confirm('Clear all stars and check marks on this device?\n\n(Quiz attempts are kept.)'))return;SAVE={p:{},l:{},pp:{},qa:SAVE.qa||[]};persist();renderSets();renderPaperCards();lessonBar();};
+function pdots(){
+  const set=PS.set,r=SAVE.p[set.id]||{};$('pDots').innerHTML='';if(set.elements)return;
+  set.items.forEach((id,i)=>{const b=document.createElement('button');b.textContent=i+1;b.title=MOL[id].f;b.className=(i===PS.idx?'cur ':'')+(r[id]==='star'?'star':r[id]?'ok':'');b.onclick=()=>loadProblem(i);$('pDots').append(b);});
+}
+const psay=(t,c)=>{const f=$('pFb');f.innerHTML=t||'';f.className='fb'+(t?' '+(c||'info'):'');};
+function track(){$('pTrack').innerHTML=PS.steps.map((s,i)=>`<li class="${i===PS.step?'on':i<PS.step?'dn':''}">${i<PS.step?'✓ ':''}${STEPNAMES[s]}</li>`).join('');}
+function body(html){const p=$('pBody');p.innerHTML=html||'';p.classList.remove('fadein');void p.offsetWidth;p.classList.add('fadein');return p;}
+function curMol(){return MOL[PS.set.items[PS.idx]];}
+function lbl(mol){$('pLbl').innerHTML=`${fmt(mol.f,mol.charge)} <small>${mol.name}</small>`;}
+function head(t){return `<h2>${t}</h2>`;}
+function wrong(){PS.wrong++;}
+
+function loadProblem(i){
+  EPOCH++;PS.idx=i;PS.wrong=0;PS.helped=false;PS.hint=0;PS.step=0;pStage.onMode=null;pStage.mode='dash';
+  if(PS.set.elements){PS.steps=['dots','done'];pdots();return runStep();}
+  const mol=curMol();
+  PS.skel=null;PS.leftOk=false;
+  PS.steps=mol.type==='ion'?['type','count','give','transfer','charges','done']:['type','count','build','draw','done'];
+  pdots();runStep();
+}
+function nextStep(){PS.step++;runStep();}
+function runStep(){
+  EPOCH++;track();psay('');const s=PS.steps[PS.step];
+  if(PS.set.elements)return s==='dots'?stepDots():stepElemDone();
+  const mol=curMol();lbl(mol);
+  ({type:stepType,count:stepCount,arrange:stepArrange,build:stepBuild,draw:stepDraw,give:stepGive,transfer:stepTransfer,charges:stepCharges,done:stepDone})[s](mol);
+}
+function stepType(mol){
+  pStage.set(mol.type==='ion'?ionRow(mol,false):rowScene(mol,false));
+  const b=body(head(`${fmt(mol.f,mol.charge)}`)+`<p class="small">${mol.name}</p>`);
+  typeChoice(b,mol,{say:psay,onWrong:wrong,onOk:()=>b.append(btn('Next: count valence e⁻ →','grow',nextStep))});
+}
+function ionRow(mol,dots){const m={atoms:ionicAtoms(mol),bonds:[],brackets:[]};if(!dots)m.atoms.forEach(a=>a.d=[[],[],[],[]]);return{model:m,forceMode:'dot',frame:frameOf(m.atoms),minW:500,minH:300,opt:{}};}
+function stepCount(mol){
+  const b=body(head('Step 1 · Count valence e⁻')+`<p class="small">Use the group number for each element (groups 13–18: drop the 1, so 16 → 6).</p>`);
+  countTable(b,mol,{say:psay,onWrong:wrong,onOk:()=>{pStage.set(mol.type==='ion'?ionRow(mol,true):rowScene(mol,true));b.append(btn('Next →','grow',nextStep));}});
+}
+function stepArrange(mol){
+  pStage.set(rowScene(mol,true));
+  const center=centerOf(mol);
+  if(!center){const b=body(head('Step 2 · Arrangement')+`<p>Only <b>two atoms</b> — they simply bond to each other.</p>`);
+    b.append(btn('Join them →','grow',()=>arrangeAnim(pStage,mol,nextStep)));return;}
+  const b=body(head('Step 2 · Draw the arrangement')+`<p class="small">Atom written first in the formula goes in the middle (except H). Compact &amp; symmetrical.</p>`);
+  const els=mol.comp.map(c=>c[0]);
+  choice(b,{q:'Which atom goes in the middle?',opts:els.map(e=>({label:e,ok:e===center,e})),
+    onWrong:o=>{wrong();psay(o.e==='H'?'H can only make <b>one</b> bond (it only needs 2 e⁻), so it always goes on the outside.':`Which element is written first in ${fmt(mol.f,mol.charge)} (skipping H)?`,'bad');},
+    onOk:()=>{psay(`<b>${center}</b> goes in the middle.${mol.note?' '+mol.note:''}`,'good');arrangeAnim(pStage,mol,()=>later(250,nextStep));}});
+}
+/* ---------- build-the-skeleton (drag atoms onto a grid, tap + to bond) ---------- */
+const BUILD=new Set(['c2h6','c3h8','ch3oh','c2h4','c2h2','h3po4','hclo4','hbro3','h2so4','h2co3','hno2']);
+function skeletonScene(mol,cfg={}){
+  const f=frameOf(mol.atoms),gx0=f.x0-1,gx1=f.x1+1,gy0=f.y0-1,gy1=f.y1+1,gw=gx1-gx0;
+  const order=[];mol.comp.forEach(([el])=>mol.atoms.forEach((a,i)=>{if(a.el===el)order.push(i);}));
+  const n=order.length,rows=n/(gw+1)>1.4?2:1,per=Math.ceil(n/rows),sp=Math.min(1.15,gw/Math.max(1,per-1));
+  const home=[];order.forEach((i,k)=>{const r=Math.floor(k/per),c=k%per,rn=Math.min(per,n-r*per);home[i]={x:(gx0+gx1)/2+(c-(rn-1)/2)*sp,y:gy0-1.35-(rows-1-r)*1.15};});
+  const trayTop=gy0-1.35-(rows-1)*1.15;
+  const atoms=mol.atoms.map((a,i)=>({el:a.el,x:home[i].x,y:home[i].y,d:[[],[],[],[]],placed:false}));
+  const m={atoms,bonds:[],brackets:[]};
+  const msg=cfg.onMsg||(()=>{});
+  const sc={model:m,forceMode:'dash',sel:null,locked:false,dragActs:['atom'],pad:0.6,
+    frame:{x0:gx0,x1:gx1,y0:trayTop,y1:gy1},
+    dragDraw:d=>{const a=m.atoms[+d.ds.i];return `<text class="sym" x="${d.x}" y="${d.y}" fill="${col(a.el)}" opacity=".8">${a.el}</text>`;},
+    render(){
+      let s=`<rect x="${(gx0-0.55)*G}" y="${(trayTop-0.55)*G}" width="${(gw+1.1)*G}" height="${(gy0-0.4-trayTop+0.55)*G}" rx="16" fill="#F1F5F9"/>`;
+      const occ=(x,y)=>m.atoms.some(a=>a.placed&&a.x===x&&a.y===y);
+      for(let x=gx0;x<=gx1;x++)for(let y=gy0;y<=gy1;y++){
+        if(occ(x,y))continue;
+        s+=`<circle cx="${x*G}" cy="${y*G}" r="${sc.sel!=null?6:4}" fill="${sc.sel!=null?'#818CF8':'#CBD5E1'}"/>`;
+        if(!sc.locked)s+=`<circle class="hit" data-act="node" data-x="${x}" data-y="${y}" cx="${x*G}" cy="${y*G}" r="44"/>`;
+      }
+      const P=m.atoms.map((a,i)=>i).filter(i=>m.atoms[i].placed);let pbHits="";
+      /* a small "+" button between neighbors = "tap to bond" (no dashed lines: those mean hydrogen bonds / IMFs). Never offered between two H. */
+      if(!sc.locked)P.forEach(i=>P.forEach(j=>{if(j<=i)return;const A=m.atoms[i],B=m.atoms[j];if(Math.abs(A.x-B.x)+Math.abs(A.y-B.y)!==1)return;if(A.el==='H'&&B.el==='H')return;if(m.bonds.some(b=>(b.a===i&&b.b===j)||(b.a===j&&b.b===i)))return;
+        const mx=(A.x+B.x)/2*G,my=(A.y+B.y)/2*G;
+        s+=`<circle cx="${mx}" cy="${my}" r="12" fill="#EEF2FF" stroke="#818CF8" stroke-width="2"/><path d="M${mx-6},${my}H${mx+6}M${mx},${my-6}V${my+6}" stroke="#4338CA" stroke-width="2.6" stroke-linecap="round"/>`;
+        pbHits+=`<circle class="hit" data-act="pb" data-a="${i}" data-b="${j}" cx="${mx}" cy="${my}" r="24"/>`;}));
+      const dragged=sc.drag?m.atoms[+sc.drag.ds.i]:null;if(dragged)dragged.hidden=true;
+      m.atoms.forEach((a,i)=>a.hl=sc.sel===i?'#6366F1':null);
+      s+=svgModel(m,{mode:'dash',atomR:34,atomHits:()=>!sc.locked,bondHits:()=>!sc.locked})+pbHits;
+      if(dragged)dragged.hidden=false;
+      s+=`<text class="lab2" x="${(gx0-0.45)*G}" y="${(trayTop-0.32)*G}" style="text-anchor:start">Atom tray</text>`;
+      if(m.atoms.every(a=>a.placed)&&!sc.locked)s+=`<text class="lab2" x="${(gx0+gx1)/2*G}" y="${(gy0-1.35)*G+5}" style="fill:#166534">All atoms placed ✓ · drag one back up here to remove it</text>`;
+      return s;}};
+  const changed=()=>{sc.redraw();cfg.onChange&&cfg.onChange(sc);};
+  const prune=()=>{m.bonds=m.bonds.filter(b=>{const A=m.atoms[b.a],B=m.atoms[b.b];return A.placed&&B.placed&&Math.abs(A.x-B.x)+Math.abs(A.y-B.y)===1;});};
+  function place(i,x,y){const j=m.atoms.findIndex((a,k)=>k!==i&&a.placed&&a.x===x&&a.y===y);if(j>=0){msg('That spot is taken. Pick an empty dot.','info');sc.redraw();return;}
+    const a=m.atoms[i];a.x=x;a.y=y;a.placed=true;sc.sel=null;prune();changed();}
+  function unplace(i){const a=m.atoms[i];a.x=home[i].x;a.y=home[i].y;a.placed=false;sc.sel=null;prune();changed();}
+  sc.handlers={
+    atom(ds){const i=+ds.i;sc.sel=sc.sel===i?null:i;if(sc.sel!=null)msg(`Now tap a dot on the grid for this ${m.atoms[i].el}.`,'info');sc.redraw();},
+    node(ds){if(sc.sel==null){msg('Drag an atom from the tray — or tap an atom first, then tap a dot.','info');return;}place(sc.sel,+ds.x,+ds.y);},
+    pb(ds){const A=m.atoms[+ds.a],B=m.atoms[+ds.b];m.bonds.push({a:+ds.a,b:+ds.b,o:1});sc.pop={x:(A.x+B.x)/2*G,y:(A.y+B.y)/2*G};later(600,()=>{sc.pop=null;});changed();},
+    bond(ds){m.bonds.splice(+ds.j,1);changed();},
+    drop(ds,best,p){if(ds.act!=='atom')return;const i=+ds.i,gx=p.x/G,gy=p.y/G;
+      if(gy<gy0-0.55){unplace(i);return;}
+      const x=Math.round(gx),y=Math.round(gy);
+      if(x<gx0||x>gx1||y<gy0||y>gy1||Math.hypot(gx-x,gy-y)>0.6){sc.redraw();return;}
+      place(i,x,y);}
+  };
+  sc.reveal=()=>{m.atoms.forEach((a,i)=>{a.x=mol.atoms[i].x;a.y=mol.atoms[i].y;a.placed=true;});m.bonds=mol.bonds.map(b=>({a:b.a,b:b.b,o:1}));sc.sel=null;sc.locked=true;sc.redraw();};
+  return sc;
+}
+function checkSkeleton(m,mol){
+  const at=m.atoms,n=at.length,un=at.filter(a=>!a.placed).length;
+  if(un)return `Place all the atoms first — ${un} ${un>1?'are':'is'} still in the tray.`;
+  const deg=i=>m.bonds.filter(b=>b.a===i||b.b===i).length;
+  if(at.some((a,i)=>a.el==='H'&&deg(i)>1))return 'H can make only <b>one</b> bond. Remove the extra bond, or move that H so it touches just one atom.';
+  const lone=[...new Set(at.filter((a,i)=>!deg(i)).map(a=>a.el))];
+  if(lone.length)return `Every atom must be bonded into the structure. ${lone.join(' and ')} ${lone.length>1?'are':'is'} not bonded yet — tap the + between two atoms to bond them.`;
+  if(m.bonds.length>n-1)return 'Your bonds make a closed loop. None of these molecules have rings — remove a bond.';
+  const seen=new Set([0]),stack=[0];while(stack.length){const v=stack.pop();m.bonds.forEach(b=>{const u=b.a===v?b.b:b.b===v?b.a:-1;if(u>=0&&!seen.has(u)){seen.add(u);stack.push(u);}});}
+  if(seen.size<n)return 'Your atoms are in separate pieces. Bond them into one structure.';
+  if(sigs(at,m.bonds,false)===sigs(mol.atoms,mol.bonds,false))return '';
+  const ansDeg=el=>Math.max(...mol.atoms.map((a,j)=>a.el===el?mol.bonds.filter(b=>b.a===j||b.b===j).length:0));
+  const center=centerOf(mol),hub=at.reduce((h,a,i)=>deg(i)>deg(h)?i:h,0);
+  if(mol.note===HONO&&m.bonds.some(b=>{const A=at[b.a].el,B=at[b.b].el;return (A==='H'&&B!=='O')||(B==='H'&&A!=='O');}))return 'In an acid like this, each H bonds to an <b>O</b> — not to the central atom.';
+  if(center&&at[hub].el!==center)return `<b>${center}</b> goes in the middle — it is written first in the formula (not counting H).`;
+  const over=at.findIndex((a,i)=>deg(i)>ansDeg(a.el));
+  if(over>=0){const el=at[over].el;return `One ${el} is bonded to <b>${deg(over)}</b> atoms — too many. ${el} has only ${usualBonds(el)} unpaired electron${usualBonds(el)>1?'s':''}, so it can't hold that many neighbors. Move some atoms.`;}
+  return mol.note?`Close, but not quite. ${mol.note}`:'Check which atoms are bonded to which.';
+}
+function stepBuild(mol){
+  const nb=mol.bonds.length;let tries=0;
+  const b=body(head('Step 2 · Build the skeleton')+`<p class="small"><b>Drag</b> each atom from the tray onto the grid (or tap an atom, then tap a dot). Then tap the <b>+</b> between two atoms to bond them. Tap a bond to remove it.</p>
+    <p class="small">First atom in the formula (except H) goes in the middle · H goes on the outside with 1 bond · compact &amp; symmetrical.${mol.note?' 💡 '+mol.note:''}</p>`);
+  let sc;const start=()=>{sc=skeletonScene(mol,{onMsg:psay,onChange:()=>psay('')});PS.sc=sc;pStage.set(sc);};start();
+  const finish=help=>{PS.skel=Object.assign({},mol,{atoms:sc.model.atoms.map(a=>({el:a.el,x:a.x,y:a.y})),bonds:sc.model.bonds.map(x=>({a:x.a,b:x.b,o:1})),answer:mol});
+    psay(help?'Here is the skeleton. Study where each atom went, then place the electrons.':`✓ Skeleton is right. ${nb} bonds × 2 = <b>${2*nb}</b> e⁻ used so far.`,help?'info':'good');later(help?1600:800,nextStep);};
+  const r=div('','row');
+  r.append(btn('Check skeleton','grow',()=>{if(sc.locked)return;const msg=checkSkeleton(sc.model,mol);
+    if(msg){wrong();tries++;psay(msg,'bad');
+      if(tries>=2&&!b.querySelector('#skShow')){const s2=btn('Show me','ghostb',()=>{if(sc.locked)return;PS.helped=true;sc.reveal();finish(true);});s2.id='skShow';r.append(s2);}
+      return;}
+    sc.locked=true;sc.sel=null;sc.redraw();finish(false);}));
+  r.append(btn('Start over','ghostb',()=>{if(sc.locked)return;start();psay('');}));
+  b.append(r);
+}
+function stepDraw(mol){
+  const M=PS.skel||mol,nb=M.bonds.length,tot=totalE(mol),left=tot-2*nb;
+  /* 3a: students work out what is left after the bonds (yellow card, step 3) */
+  if(!PS.leftOk){
+    pStage.set(builderScene(M,{noGhosts:true,badges:false}));PS.sc=pStage.scene;PS.sc.locked=true;
+    const b=body(head('Step 3 · Place the electrons')+`<p>${fmt(mol.f,mol.charge)} has <b>${tot}</b> valence electrons. Every bond line is a shared pair.</p><p class="qq">How many electrons are left to place as lone pairs?</p><input id="leftIn" class="num" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Electrons left to place"> <span class="small">e⁻</span>`);
+    const inp=b.querySelector('#leftIn');let tries=0;
+    const go=()=>{const v=parseInt(inp.value,10);if(isNaN(v))return;
+      if(v===left){PS.leftOk=true;psay(`✓ ${tot} − ${nb} bond${nb>1?'s':''} × 2 = <b>${left}</b> left to place.`,'good');later(700,()=>stepDraw(mol));return;}
+      wrong();tries++;psay(tries<2?'Count the bond lines. Each one already uses <b>2</b> electrons. Subtract those from the total.':`${tot} − (${nb} × 2) = <b>${left}</b>. Type ${left} to keep going.`,'bad');};
+    const r=div('','row');r.style.marginTop='8px';r.append(btn('Check','grow',go));b.append(r);
+    inp.onkeydown=e=>{if(e.key==='Enter')go();};inp.focus();return;
+  }
+  /* 3b: place them — no per-atom counters or placeholder spots until they press Check */
+  const b=body(head('Step 3 · Place the electrons')+`<p class="small"><b>${left}</b> electrons to place. Follow the octet rule (H: 2).</p>${mol.note&&!PS.skel?`<p class="small">💡 ${mol.note}</p>`:''}`+eCounterHTML());
+  const sc=builderScene(M,{onMsg:psay,noGhosts:true,badges:false,onChange:s=>{updCounter(b,s.model,mol);psay('');if(s.opt.badges){s.opt.badges=false;s.redraw();}}});PS.sc=sc;pStage.set(sc);updCounter(b,sc.model,mol);
+  const r=div('','row');r.style.marginTop='4px';
+  r.append(btn('Check','grow',()=>{if(sc.locked)return;const v=validate(sc.model,M);
+    sc.opt.badges=true;sc.redraw();
+    if(v.ok){sc.locked=true;psay('✓ Every atom follows the octet rule and you used exactly '+v.total+' electrons.','good');later(700,nextStep);}
+    else{wrong();psay(v.msg+' <span class="small">(The numbers show how many electrons each atom has now.)</span>','bad');}}));
+  const hb=btn('Hint','alt',()=>{PS.hint++;giveHint(mol,sc,b);});r.append(hb);
+  r.append(btn('Start over','ghostb',()=>{if(sc.locked)return;const f=builderScene(M);sc.model.atoms=f.model.atoms;sc.model.bonds=f.model.bonds;sc.opt.badges=false;sc.redraw();updCounter(b,sc.model,mol);psay('');}));
+  b.append(r);b.append(div('Tap an atom to add <b>one</b> electron (two on a side make a lone pair). Tap the dots on a side to change that side (1 → 2 → none). Tap a bond to cycle single → double → triple.','howto'));
+}
+function giveHint(mol,sc,b){
+  const multi=mol.bonds.some(x=>x.o>1);
+  const H=['Start with the <b>outer</b> atoms: tap each one until it has 8 electrons around it: its bonds (2 each) plus its lone pairs. (H is already done with 2.)',
+    'Put any leftover electrons on the <b>central</b> atom as lone pairs.',
+    multi?'Ran out before the center has 8? Tap a bond to make it <b>double</b> (or triple), then remove a lone pair from the outer atom so your total still matches.':`Count again: every atom except H needs exactly 8, and the total must be ${totalE(mol)}.`];
+  if(PS.hint<=3){psay('💡 '+H[PS.hint-1],'info');if(PS.hint===3&&!b.querySelector('#showAns')){const sa=btn('Show me the answer','ghostb',()=>{if(sc.locked)return;PS.helped=true;const f=builderScene(mol,{init:'answer'});sc.model.atoms=f.model.atoms;sc.model.bonds=f.model.bonds;sc.model.brackets=f.model.brackets;sc.frame=f.frame;sc.locked=true;sc.redraw();updCounter(b,sc.model,mol);psay('Here is one correct structure. Study it, then continue.','info');b.append(btn('Continue →','grow',nextStep));});sa.id='showAns';b.querySelector('.row').append(sa);}}
+}
+function stepGive(mol){
+  pStage.set(ionRow(mol,true));
+  const b=body(head('Step 2 · Who gives?')+`<p class="small">In an ionic bond, one kind of atom gives its valence electrons to the other.</p>`);
+  choice(b,{q:'Which atom gives away its electrons?',opts:[{label:mol.metal,ok:true},{label:mol.nm}].sort(()=>Math.random()-.5),
+    onWrong:()=>{wrong();psay(`${mol.nm} is a nonmetal with ${VAL[mol.nm]} valence electrons — it is close to 8, so it <b>takes</b>. Metals have only a few, so they give.`,'bad');},
+    onOk:()=>{psay(`${mol.metal} is the metal: it has just ${VAL[mol.metal]} valence electron${VAL[mol.metal]>1?'s':''} and gives ${VAL[mol.metal]>1?'them':'it'} away.`,'good');b.append(btn('Next: transfer →','grow',nextStep));}});
+}
+function stepTransfer(mol){
+  const b=body(head('Step 3 · Transfer the electrons')+`<p>Drag each of ${mol.metal}'s electrons to a ${mol.nm} — or tap the electron, then tap the ${mol.nm}. Give each ${mol.nm} only what it needs to reach 8.</p>`);
+  const sc=transferScene(mol,{onMsg:(t,c)=>{if(c==='bad')wrong();psay(t,c);},onMove:(s,left)=>psay(`${left} more to go.`,'info'),onDone:s=>{PS.sc=s;psay(`All of ${mol.metal}'s valence electrons moved. Every ${mol.nm} now has 8.`,'good');b.append(btn('Next: charges →','grow',nextStep));}});
+  PS.sc=sc;pStage.set(sc);
+}
+function stepCharges(mol){
+  const sc=PS.sc;bracketIons(sc,false);pStage.set(sc);
+  const b=body(head('Step 4 · Brackets & charges')+`<p class="small">Lose electrons → positive. Gain electrons → negative.</p>`);
+  const mc=chargeTxt(VAL[mol.metal]),nc=chargeTxt(-(8-VAL[mol.nm]));let got=0;
+  const setC=(el,c)=>{sc.model.atoms.forEach((a,i)=>{if(a.el===el)sc.model.brackets[i].charge=c;});sc.redraw();};
+  const fin=()=>{if(++got===2){psay(`${fmt(mol.f)}: ${mol.mn>1?mol.mn+' ':''}${mol.metal}<sup>${mc}</sup> + ${mol.nn>1?mol.nn+' ':''}${mol.nm}<sup>${nc}</sup>. The charges balance to zero.`,'good');b.append(btn('Finish →','grow',nextStep));}};
+  const opts=c=>['3+','2+','+','−','2−','3−'].map(x=>({label:x.length===1?'1'+x:x,ok:x===c}));
+  choice(b,{q:`${mol.metal} lost ${VAL[mol.metal]} electron${VAL[mol.metal]>1?'s':''}. Its charge is…`,opts:opts(mc),onWrong:()=>{wrong();psay('Electrons are negative. Losing them leaves the ion <b>positive</b> — by the number lost.','bad');},onOk:()=>{setC(mol.metal,mc);fin();}});
+  choice(b,{q:`Each ${mol.nm} gained ${8-VAL[mol.nm]} electron${8-VAL[mol.nm]>1?'s':''}. Its charge is…`,opts:opts(nc),onWrong:()=>{wrong();psay('Gaining negative electrons makes the ion <b>negative</b> — by the number gained.','bad');},onOk:()=>{setC(mol.nm,nc);fin();}});
+}
+function stepDone(mol){
+  const set=PS.set,id=mol.id;const star=PS.wrong===0&&!PS.helped;
+  SAVE.p[set.id]=SAVE.p[set.id]||{};const prev=SAVE.p[set.id][id];SAVE.p[set.id][id]=star||prev==='star'?'star':'ok';persist();pdots();
+  if(mol.type==='cov'){const m=clone(PS.sc.model);pStage.set(resultScene(m));}
+  else{pStage.set(PS.sc);}
+  const last=PS.idx>=set.items.length-1;
+  if(star)later(150,celebrate);
+  const b=body(`<div class="big${star?' star':''}">${star?'★ First try!':'✓ Done'}</div>${head(fmt(mol.f,mol.charge)+' · '+mol.name)}
+    <p><b>${KINDNAME[kindOf(mol)]}</b></p>${workHTML(mol)}
+    ${TIPS[id]?`<div class="fb info">💡 ${TIPS[id]}</div>`:''}
+    <p class="small">${mol.type==='ion'?'Metal ion: no dots. Nonmetal ion: 8 dots. Each in [brackets] with its charge.':'Dot form <i>or</i> dash form — both are correct Lewis structures. Each line = 2 shared electrons.'}</p>`);
+  const r=div('','row');
+  r.append(btn(last?'Finish set →':'Next problem →','grow',()=>last?setSummary():loadProblem(PS.idx+1)));
+  r.append(btn('Try again','ghostb',()=>loadProblem(PS.idx)));b.append(r);
+}
+function setSummary(){
+  EPOCH++;const set=PS.set,r=SAVE.p[set.id]||{};const st=set.items.filter(i=>r[i]==='star').length,dn=set.items.filter(i=>r[i]).length;
+  $('pTrack').innerHTML='';psay('');
+  const b=body(`<div class="big">Set complete</div>${head(set.title)}<p><b>${dn}</b> of ${set.items.length} done · <b>★ ${st}</b> first try</p>
+    <div class="sumlist">${set.items.map(i=>`<div>${r[i]==='star'?'★':r[i]?'✓':'·'} ${fmt(MOL[i].f,MOL[i].charge)}</div>`).join('')}</div>`);
+  const missed=set.items.findIndex(i=>r[i]!=='star');
+  const row=div('','row');if(missed>=0)row.append(btn('Redo a non-★ problem','alt grow',()=>loadProblem(missed)));row.append(btn('Back to sets','grow',goHome));b.append(row);
+  $('pLbl').innerHTML=set.title;
+  const ids=set.items.filter(i=>MOL[i].type==='cov').slice(0,1);
+  pStage.set(ids.length?resultScene(builderScene(MOL[ids[0]],{init:'answer'}).model):null);
+}
+/* element dots set */
+function stepDots(){
+  const set=PS.set;$('pLbl').innerHTML='Element dot structures';
+  const sc=elemScene(set.items,{onChange:()=>psay('')});PS.sc=sc;pStage.set(sc);
+  const b=body(head('Draw the dots')+`<p>Tap a side of each symbol to add a dot. Tap the same side again for a pair; a third tap clears it.</p><p class="small">Valence electrons = group number (groups 13–18: drop the 1).</p>`);
+  const r=div('','row');r.append(btn('Check all','grow',()=>{
+    if(sc.locked)return;const bad=[];sc.model.atoms.forEach(a=>{const ok=elemCount(a)===VAL[a.el];a.hl=ok?'#16A34A':'#F59E0B';a.ok=ok;if(!ok)bad.push(a);});sc.redraw();
+    if(bad.length){wrong();psay(`Check ${bad.map(a=>a.el).join(', ')}. ${PS.wrong>1?bad.map(a=>`${a.el}: group ${grp(a.el)} → ${VAL[a.el]}`).join('; ')+'.':'Find the group number at the top of the column (groups 13–18: drop the 1).'}`,'bad');return;}
+    const early=sc.model.atoms.filter(pairedEarly).map(a=>a.el);
+    psay('✓ All correct!'+(early.length?` <br><i>Tip for ${early.join(', ')}: put one dot on each side before pairing — it shows the unpaired electrons that can bond.</i>`:''),'good');sc.locked=true;
+    b.append(btn('Finish →','grow',nextStep));
+  }));b.append(r);
+}
+function stepElemDone(){
+  const set=PS.set;SAVE.p[set.id]=SAVE.p[set.id]||{};SAVE.p[set.id].all=PS.wrong===0||SAVE.p[set.id].all==='star'?'star':'ok';persist();
+  const b=body(`<div class="big">${PS.wrong===0?'★ First try!':'✓ Done'}</div>${head('Element dots')}<p>Same group → same number of dots. Li 1 · Be 2 · B 3 · C 4 · N 5 · O 6 · F 7 · Ne 8.</p>`);
+  const r=div('','row');r.append(btn('Back to sets','grow',goHome));r.append(btn('Try again','ghostb',()=>loadProblem(0)));b.append(r);
+}
+
+/* =====================================================================
+   CHECK MY PAPER — do the worksheet on paper, then compare one problem at a time
+   ===================================================================== */
+const PAPER=[{id:'p1',title:'Practice #1'},{id:'p2',title:'Practice #2'}];
+const PP={set:null,idx:0,shown:false};
+SAVE.pp=SAVE.pp||{};
+const paperItems=id=>['ELEM',...SETS.find(s=>s.id===id).items];
+const ELEMS=['Li','Be','B','C','N','O','F','Ne'];
+function renderPaperCards(){
+  $('paperSets').innerHTML='';
+  PAPER.forEach(p=>{const items=paperItems(p.id),r=SAVE.pp[p.id]||{},y=items.filter(i=>r[i]==='y').length,n=items.filter(i=>r[i]==='n').length;
+    const b=btn(`<b>${p.title}</b><span class="small">${y||n?`✓ ${y} · ✗ ${n} of ${items.length}`:`${items.length} problems`}</span>`,'alt paperbtn',()=>openPaper(p.id));
+    $('paperSets').append(b);});
+}
+function openPaper(id,idx=0){PS.set=null;QZ.on=false;$('sheetView').hidden=true;PP.set=PAPER.find(p=>p.id===id);$('pHome').hidden=true;$('pProb').hidden=false;$('pSetName').textContent=PP.set.title+' · Check my paper';paperLoad(idx);}
+function paperLoad(i){PP.idx=i;PP.shown=false;pStage.onMode=null;pStage.mode='dash';paperRender();}
+function paperDots(){
+  const items=paperItems(PP.set.id),r=SAVE.pp[PP.set.id]||{};$('pDots').innerHTML='';
+  items.forEach((id,i)=>{const b=document.createElement('button');b.textContent=i===0?'e':i;b.title=id==='ELEM'?'Element dots':MOL[id].f;
+    b.className=(i===PP.idx?'cur ':'')+(r[id]==='y'?'ok':r[id]==='n'?'miss':'');b.onclick=()=>paperLoad(i);$('pDots').append(b);});
+}
+function elemRowScene(withDots){
+  return{model:{atoms:ELEMS.map((el,k)=>({el,x:(k%4)*1.5,y:Math.floor(k/4)*1.7,d:withDots?atomDots(el,col(el)):[[],[],[],[]],glabel:withDots?`group ${grp(el)}`:''})),bonds:[]},forceMode:'dot',opt:{},pad:0.9};
+}
+function paperRender(){
+  EPOCH++;psay('');paperDots();
+  const items=paperItems(PP.set.id),id=items[PP.idx],elem=id==='ELEM',mol=elem?null:MOL[id],ion=!elem&&mol.type==='ion';
+  $('pTrack').innerHTML=`<li class="${PP.shown?'dn':'on'}">${PP.shown?'✓ ':''}Draw it on paper</li><li class="${PP.shown?'on':''}">Compare</li>`;
+  if(elem)$('pLbl').innerHTML='Element dots <small>Li – Ne</small>';else lbl(mol);
+  const title=elem?'Element dots: Li – Ne':`${fmt(mol.f,mol.charge)} <small style="font-weight:500;color:var(--muted)">${mol.name}</small>`;
+  if(!PP.shown){
+    pStage.set(elem?elemRowScene(false):ion?ionRow(mol,false):rowScene(mol,false));
+    const todo=elem?['Find each element’s group number.','Draw its valence electrons: one dot on each side first, then pair them up.']
+      :ion?['Ionic, covalent, or polyatomic ion?','Show the metal giving its electrons to the nonmetal.','Write each ion in [brackets] with its charge.']
+      :['Ionic, covalent, or polyatomic ion?','Count the valence electrons. Show your work.','Draw the structure. Every atom gets 8 (H gets 2).'];
+    const b=body(head(title)+`<p class="small">Do this one on your worksheet first.</p><ol class="checklist">${todo.map(t=>`<li>${t}</li>`).join('')}</ol>`);
+    const r=div('','row');r.append(btn('Show the answer','grow',()=>{PP.shown=true;paperRender();}));b.append(r);
+    return;
+  }
+  let compare;
+  if(elem){pStage.set(elemRowScene(true));compare=['Same number of dots as the group number (13–18: drop the 1)?','One dot on each side before any pairs?'];}
+  else if(ion){pStage.set(ionicFinal(mol));compare=['Metal ion: no dots left.','Nonmetal ion: 8 dots.',`Each ion in [brackets] with its charge${mol.mn+mol.nn>2?' — and the right number of each ion':''}.`];}
+  else{const sc=builderScene(mol,{init:'answer',badges:false});sc.locked=true;pStage.set(resultScene(sc.model));
+    compare=[`Your drawing uses exactly <b>${totalE(mol)}</b> electrons.`,'Same atoms connected to each other? Turned or flipped is fine.','Every atom has 8 (H has 2). A line counts as 2 shared electrons.'];
+    if(mol.charge)compare.push('Brackets around the whole ion, with the charge outside.');}
+  const tip=elem?'Same group → same number of dots. Li 1 · Be 2 · B 3 · C 4 · N 5 · O 6 · F 7 · Ne 8.':TIPS[id];
+  const b=body(head(title)+(elem?'':`<p><b>${KINDNAME[kindOf(mol)]}</b></p>${ion?'':workHTML(mol)}`)
+    +`<p style="margin:10px 0 4px"><b>Compare with yours:</b></p><ol class="checklist">${compare.map(t=>`<li>${t}</li>`).join('')}</ol>`
+    +(tip?`<div class="fb info">💡 ${tip}</div>`:'')+`<p style="margin:12px 0 6px"><b>Did yours match?</b></p>`);
+  const last=PP.idx>=items.length-1,next=()=>last?paperSummary():paperLoad(PP.idx+1);
+  const mark=v=>{SAVE.pp[PP.set.id]=SAVE.pp[PP.set.id]||{};SAVE.pp[PP.set.id][id]=v;persist();};
+  const r=div('','row');
+  r.append(btn('✓ Mine matches','grow',()=>{mark('y');next();}));
+  r.append(btn('✗ Mine is different','alt grow',()=>{mark('n');paperDots();
+    r.innerHTML='';psay('Look at what is different, then fix it on your paper. Want help? Practice it step by step.','info');
+    r.append(btn('Practice it step by step','grow',()=>elem?openSet('el'):openSet(PP.set.id,items.indexOf(id)-1)));
+    r.append(btn(last?'Finish →':'Next problem →','alt grow',next));}));
+  b.append(r);
+}
+function paperSummary(){
+  EPOCH++;psay('');const items=paperItems(PP.set.id),r=SAVE.pp[PP.set.id]||{};
+  const y=items.filter(i=>r[i]==='y').length,miss=items.filter(i=>r[i]==='n');
+  $('pTrack').innerHTML='';$('pLbl').innerHTML=PP.set.title;pStage.set(null);paperDots();
+  const name=i=>i==='ELEM'?'Element dots':fmt(MOL[i].f,MOL[i].charge);
+  const b=body(`<div class="big">Paper checked</div>${head(PP.set.title)}<p><b>${y}</b> of ${items.length} matched.</p>
+    <div class="sumlist">${items.map(i=>`<div>${r[i]==='y'?'✓':r[i]==='n'?'✗':'·'} ${name(i)}</div>`).join('')}</div>
+    ${miss.length?`<p class="small">Practice the ✗ ones step by step:</p>`:''}`);
+  const row=div('','row');
+  miss.forEach(i=>row.append(btn(name(i),'alt',()=>i==='ELEM'?openSet('el'):openSet(PP.set.id,items.indexOf(i)-1))));
+  b.append(row);const r2=div('','row');r2.style.marginTop='10px';r2.append(btn('Back to sets','grow',goHome));b.append(r2);
+}
+
+/* =====================================================================
+   NAME, QUIZ MODE, PRINTABLE SHEETS (quiz results + progress report)
+   ===================================================================== */
+const QZ={items:[],i:0,part:0,rec:[],name:'',start:0};
+const QN=10;
+function fmtDate(t){return new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);}
+function renderQuizCard(){
+  $('stuName').value=SAVE.name||'';
+  const lq=SAVE.lastQuiz;$('lastQuiz').innerHTML='';
+  if(lq){$('lastQuiz').append(btn(`Last quiz: <b>${lq.score} / ${lq.max}</b> · view &amp; print`,'ghostb',()=>showSheet('quiz')));}
+}
+function needName(){const v=$('stuName').value.trim();if(!v){$('nameMsg').textContent='Type your first and last name first.';$('stuName').focus();return null;}$('nameMsg').textContent='';SAVE.name=v;persist();return v;}
+/* option buttons with no right/wrong colors: tap to select, can change before Next */
+function qPick(host,q,opts,onPick){
+  const w=div(`<p class="qq">${q}</p><div class="opts"></div>`);const box=w.querySelector('.opts');
+  opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.innerHTML=o.label;b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');onPick(o.v);};box.append(b);});
+  host.append(w);return w;
+}
+function startQuiz(){
+  const name=needName();if(!name)return;
+  /* close out any unfinished attempt by this student, then log a new one */
+  myAttempts(name).forEach(a=>{if(a.status==='going')a.status='left';});
+  const att={name,start:Date.now(),status:'going',score:0,max:0,done:0};SAVE.qa=(SAVE.qa||[]).concat([att]).slice(-200);persist();
+  Object.assign(QZ,{items:quizPick(),i:0,part:0,fb:false,rec:[],name,start:att.start,att});
+  PS.set=null;PP.set=null;QZ.on=true;$('pHome').hidden=true;$('pProb').hidden=false;$('sheetView').hidden=true;
+  $('pSetName').textContent='Quiz · '+name;quizRender();
+}
+/* ---- quiz problem picking: new questions every attempt, same mix and difficulty ----
+   10 = 2 ionic + 2 polyatomic ions + 6 covalent (3 basic, 2 medium, 1 acid).
+   Problems 1–4 (with feedback) = 1 ionic, 1 ion, 1 basic, 1 medium; the harder ones come later. */
+const QFB=4;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function tierOf(mol){
+  if(mol.type==='ion')return(mol.mn===1&&mol.nn===1)?'easy':'med';
+  const nbr=i=>mol.bonds.filter(b=>b.a===i||b.b===i).length;
+  const centers=mol.atoms.filter((a,i)=>a.el!=='H'&&nbr(i)>=2).length;
+  const hOnO=mol.bonds.some(b=>{const x=mol.atoms[b.a].el,y=mol.atoms[b.b].el;return(x==='H'&&y==='O')||(x==='O'&&y==='H');});
+  if(hOnO&&mol.atoms.filter(a=>a.el==='O').length>=2)return'hard';
+  return(centers<=1&&!mol.bonds.some(b=>b.o>1))?'easy':'med';
+}
+function quizPick(){
+  const all=[...new Set(SETS.filter(s=>!s.elements&&!s.random).flatMap(s=>s.items))];
+  const pool=(k,t)=>shuf(all.filter(id=>kindOf(MOL[id])===k&&(!t||tierOf(MOL[id])===t)));
+  const take=(arr,n)=>arr.splice(0,n);
+  const ionE=pool('ion','easy'),ionM=pool('ion','med'),polyE=pool('poly','easy'),polyM=pool('poly','med');
+  const cE=pool('cov','easy'),cM=pool('cov','med'),cH=pool('cov','hard');
+  const first=shuf([...take(ionE,1),...take(polyE,1),...take(cE,1),...take(cM,1)]);
+  const later_=[...(ionM.length?take(ionM,1):take(ionE,1)),...(polyM.length?take(polyM,1):take(polyE,1)),...take(cE,2),...take(cM,1),...(cH.length?take(cH,1):take(cM,1))];
+  return[...first,...shuf(later_)];
+}
+function myAttempts(name){const k=String(name||'').trim().toLowerCase();return(SAVE.qa||[]).filter(a=>a.name.trim().toLowerCase()===k);}
+function quizTally(){let score=0,max=0;QZ.rec.forEach(r=>r.parts.forEach(p=>{if(!p)return;max++;if(p.ok)score++;}));return{score,max};}
+function attSave(status){const a=QZ.att;if(!a)return;Object.assign(a,quizTally(),{done:QZ.rec.filter(r=>r.parts.length&&r.done).length});if(status){a.status=status;a.end=Date.now();}persist();}
+function quizRestart(){if(!confirm('Start the quiz over from problem 1 with new questions?\n\nThis attempt will still show on your results sheet.'))return;attSave('restarted');startQuiz();}
+function quizParts(mol){return mol.type==='cov'?['What type?','Count e⁻','Arrange atoms','Add electrons']:['What type?','Ion charges'];}
+function quizRender(){quizRender0();if(!QZ.on)return;const r=div(`<button class="linkbtn" id="qRestart">↺ Start the quiz over (new questions)</button>`,"qrestart");$("pBody").append(r);$("qRestart").onclick=quizRestart;}
+function quizRender0(){
+  EPOCH++;psay('');const id=QZ.items[QZ.i],mol=MOL[id],parts=quizParts(mol);lbl(mol);
+  $('pDots').innerHTML=QZ.items.map((_,k)=>`<button disabled class="${k===QZ.i?'cur':k<QZ.i?'qd':''}">${k+1}</button>`).join('');
+  $('pTrack').innerHTML=parts.map((p,k)=>`<li class="${k===QZ.part?'on':k<QZ.part?'dn':''}">${p}</li>`).join('');
+  const rec=QZ.rec[QZ.i]||(QZ.rec[QZ.i]={id,parts:[]});
+  const nextBtn=(label,fn)=>{const r=div('','row');r.style.marginTop='10px';const b=btn(label,'grow',fn);b.disabled=true;r.append(b);return{r,b};};
+  const advance=()=>{const n=mol.type==='cov'?4:2;if(QZ.part<n-1){QZ.part++;quizRender();return;}
+    rec.done=true;attSave();if(QZ.i<QFB){QZ.fb=true;quizRender();}else quizNext();};
+  const fbRound=QZ.i<QFB;
+  const title=`<p class="kicker">Problem ${QZ.i+1} of ${QZ.items.length} · ${fbRound?'you will see how you did after this one':'no feedback until the end'}</p>`+head(`${fmt(mol.f,mol.charge)} <small style="font-weight:500;color:var(--muted)">${mol.name}</small>`);
+  if(QZ.fb){quizFeedback(mol,rec);return;}
+  const isIon=mol.type==='ion';
+  if(QZ.part===0){
+    pStage.set(isIon?ionRow(mol,false):rowScene(mol,false));
+    const b=body(title);let v=null;const kk=kindOf(mol);const nb=nextBtn('Next →',()=>{rec.parts[0]={q:'Type',got:KINDNAME[v],want:KINDNAME[kk],ok:v===kk};advance();});
+    qPick(b,`What kind of substance is ${fmt(mol.f,mol.charge)}?`,KINDS.map(o=>({label:`${o.label}<br><span class="small">${o.sub}</span>`,v:o.k})),x=>{v=x;nb.b.disabled=false;});b.append(nb.r);return;
+  }
+  if(isIon){
+    pStage.set(ionRow(mol,true));
+    const mc=chargeTxt(VAL[mol.metal]),nc=chargeTxt(-(8-VAL[mol.nm])),lab=c=>c.length===1?'1'+c:c;
+    const opts=['3+','2+','+','−','2−','3−'].map(x=>({label:lab(x),v:x}));
+    const b=body(title+`<p class="small">Pick the charge each ion ends up with.</p>`);let a=null,c=null;
+    const nb=nextBtn(QZ.i<QZ.items.length-1?'Next problem →':'Finish quiz →',()=>{
+      rec.parts[1]={q:`${mol.metal} ion charge`,got:lab(a),want:lab(mc),ok:a===mc};rec.parts[2]={q:`${mol.nm} ion charge`,got:lab(c),want:lab(nc),ok:c===nc};advance();});
+    const upd=()=>{nb.b.disabled=!(a&&c);};
+    qPick(b,`Charge on the ${mol.metal} ion:`,opts,x=>{a=x;upd();});qPick(b,`Charge on each ${mol.nm} ion:`,opts,x=>{c=x;upd();});b.append(nb.r);return;
+  }
+  if(QZ.part===1){
+    pStage.set(rowScene(mol,false));
+    const b=body(title+`<p class="qq">Total valence electrons for ${fmt(mol.f,mol.charge)}:</p><input id="qCount" class="num" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Total valence electrons"> <span class="small">e⁻</span>`);
+    const inp=b.querySelector('#qCount');
+    const nb=nextBtn('Next →',()=>{const g=parseInt(inp.value,10);rec.parts[1]={q:'Valence e⁻',got:isNaN(g)?'—':String(g),want:String(totalE(mol)),ok:g===totalE(mol)};advance();});
+    inp.oninput=()=>{nb.b.disabled=!inp.value.trim();};inp.onkeydown=e=>{if(e.key==='Enter'&&!nb.b.disabled)nb.b.click();};b.append(nb.r);inp.focus();return;
+  }
+  /* part 2: arrange the atoms (drag from the tray, tap + to bond) — no checking */
+  if(QZ.part===2){
+    const sc=skeletonScene(mol,{onMsg:(t,c)=>psay(t,c==='bad'?'info':c),onChange:()=>psay('')});pStage.set(sc);
+    const b=body(title+`<p class="small"><b>Arrange the atoms:</b> drag each atom from the tray onto the grid (or tap an atom, then tap a dot). Tap the <b>+</b> between two atoms to bond them. Tap a bond to remove it.</p>`);
+    const nb=nextBtn('Next: add the electrons →',()=>{
+      const left=sc.model.atoms.filter(a=>!a.placed).length;
+      if(left){psay(`Place all the atoms first. ${left} ${left>1?'are':'is'} still in the tray.`,'info');return;}
+      if(!sc.model.bonds.length){psay('Tap the <b>+</b> between two atoms to bond them.','info');return;}
+      rec.parts[2]={q:'Arrangement',got:'',want:'',ok:checkSkeleton(sc.model,mol)===''};
+      QZ.skel=Object.assign({},mol,{atoms:sc.model.atoms.map(a=>({el:a.el,x:a.x,y:a.y})),bonds:sc.model.bonds.map(x=>({a:x.a,b:x.b,o:1})),answer:mol});
+      advance();});
+    nb.b.disabled=false;nb.r.append(btn('Start over','ghostb',()=>quizRender()));b.append(nb.r);return;
+  }
+  /* part 3: add the electrons on the student's own skeleton — no counters, no checking */
+  const M=QZ.skel&&QZ.skel.id===mol.id?QZ.skel:mol;
+  const sc=builderScene(M,{badges:false,noGhosts:true,onMsg:()=>{},onChange:s=>{const u=$('qUsed');if(u)u.textContent=usedE(s.model);}});pStage.set(sc);
+  const b=body(title+`<p class="small"><b>Add the electrons.</b> Tap an atom to add <b>one</b> electron (two on a side make a lone pair). Tap the dots on a side to change that side (1 → 2 → none). Tap a bond to cycle single → double → triple.</p><p class="qq">Electrons in your drawing: <b id="qUsed">${usedE(sc.model)}</b> <span class="small">(each bond counts 2)</span></p>`);
+  const nb=nextBtn(QZ.i<QZ.items.length-1?'Submit &amp; next problem →':'Submit &amp; finish quiz →',()=>{
+    const m=sc.model,paired=m.atoms.every(a=>a.d.every(x=>x.length!==1)),octets=paired&&usedE(m)===totalE(mol)&&m.atoms.every((a,i)=>eCount(m,i)===tgtOf(a.el));
+    /* right skeleton: must match the key exactly. Wrong skeleton: credit for following the octet rule on it */
+    const ok=rec.parts[2]&&rec.parts[2].ok?paired&&!!validate(m,M).ok:octets;
+    rec.parts[3]={q:'Electrons',got:'',want:'',ok,model:clone(m)};advance();});
+  nb.b.disabled=false;nb.r.append(btn('Start over','ghostb',()=>{const f=builderScene(M,{noGhosts:true});sc.model.atoms=f.model.atoms;sc.model.bonds=f.model.bonds;sc.redraw();$('qUsed').textContent=usedE(sc.model);}));b.append(nb.r);
+}
+function quizNext(){QZ.fb=false;if(QZ.i<QZ.items.length-1){QZ.i++;QZ.part=0;quizRender();}else finishQuiz();}
+/* feedback screen after each of problems 1–QFB: what was right, the key, no redo */
+function quizFeedback(mol,rec){
+  $('pTrack').innerHTML=quizParts(mol).map(p=>`<li class="dn">${p}</li>`).join('');
+  const ion=mol.type==='ion',P=rec.parts.filter(Boolean),got=P.filter(p=>p.ok).length;
+  const LAB={Type:'What type?','Valence e⁻':'Valence electrons',Arrangement:'Arrangement of atoms',Electrons:'Electrons (octets)'};
+  const rows=P.map(p=>{const drawn=p.q==='Arrangement'||p.q==='Electrons';
+    return `<li class="${p.ok?'fbok':'fbno'}"><span class="fbm">${p.ok?'✓':'✗'}</span><span><b>${LAB[p.q]||p.q}</b>${drawn?(p.ok?'':' <span class="small">· compare your drawing with the correct one</span>'):`: ${esc(p.got||'—')}${p.ok?'':` <span class="small">→ correct: <b>${esc(p.want)}</b></span>`}`}</span></li>`;}).join('');
+  const all=got===P.length;
+  const b=body(`<p class="kicker">Problem ${QZ.i+1} of ${QZ.items.length} · how you did</p>`+head(`${fmt(mol.f,mol.charge)} <small style="font-weight:500;color:var(--muted)">${mol.name}</small>`)+
+    `<div class="fbscore ${all?'fbgood':''}">${all?'★ ':''}${got} of ${P.length} correct</div><ul class="fblist">${rows}</ul>`+
+    (QZ.i===QFB-1?`<p class="small"><b>Heads up:</b> problems ${QFB+1}–${QZ.items.length} have <b>no feedback</b> until the end.</p>`:`<p class="small">You can't redo this problem. It counts toward your score.</p>`));
+  if(all)celebrate();
+  if(ion){pStage.set(ionicFinal(mol));}
+  else{
+    const key=builderScene(mol,{init:'answer'}).model,mine=rec.parts[3]&&rec.parts[3].model;
+    const seg=div('','seg fbseg');const show=w=>{seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.w===w));
+      if(w==='key')pStage.set(resultScene(key));else pStage.set({model:clone(mine),toggle:true,frame:frameOf(mine.atoms),pad:0.8,minW:420,opt:{}});};
+    if(mine){seg.innerHTML=`<button data-w="mine">Your drawing</button><button data-w="key">Correct answer</button>`;seg.querySelectorAll('button').forEach(x=>x.onclick=()=>show(x.dataset.w));b.append(seg);}
+    show(mine&&!all?'mine':'key');
+  }
+  const r=div('','row');r.style.marginTop='10px';r.append(btn(QZ.i<QZ.items.length-1?'Next problem →':'Finish quiz →','grow',quizNext));b.append(r);
+}
+function finishQuiz(){
+  QZ.on=false;const{score,max}=quizTally();attSave('finished');
+  SAVE.lastQuiz={name:QZ.name,start:QZ.start,end:Date.now(),score,max,rec:QZ.rec,attempts:myAttempts(QZ.name).map(a=>Object.assign({},a,{me:a===QZ.att}))};persist();
+  if(score/max>=0.8)later(250,()=>celebrate());
+  showSheet('quiz');
+}
+/* small static drawing for the printable sheet */
+function miniSVG(m,mode){
+  const f=frameOf(m.atoms),pad=0.8,W=Math.max((f.x1-f.x0+2*pad)*G,260),H=Math.max((f.y1-f.y0+2*pad)*G,200),cx=(f.x0+f.x1)/2*G,cy=(f.y0+f.y1)/2*G;
+  return `<svg class="stage mini" viewBox="${cx-W/2} ${cy-H/2} ${W} ${H}" preserveAspectRatio="xMidYMid meet">${svgModel(m,{mode:mode||'dash'})}</svg>`;
+}
+function attemptsHTML(q){
+  const A=q.attempts||[];if(!A.length)return'';
+  const ST={finished:'Finished',restarted:'Started over',left:'Left the quiz',going:'Not finished'};
+  const rows=A.map((a,k)=>`<tr class="${a.me?'me':''}"><td>${k+1}${a.me?' (this one)':''}</td><td>${fmtDate(a.start)}</td><td>${ST[a.status]||a.status}</td><td>${a.done||0} of ${QN}</td><td>${a.max?`${a.score} / ${a.max}`:'—'}</td></tr>`).join('');
+  return `<h3>All quiz attempts on this device (${A.length})</h3><table class="qt att"><thead><tr><th>Attempt</th><th>Started</th><th>How it ended</th><th>Problems done</th><th>Points</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function quizSheetHTML(q){
+  const pct=Math.round(q.score/q.max*100),mark=p=>p?(p.ok?'<span class="ok">✓</span>':'<span class="no">✗</span>'):'';
+  const DRAWN={Arrangement:1,Electrons:1,Structure:1};
+  const cell=(p,lab)=>!p?'<span class="small">—</span>':(lab?`<span class="small">${p.q}:</span><br>`:'')+(DRAWN[p.q]?`${mark(p)} ${p.ok?'correct':'see drawing'}`:`${mark(p)} ${esc(p.got||'—')}${p.ok?'':` <span class="want">(${esc(p.want)})</span>`}`);
+  const rows=q.rec.map((r,k)=>{const m=MOL[r.id],ion=m.type==='ion';
+    return `<tr><td>${k+1}</td><td><b>${fmt(m.f,m.charge)}</b><br><span class="small">${m.name}</span></td><td>${cell(r.parts[0])}</td><td>${cell(r.parts[1],ion)}</td><td>${cell(r.parts[2],ion)}</td><td>${ion?'<span class="small">—</span>':cell(r.parts[3]||(r.parts[2]&&r.parts[2].q==='Structure'?r.parts[2]:null))}</td></tr>`;}).join('');
+  const drawn=r=>r.parts[3]||r.parts[2];
+  const figs=q.rec.filter(r=>MOL[r.id].type==='cov'&&drawn(r)&&drawn(r).model).map(r=>{const m=MOL[r.id],p=drawn(r),all=r.parts.slice(2).every(x=>x&&x.ok);
+    const key=builderScene(m,{init:'answer'}).model;
+    return `<figure class="${all?'':'missfig'}"><figcaption><b>${fmt(m.f,m.charge)}</b> ${all?'<span class="ok">✓</span>':'<span class="no">✗</span>'}</figcaption><div class="figrow"><div><div class="small">Student</div>${miniSVG(p.model)}</div>${all?'':`<div><div class="small">Key</div>${miniSVG(key)}</div>`}</div></figure>`;}).join('');
+  return `<div class="sheethead"><div><h2>Lewis Dot Structures · Quiz results</h2><div class="small">S332 Bonding · ${q.rec.length} problems · type, valence e⁻, arrangement, electrons, ion charges</div></div><div class="score">${q.score} / ${q.max}<small>${pct}%</small></div></div>
+    <p class="who"><b>Name:</b> ${esc(q.name)} &nbsp;·&nbsp; <b>Finished:</b> ${fmtDate(q.end)}</p>${attemptsHTML(q)}
+    <table class="qt"><thead><tr><th>#</th><th>Compound</th><th>Type</th><th>Valence e⁻ / charge</th><th>Arrangement / charge</th><th>Electrons</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="small">Problems 1–4 showed feedback right after each one. Wrong answers show the correct one in (parentheses). Covalent: 4 points (type, count, arrangement, electrons). Ionic: 3 points (type, two ion charges). If the arrangement was wrong, the electrons point is for following the octet rule with the right total.</p>
+    ${figs?`<h3>Drawings</h3><div class="figs">${figs}</div>`:''}`;
+}
+function progressSheetHTML(){
+  const name=SAVE.name||'';
+  const sets=SETS.filter(s=>!s.random).map(s=>{const p=setProgress(s);return `<tr><td>${s.title}</td><td>${p.dn} of ${p.n}</td><td>${p.st?'★ '+p.st:'—'}</td></tr>`;}).join('');
+  const papers=PAPER.map(p=>{const items=paperItems(p.id),r=SAVE.pp[p.id]||{};const y=items.filter(i=>r[i]==='y').length,n=items.filter(i=>r[i]==='n').length;
+    return `<tr><td>${p.title}</td><td>${y+n?`✓ ${y} matched · ✗ ${n} different · ${items.length-y-n} not checked`:'not started'}</td></tr>`;}).join('');
+  const lessons=LESSONS.map(L=>`<li>${SAVE.l[L.id]?'<span class="ok">✓</span>':'<span class="no">–</span>'} ${L.title}</li>`).join('');
+  const lq=SAVE.lastQuiz;
+  return `<div class="sheethead"><div><h2>Lewis Dot Structures · Progress report</h2><div class="small">S332 Bonding · from this device</div></div></div>
+    <p class="who"><b>Name:</b> ${name?esc(name):'<span class="no">(type your name above)</span>'} &nbsp;·&nbsp; <b>Date:</b> ${fmtDate(Date.now())}</p>
+    <h3>Learn lessons</h3><ul class="lessonlist">${lessons}</ul>
+    <h3>Practice sets</h3><table class="qt"><thead><tr><th>Set</th><th>Done</th><th>First try</th></tr></thead><tbody>${sets}</tbody></table>
+    <h3>Check my paper</h3><table class="qt"><tbody>${papers}</tbody></table>
+    <h3>Quiz</h3><p>${lq?`Last quiz: <b>${lq.score} / ${lq.max}</b> (${Math.round(lq.score/lq.max*100)}%) · ${fmtDate(lq.end)}${lq.name&&lq.name!==name?` · taken as “${esc(lq.name)}”`:''}`:'No quiz taken yet.'}</p>`;
+}
+let SHEET='quiz';
+function showSheet(kind){
+  EPOCH++;SHEET=kind;PS.set=null;PP.set=null;$('pHome').hidden=true;$('pProb').hidden=true;$('sheetView').hidden=false;
+  $('sheetName').hidden=kind!=='progress';$('sheetNameIn').value=SAVE.name||'';
+  $('sheet').innerHTML=kind==='quiz'?(SAVE.lastQuiz?quizSheetHTML(SAVE.lastQuiz):'<p>No quiz yet.</p>'):progressSheetHTML();
+  $('sheet').classList.remove('fadein');void $('sheet').offsetWidth;$('sheet').classList.add('fadein');window.scrollTo(0,0);
+}
+$('sheetNameIn').oninput=e=>{SAVE.name=e.target.value.trim();persist();if(SHEET==='progress')$('sheet').innerHTML=progressSheetHTML();};
+$('sheetBack').onclick=()=>{$('sheetView').hidden=true;goHome();};
+$('sheetPrint').onclick=()=>{if(SHEET==='progress'&&!SAVE.name){$('sheetNameIn').focus();$('sheetNameIn').placeholder='Type your name first';return;}window.print();};
+$('quizGo').onclick=startQuiz;
+$('stuName').onkeydown=e=>{if(e.key==='Enter')startQuiz();};
+$('stuName').oninput=()=>{$('nameMsg').textContent='';};
+$('progBtn').onclick=()=>{const v=$('stuName').value.trim();if(v){SAVE.name=v;persist();}showSheet('progress');};
+
+/* ---------- polish: star burst ---------- */
+function celebrate(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const box=document.createElement('div');box.className='burst';box.setAttribute('aria-hidden','true');
+  const cols=['#4338CA','#F59E0B','#16A34A','#DB2777','#0EA5E9','#FACC15'];
+  for(let k=0;k<26;k++){const s=document.createElement('i');const a=Math.random()*Math.PI*2,d=90+Math.random()*130;
+    s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d-60+'px');s.style.setProperty('--r',(Math.random()*540-270)+'deg');
+    s.style.background=cols[k%cols.length];s.style.animationDelay=Math.random()*80+'ms';if(k%3===0)s.style.borderRadius='50%';box.append(s);}
+  document.body.append(box);setTimeout(()=>box.remove(),1400);
+}
+
+/* =====================================================================
+   TABS, REFERENCE, START
+   ===================================================================== */
+function showTab(t){const learn=t==='learn';$('learn').hidden=!learn;$('practice').hidden=learn;$('tabLearn').setAttribute('aria-selected',learn);$('tabPrac').setAttribute('aria-selected',!learn);
+  if(learn){openLesson(LS.li,LS.si);}else{if(PS.set)runStep();else if(PP.set)paperRender();else if(QZ.on)quizRender();else if($('sheetView').hidden)goHome();}}
+$('tabLearn').onclick=()=>showTab('learn');$('tabPrac').onclick=()=>showTab('prac');
+function drawPTable(){
+  const rows=[['H','','','','','','','He'],['Li','Be','B','C','N','O','F','Ne'],['Na','Mg','Al','Si','P','S','Cl','Ar'],['K','Ca','Ga','Ge','As','Se','Br','Kr'],['Rb','Sr','In','Sn','Sb','Te','I','Xe'],['Cs','Ba','Tl','Pb','Bi','Po','At','Rn']];
+  const cw=78,ch=68,ox=8,oy=34;let s='';
+  GRP.slice(1).forEach((r,c)=>{s+=`<rect x="${ox+c*cw}" y="2" width="${cw}" height="28" fill="#fff" stroke="#94A3B8"/><text x="${ox+c*cw+cw/2}" y="22" text-anchor="middle" font-size="17" font-weight="700" font-family="system-ui,sans-serif">${r}</text>`;});
+  const sym=[];
+  rows.forEach((row,r)=>row.forEach((el,c)=>{if(!el)return;const x=ox+c*cw,y=oy+r*ch;const fill=METALS.has(el)?'#CFFAFE':METALLOIDS.has(el)?'#D1FAE5':'#FEF9C3';
+    s+=`<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${fill}" stroke="#94A3B8"/>`;sym.push({el,x:(x+cw/2)/G*2.3,y:(y+ch/2)/G*2.3,d:QZ.on&&!$('pProb').hidden?[[],[],[],[]]:atomDots(el,'#DC2626')});}));
+  /* reuse the molecule renderer at a smaller scale */
+  s+=`<g transform="scale(${1/2.3})" style="font-size:0">${svgModel({atoms:sym,bonds:[]},{mode:'dot'}).replace(/class="sym"/g,'class="sym" style="font:600 34px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central"')}</g>`;
+  s+=`<g font-size="13" font-family="system-ui,sans-serif"><rect x="8" y="448" width="16" height="14" fill="#CFFAFE" stroke="#94A3B8"/><text x="30" y="459">Metal</text><rect x="90" y="448" width="16" height="14" fill="#D1FAE5" stroke="#94A3B8"/><text x="112" y="459">Metalloid</text><rect x="190" y="448" width="16" height="14" fill="#FEF9C3" stroke="#94A3B8"/><text x="212" y="459">Nonmetal</text></g>`;
+  $('ptable').innerHTML=s;
+}
+$('refBtn').onclick=()=>{drawPTable();$('refDlg').showModal();};
+$('refClose').onclick=()=>$('refDlg').close();
+/* ---------- full periodic table (header button) ---------- */
+const PT_ROWS=['H,,,,,,,,,,,,,,,,,He','Li,Be,,,,,,,,,,,B,C,N,O,F,Ne','Na,Mg,,,,,,,,,,,Al,Si,P,S,Cl,Ar',
+  'K,Ca,Sc,Ti,V,Cr,Mn,Fe,Co,Ni,Cu,Zn,Ga,Ge,As,Se,Br,Kr','Rb,Sr,Y,Zr,Nb,Mo,Tc,Ru,Rh,Pd,Ag,Cd,In,Sn,Sb,Te,I,Xe',
+  'Cs,Ba,La,Hf,Ta,W,Re,Os,Ir,Pt,Au,Hg,Tl,Pb,Bi,Po,At,Rn','Fr,Ra,Ac,Rf,Db,Sg,Bh,Hs,Mt,Ds,Rg,Cn,Nh,Fl,Mc,Lv,Ts,Og'].map(r=>r.split(','));
+const PT_NAMES='hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminum silicon phosphorus sulfur chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic selenium bromine krypton rubidium strontium yttrium zirconium niobium molybdenum technetium ruthenium rhodium palladium silver cadmium indium tin antimony tellurium iodine xenon cesium barium lanthanum hafnium tantalum tungsten rhenium osmium iridium platinum gold mercury thallium lead bismuth polonium astatine radon francium radium actinium rutherfordium dubnium seaborgium bohrium hassium meitnerium darmstadtium roentgenium copernicium nihonium flerovium moscovium livermorium tennessine oganesson'.split(' ');
+const PT={};(()=>{let k=0;const zs=[1,3,11,19,37,55,87];PT_ROWS.forEach((row,r)=>row.forEach((el,c)=>{if(!el)return;
+  let z=zs[r]+row.slice(0,c).filter(Boolean).length;if(r>=5&&c>=3)z+=14;
+  PT[el]={el,z,name:PT_NAMES[k++],period:r+1,group:c+1,col:c,row:r};}));})();
+const ptKind=e=>e.el==='H'?'Nonmetal':METALLOIDS.has(e.el)?'Metalloid':(e.group<=12||METALS.has(e.el)||['Fr','Ra','Nh','Fl','Mc','Lv'].includes(e.el))?'Metal':'Nonmetal';
+const PT_FILL={Metal:'#CFFAFE',Metalloid:'#D1FAE5',Nonmetal:'#FEF9C3'};
+const ptVal=e=>e.el==='He'?2:e.group<=2?e.group:e.group>=13?e.group-10:null;
+let PT_SEL=null;
+function ptCurEls(){ /* elements in the problem on screen, outlined so they are easy to find */
+  if($('pProb').hidden||$('tabPrac').getAttribute('aria-selected')!=='true')return[];
+  let id=null;if(QZ.on)id=QZ.items[QZ.i];else if(PS.set)id=PS.set.items[PS.idx];
+  if(!id)return[];if(!MOL[id])return PT[id]?[id]:[];return MOL[id].comp.map(c=>c[0]);}
+function drawPT(){
+  const cw=52,ch=56,ox=4,oy=34,cur=ptCurEls(),sel=PT_SEL&&PT[PT_SEL];let s='';
+  if(sel)s+=`<rect class="colhl" x="${ox+sel.col*cw}" y="0" width="${cw}" height="${oy+7*ch}" rx="6"/>`;
+  for(let c=0;c<18;c++){const on=sel&&sel.col===c;const top=c===0||c===17?0:c===1||c>=12?1:3;
+    s+=`<g class="gh${on?' on':''}"><rect x="${ox+c*cw+2}" y="${oy+top*ch-28}" width="${cw-4}" height="24" rx="5" fill="${c>=2&&c<=11?'#F1F5F9':'#E0E7FF'}"/><text x="${ox+c*cw+cw/2}" y="${oy+top*ch-11}" text-anchor="middle" font-size="15" font-weight="700" fill="${c>=2&&c<=11?'#94A3B8':'#3730A3'}">${c+1}</text></g>`;}
+  Object.values(PT).forEach(e=>{const x=ox+e.col*cw,y=oy+e.row*ch,k=ptKind(e);
+    const cls=['pe',cur.includes(e.el)?'cur':'',PT_SEL===e.el?'on':''].join(' ');
+    s+=`<g class="${cls}" data-el="${e.el}" role="button" aria-label="${e.name}"><rect x="${x+1}" y="${y+1}" width="${cw-2}" height="${ch-2}" rx="4" fill="${PT_FILL[k]}"/>`+
+      `<text x="${x+5}" y="${y+14}" font-size="10" fill="#64748B">${e.z}</text><text x="${x+cw/2}" y="${y+38}" text-anchor="middle" font-size="20" font-weight="700" fill="#0F172A">${e.el}</text></g>`;});
+  s+=`<g font-size="13"><rect x="${ox+3*cw}" y="${oy+7*ch+10}" width="16" height="14" fill="${PT_FILL.Metal}" stroke="#94A3B8"/><text x="${ox+3*cw+22}" y="${oy+7*ch+22}">Metal</text><rect x="${ox+5*cw}" y="${oy+7*ch+10}" width="16" height="14" fill="${PT_FILL.Metalloid}" stroke="#94A3B8"/><text x="${ox+5*cw+22}" y="${oy+7*ch+22}">Metalloid</text><rect x="${ox+7*cw}" y="${oy+7*ch+10}" width="16" height="14" fill="${PT_FILL.Nonmetal}" stroke="#94A3B8"/><text x="${ox+7*cw+22}" y="${oy+7*ch+22}">Nonmetal</text>${cur.length?`<rect x="${ox+9*cw}" y="${oy+7*ch+10}" width="16" height="14" fill="none" stroke="#B45309" stroke-width="2.5" stroke-dasharray="4 2"/><text x="${ox+9*cw+22}" y="${oy+7*ch+22}">In this problem</text>`:''}</g>`;
+  $('ptFull').innerHTML=s;
+  $('ptCurNote').innerHTML=cur.length?`Elements in this problem have a <b style="color:#B45309">dashed orange</b> outline.`:'';
+  const info=$('ptInfo');
+  if(!sel){info.innerHTML='<span class="small">No element picked yet.</span>';return;}
+  const inQuiz=QZ.on&&!$('pProb').hidden,v=inQuiz?null:ptVal(sel),k=ptKind(sel);
+  const dots=v?`<svg viewBox="-60 -60 120 120">${svgModel({atoms:[{el:sel.el,x:0,y:0,d:atomDots(sel.el,'#DC2626')}],bonds:[]},{mode:'dot'}).replace(/class="sym"/g,'class="sym" style="font:700 34px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central"')}</svg>`:'';
+  info.innerHTML=dots+`<div><div class="big">${sel.el} · ${sel.name}</div><div class="facts"><span class="chip">Group ${sel.group}</span><span class="chip" style="background:#F1F5F9;color:#334155">Period ${sel.period}</span><span>${k}</span>${v?`<span class="chip ve">${v} valence electron${v>1?'s':''}</span>`:''}</div>`+
+    `<div class="small" style="margin-top:4px">${inQuiz&&ptVal(sel)?'Quiz: use the group number to work out the valence electrons.':v?(sel.el==='He'?'He is in group 18 but has only 2 electrons.':sel.group<=2?`Groups 1 and 2: the valence electrons match the group number.`:`Groups 13–18: drop the 1. Group ${sel.group} → ${v}.`):'Groups 3–12 are transition metals. We don\'t draw Lewis dots for them in this unit.'}</div></div>`;
+}
+$('ptFull').addEventListener('click',e=>{const g=e.target.closest('.pe');if(!g)return;PT_SEL=PT_SEL===g.dataset.el?null:g.dataset.el;drawPT();});
+$('ptBtn').onclick=()=>{PT_SEL=null;drawPT();$('ptDlg').showModal();};
+$('ptClose').onclick=()=>$('ptDlg').close();
+$('refDlg').addEventListener('click',e=>{if(e.target===$('refDlg'))$('refDlg').close();});
+
+/* self-check of the answer data (open with ?test to see results) */
+function selfTest(){
+  const out=[];
+  Object.values(MOL).forEach(m=>{
+    if(m.type!=='cov')return;
+    const lp=answerLPs(m);
+    lp.forEach((n,i)=>{const free=4-bondedSides({atoms:m.atoms.map(a=>({...a,d:[[],[],[],[]]})),bonds:m.bonds},i).size;if(n<0||n%1||n>free)out.push(`${m.id}: atom ${i} lone pairs ${n} (free sides ${free})`);});
+    const tot=2*m.bonds.reduce((s,b)=>s+b.o,0)+2*lp.reduce((s,n)=>s+n,0);if(tot!==totalE(m))out.push(`${m.id}: answer uses ${tot}, needs ${totalE(m)}`);
+    const cnt={};m.atoms.forEach(a=>cnt[a.el]=(cnt[a.el]||0)+1);m.comp.forEach(([e,n])=>{if(cnt[e]!==n)out.push(`${m.id}: ${e} count ${cnt[e]} vs formula ${n}`);});
+    const sc=builderScene(m,{init:'answer'});if(!validate(sc.model,m).ok)out.push(`${m.id}: answer fails validate`);
+    const ce=centerOf(m);if(ce&&m.atoms[0].el!==ce&&!m.atoms.some((a,i)=>a.el===ce&&m.bonds.filter(b=>b.a===i||b.b===i).length>1))out.push(`${m.id}: center ${ce} odd`);
+  });
+  return out;
+}
+window.__lewis={MOL,selfTest,validate,builderScene,LS,PS,PP,QZ,pStage,showSheet,openLesson,openSet,loadProblem,openPaper,paperLoad};
+if(/[?&]test/.test(location.search)){const r=selfTest();console.log('SELFTEST',r.length?r:'all pass');document.title=(r.length?'FAIL ':'PASS ')+document.title;}
+
+lStage.mode='dash';openLesson(0,0);renderPaperCards();renderQuizCard();
+</script>
+</body>
+</html>
