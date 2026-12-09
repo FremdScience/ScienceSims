@@ -1012,17 +1012,7 @@ function validate(m,mol){
     else msg='Every atom has 8 and the count is right, but this is not the best arrangement. Spread the extra shared pairs out evenly between the atoms.';
   }
   if(ok&&m.atoms.some(a=>a.d.some(s=>s.length===1))){ok=false;msg='The count is right, but some electrons are <b>unpaired</b>. Lone pairs go 2 on the same side: tap the dots on a side to change them.';}
-  /* coordinate covalent bonds are required: the dot colors must show each atom supplying its own valence electrons
-     (where an atom has none left to share, the other atom supplies BOTH electrons of the pair). */
-  if(ok&&!m.bonds.some(b=>b.o&&(!b.cols||b.cols.length<b.o))&&ownCost(m,mol.charge||0)>keyOwnCost(A,mol.charge||0)+1e-9){
-    ok=false;const own=ownCounts(m);let wi=-1,wd=0;
-    /* name the atom that is most short of its own electrons (else the one with the most extra) */
-    m.atoms.forEach((a,i)=>{if(a.el==='H')return;const d=own[i]-VAL[a.el];if(d<wd){wd=d;wi=i;}});
-    if(wi<0)m.atoms.forEach((a,i)=>{if(a.el==='H')return;const d=own[i]-VAL[a.el];if(d>wd){wd=d;wi=i;}});
-    const el=wi>=0?m.atoms[wi].el:'',v=wi>=0?VAL[el]:0,n=wi>=0?own[wi]:0;
-    msg=`Every atom has 8 and the count is right, but look at <b>who supplied the electrons</b> (the dot colors). `+
-      (wi<0?'':wd<0?`<b>${el}</b> has ${v} valence electrons, but only <b>${n}</b> ${el}-colored dot${n===1?' is':'s are'} in your drawing. `:`<b>${el}</b> has only ${v} valence electrons, but <b>${n}</b> ${el}-colored dots are in your drawing. `)+
-      `This structure needs a <b>coordinate covalent bond</b>: one atom supplies <b>both</b> electrons of a shared pair. Under the drawing pick <b>Both from one atom</b>, then tap between the two atoms, closer to the atom that gives both. (Tap the space until the old pair disappears, or use ↶ Undo.)`;}
+  /* coordinate covalent bonds are optional: who supplied each electron (the dot colors) is never graded. */
   if(ok)msg='';
   else if(msg){}
   else if(used>total)msg=`You placed <b>${used}</b> electrons, but ${fmt(mol.f,mol.charge)} only has <b>${total}</b>. Take ${used-total} away.`;
@@ -1627,7 +1617,7 @@ function giveHint(mol,sc,b){
   const multi=mol.bonds.some(x=>x.o>1);
   const H=['Start with the <b>shared pairs</b>: tap the space between each pair of atoms that bond, so 2 dots sit between them.',
     'Now give the <b>outer</b> atoms lone pairs until each has 8 (H already has 2 from its shared pair). Put any leftover electrons on the <b>central</b> atom.',
-    needsCC(mol)?'Look at the dot colors. An atom that has used up its own unpaired electrons can still share a <b>lone pair</b>: it supplies <b>both</b> electrons (a <b>coordinate covalent bond</b>). Pick <b>Both from one atom</b> under the drawing and tap between the atoms, closer to the giver.':multi?'Ran out before every atom has 8? Tap between two atoms <b>again</b> to share a second pair (a double bond), then remove a lone pair so your total still matches.':`Count again: every atom except H needs exactly 8, and the total must be ${totalE(mol)}.`];
+    multi?'Ran out before every atom has 8? Tap between two atoms <b>again</b> to share a second pair (a double bond), then remove a lone pair so your total still matches.':`Count again: every atom except H needs exactly 8, and the total must be ${totalE(mol)}.`];
   if(PS.hint<=3){psay('💡 '+H[PS.hint-1],'info');if(PS.hint===3&&!b.querySelector('#showAns')){const sa=btn('Show me the answer','ghostb',()=>{if(sc.locked)return;PS.helped=true;const f=builderScene(mol,{init:'answer'});sc.model.atoms=f.model.atoms;sc.model.bonds=f.model.bonds;sc.model.brackets=f.model.brackets;sc.frame=f.frame;sc.locked=true;sc.redraw();updCounter(b,sc.model,mol);psay('Here is one correct structure. Study it, then continue.','info');b.append(btn('Continue →','grow',nextStep));});sa.id='showAns';b.querySelector('.row').append(sa);}}
 }
 function stepGive(mol){
