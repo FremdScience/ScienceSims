@@ -298,6 +298,16 @@ table.att{margin:6px 0 14px}table.att tr.me td{font-weight:700;background:#EEF2F
 /* save PDF / picture */
 .pdfhelp ol{margin:6px 0 4px;padding-left:22px}.pdfhelp li{margin:3px 0}
 .picbox img{display:block;width:100%;max-width:820px;margin:10px auto;border:1px solid var(--line);border-radius:8px;-webkit-touch-callout:default}
+/* toolbar under each drawing: undo, shared-pair type, zoom */
+.stagetools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border-top:1px solid #E2E8F0;background:#F8FAFC}
+.stagetools .tsp{flex:1}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;min-width:44px;padding:4px 12px;font:600 15px var(--body);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.tbtn:disabled{opacity:.4;cursor:default}
+.tbtn.zb{font-size:22px;line-height:1;padding:4px 0}
+.pairseg button{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 10px}
+.pairseg button.on{color:#1E1B4B}
+.pd{display:inline-flex;gap:3px}.pd i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.stage.zoomed{cursor:grab}
 </style>
 </head>
 <body>
@@ -636,7 +646,7 @@ const SETS=[
   {id:'p1',title:'Practice #1',desc:'Same compounds as your worksheet.',items:['ch4','c2h6','nf3','f2','n2','o2','hcn','nacl','mgbr2']},
   {id:'p2',title:'Practice #2',desc:'Same compounds as your worksheet.',items:['ch3oh','pcl3','ph4','sio2','c3h8','asi3','hcl','hsip','scl2','h3po4','kcl','albr3']},
   {id:'xi',title:'Extra · Ionic compounds',desc:'Metal + nonmetal: transfer electrons.',items:['nai','rbcl','srse','bas','cacl2','csi','cscl']},
-  {id:'xm',title:'Extra · Single bonds',desc:'More molecules with only single bonds.',items:['nh3','h2o','of2','chcl3','ch3br','sbcl3','ccl4']},
+  {id:'xm',title:'Extra · Single bonds',desc:'More molecules with only single bonds.',items:['nh3','h2o','of2','chcl3','ch3br','ccl4']},
   {id:'xd',title:'Extra · Double & triple bonds',desc:'Run out of electrons? Share more.',items:['co2','cocl2','c2h4','c2h2','co']},
   {id:'xp',title:'Extra · Polyatomic ions',desc:'Adjust the count for the charge, then bracket it.',items:['oh','cn','nh4','h3te','clo2','no3','clo','bro','nh2','hs','o2_2','no2','co3']},
   {id:'xa',title:'Extra · Oxyacids (H on O)',desc:'Challenge: the hydrogens go on the oxygens.',items:['h2co3','hno2','hclo4','hbro3','h2so4']},
@@ -672,7 +682,7 @@ function svgModel(m,o={}){
   const mode=o.mode||'dash',dx=o.dx||0,dy=o.dy||0;
   const P=a=>[(a.x+dx)*G,(a.y+dy)*G];
   if(typeof o.ghosts==='function')o=Object.assign({},o,{ghosts:o.ghosts()});
-  let s='',hits='';
+  let s='',hits='',bhits='';
   (m.brackets||[]).forEach(br=>{
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     br.ids.forEach(i=>{const a=m.atoms[i],[X,Y]=P(a),hw=hwOf(a.el);x0=Math.min(x0,X-hw-24);x1=Math.max(x1,X+hw+24);y0=Math.min(y0,Y-HH-24);y1=Math.max(y1,Y+HH+24);});
@@ -692,7 +702,7 @@ function svgModel(m,o={}){
       const mx=(ax+bx)/2,my=(ay+by)/2;
       ({1:[0],2:[-6,6],3:[-12,0,12]})[b.o].forEach((c,ci)=>{const pc=b.cols&&b.cols[ci];[[-6.5,0],[6.5,1]].forEach(([q,k])=>{s+=`<circle cx="${mx+ux*c+px*q}" cy="${my+uy*c+py*q}" r="${DR}" fill="${pc?pc[k]:INK}"/>`;});});
     }
-    if(o.bondHits&&o.bondHits(j))hits+=`<line class="hitb" data-act="bond" data-j="${j}" x1="${ax+ux*ea}" y1="${ay+uy*ea}" x2="${bx-ux*eb}" y2="${by-uy*eb}" stroke-width="40"/>`;
+    if(o.bondHits&&o.bondHits(j))bhits+=`<line class="hitb" data-act="bond" data-j="${j}" x1="${ax+ux*ea}" y1="${ay+uy*ea}" x2="${bx-ux*eb}" y2="${by-uy*eb}" stroke-width="40"/>`;
   });
   m.atoms.forEach((a,i)=>{
     if(a.hidden)return;
@@ -727,7 +737,8 @@ function svgModel(m,o={}){
     }
     if(o.atomHits&&o.atomHits(i))hits+=`<circle class="hit" data-act="atom" data-i="${i}" cx="${X}" cy="${Y}" r="${o.atomR||46}"/>`;
   });
-  return s+hits;
+  /* the space between two atoms sits on top of the atoms' tap zones, so a tap there always means "shared pair" */
+  return s+hits+bhits;
 }
 function frameOf(atoms,dx=0,dy=0){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;atoms.forEach(a=>{x0=Math.min(x0,a.x+dx);x1=Math.max(x1,a.x+dx);y0=Math.min(y0,a.y+dy);y1=Math.max(y1,a.y+dy);});return{x0,x1,y0,y1};}
 function unionF(a,b){return{x0:Math.min(a.x0,b.x0),x1:Math.max(a.x1,b.x1),y0:Math.min(a.y0,b.y0),y1:Math.max(a.y1,b.y1)};}
@@ -744,32 +755,79 @@ function later(ms,fn){const ep=EPOCH;setTimeout(()=>{if(ep===EPOCH)fn();},ms);}
 class Stage{
   constructor(svg,seg){
     this.svg=svg;this.seg=seg;this.mode='dash';this.scene=null;this.down=null;this.onMode=null;
+    this.zoom=1;this.pan={x:0,y:0};this.base=null;this.ptrs=new Map();this.pinch=null;this.panning=null;this.pairMode='n';
     seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{this.mode=b.dataset.m;this.syncSeg();this.draw();this.onMode&&this.onMode(this.mode);});
+    /* toolbar under the drawing: Undo · shared-pair type · zoom */
+    const tb=document.createElement('div');tb.className='stagetools';
+    tb.innerHTML=`<button class="tbtn" data-t="undo" disabled title="Undo the last change (Ctrl+Z)">↶ Undo</button>`+
+      `<div class="seg pairseg" hidden role="group" aria-label="Shared pair type"><button data-p="n" class="on" title="Normal shared pair: one electron from each atom"><span class="pd"><i style="background:#DC2626"></i><i style="background:#1D4ED8"></i></span>One from each</button><button data-p="c" title="Coordinate covalent bond: both electrons from one atom"><span class="pd"><i style="background:#DC2626"></i><i style="background:#DC2626"></i></span>Both from one atom</button></div>`+
+      `<span class="tsp"></span><button class="tbtn zb" data-t="out" aria-label="Zoom out">−</button><button class="tbtn zfit" data-t="fit" hidden>Fit</button><button class="tbtn zb" data-t="in" aria-label="Zoom in">+</button>`;
+    svg.after(tb);this.tools=tb;
+    tb.querySelector('[data-t="undo"]').onclick=()=>this.undo();
+    tb.querySelector('[data-t="in"]').onclick=()=>this.setZoom(this.zoom*1.5);
+    tb.querySelector('[data-t="out"]').onclick=()=>this.setZoom(this.zoom/1.5);
+    tb.querySelector('[data-t="fit"]').onclick=()=>this.setZoom(1);
+    tb.querySelectorAll('.pairseg button').forEach(b=>b.onclick=()=>{this.pairMode=b.dataset.p;this.syncTools();const sc=this.scene;
+      if(sc&&sc.onPairMode)sc.onPairMode(this.pairMode);});
     svg.addEventListener('pointerdown',e=>{
-      const t=e.target.closest('[data-act]');if(!t||!this.scene)return;
-      this.down={act:t.dataset.act,ds:{...t.dataset},x:e.clientX,y:e.clientY,moved:false};
+      this.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(this.ptrs.size===2){ /* second finger: pinch to zoom, cancel the tap/drag */
+        this.down=null;this.panning=null;if(this.scene&&this.scene.drag){this.scene.drag=null;this.draw();}
+        const[a,b]=[...this.ptrs.values()],mid={clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2};
+        this.pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:this.zoom,P0:this.pt(mid)};e.preventDefault();return;}
+      if(this.ptrs.size>2)return;
+      const t=e.target.closest('[data-act]');
+      if(!t||!this.scene){if(this.zoom>1){this.panning={x:e.clientX,y:e.clientY,p0:{...this.pan}};e.preventDefault();}return;}
+      this.down={act:t.dataset.act,ds:{...t.dataset},x:e.clientX,y:e.clientY,moved:false,far:false};
       e.preventDefault();
     });
     window.addEventListener('pointermove',e=>{
+      if(this.ptrs.has(e.pointerId))this.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(this.pinch&&this.ptrs.size>=2){const[a,b]=[...this.ptrs.values()],mid={clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2};
+        this.zoom=Math.max(1,Math.min(4,this.pinch.z0*Math.hypot(a.x-b.x,a.y-b.y)/this.pinch.d0));this.applyView();
+        const P=this.pt(mid);this.pan.x+=this.pinch.P0.x-P.x;this.pan.y+=this.pinch.P0.y-P.y;this.applyView();this.syncTools();return;}
+      if(this.panning){const s=1/(this.svg.getScreenCTM().a||1);this.pan.x=this.panning.p0.x-(e.clientX-this.panning.x)*s;this.pan.y=this.panning.p0.y-(e.clientY-this.panning.y)*s;this.applyView();return;}
       const d=this.down;if(!d)return;
-      if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8)d.moved=true;
-      const sc=this.scene;
-      if(d.moved&&sc&&sc.dragActs&&sc.dragActs.includes(d.act)&&sc.handlers.drop){const p=this.pt(e);sc.drag={x:p.x,y:p.y,ds:d.ds};this.draw();}
+      const dist=Math.hypot(e.clientX-d.x,e.clientY-d.y);
+      if(!d.moved&&dist>8)d.moved=true;
+      if(dist>16)d.far=true;
+      const sc=this.scene,drag=sc&&sc.dragActs&&sc.dragActs.includes(d.act)&&sc.handlers.drop;
+      if(d.moved&&drag){const p=this.pt(e);sc.drag={x:p.x,y:p.y,ds:d.ds};this.draw();}
+      else if(d.far&&!drag&&this.zoom>1){this.down=null;this.panning={x:d.x,y:d.y,p0:{...this.pan}};}
     });
+    const lift=e=>{this.ptrs.delete(e.pointerId);if(this.ptrs.size<2)this.pinch=null;if(!this.ptrs.size)this.panning=null;};
     window.addEventListener('pointerup',e=>{
+      lift(e);
       const d=this.down;this.down=null;if(!d||!this.scene)return;
-      const H=this.scene.handlers||{};
-      if(!d.moved){H[d.act]&&H[d.act](d.ds);return;}
-      const sc=this.scene;
-      if(sc.dragActs&&sc.dragActs.includes(d.act)&&H.drop){const p=this.pt(e);sc.drag=null;const m=sc.model;let best=null,bd=70;
+      const sc=this.scene,H=sc.handlers||{},drag=sc.dragActs&&sc.dragActs.includes(d.act)&&H.drop;
+      /* a tap: a finger may slide a little (up to 16px) and still count, unless this piece can be dragged */
+      if(drag?!d.moved:!d.far){if(H[d.act]){const p=this.pt(e);this.act(()=>H[d.act](d.ds,p));}return;}
+      if(drag){const p=this.pt(e);sc.drag=null;const m=sc.model;let best=null,bd=70;
         m.atoms.forEach((a,i)=>{const dd=Math.hypot(a.x*G-p.x,a.y*G-p.y);if(dd<bd){bd=dd;best=i;}});
-        H.drop(d.ds,best,p);this.draw();}
+        this.act(()=>H.drop(d.ds,best,p));this.draw();}
     });
-    window.addEventListener('pointercancel',()=>{this.down=null;if(this.scene&&this.scene.drag){this.scene.drag=null;this.draw();}});
+    window.addEventListener('pointercancel',e=>{lift(e);this.down=null;if(this.scene&&this.scene.drag){this.scene.drag=null;this.draw();}});
   }
   pt(e){const p=this.svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(this.svg.getScreenCTM().inverse());}
   syncSeg(){this.seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===this.mode));}
-  set(sc){if(sc!==this.scene){this.svg.classList.remove('fadein');this.svg.getBoundingClientRect();this.svg.classList.add('fadein');}this.scene=sc;if(sc){sc.stage=this;sc.redraw=()=>this.draw();}this.seg.hidden=!(sc&&sc.toggle);this.syncSeg();this.draw();}
+  /* ---- undo: a snapshot of the drawing before every change ---- */
+  snap(){const m=this.scene.model;return JSON.stringify({atoms:m.atoms,bonds:m.bonds,brackets:m.brackets||[]},(k,v)=>(k==='hl'||k==='hidden'||k==='tap')?undefined:v);}
+  act(fn){const sc=this.scene;const before=sc&&sc.undoable&&!sc.locked?this.snap():null;fn();
+    if(before!=null&&this.scene===sc&&this.snap()!==before){(sc.hist=sc.hist||[]).push(before);if(sc.hist.length>300)sc.hist.shift();}this.syncTools();}
+  undo(){const sc=this.scene;if(!sc||!sc.hist||!sc.hist.length||sc.locked||sc.fly)return;
+    Object.assign(sc.model,JSON.parse(sc.hist.pop()));sc.sel=null;sc.pop=null;sc.drag=null;this.draw();sc.afterUndo&&sc.afterUndo();this.syncTools();}
+  syncTools(){const sc=this.scene,tb=this.tools,u=tb.querySelector('[data-t="undo"]');
+    u.hidden=!(sc&&sc.undoable);u.disabled=!(sc&&sc.hist&&sc.hist.length&&!sc.locked);
+    const ps=tb.querySelector('.pairseg');ps.hidden=!(sc&&sc.coordOK&&!sc.locked);
+    ps.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===this.pairMode));
+    tb.querySelector('[data-t="fit"]').hidden=this.zoom<=1.001;tb.querySelector('[data-t="out"]').disabled=this.zoom<=1.001;tb.querySelector('[data-t="in"]').disabled=this.zoom>=3.99;}
+  /* ---- zoom + pan (pinch, buttons, one-finger drag on empty space when zoomed in) ---- */
+  setZoom(z){const b=this.base;this.zoom=Math.max(1,Math.min(4,z));if(this.zoom<=1.001){this.zoom=1;this.pan={x:0,y:0};}this.applyView();this.syncTools();}
+  applyView(){const b=this.base;if(!b)return;const z=this.zoom,W=b.W/z,H=b.H/z,mx=(b.W-W)/2,my=(b.H-H)/2;
+    this.pan.x=Math.max(-mx,Math.min(mx,this.pan.x));this.pan.y=Math.max(-my,Math.min(my,this.pan.y));
+    this.svg.setAttribute('viewBox',`${b.cx+this.pan.x-W/2} ${b.cy+this.pan.y-H/2} ${W} ${H}`);}
+  set(sc){if(sc!==this.scene){this.svg.classList.remove('fadein');this.svg.getBoundingClientRect();this.svg.classList.add('fadein');this.zoom=1;this.pan={x:0,y:0};this.pairMode='n';this.down=null;}
+    this.scene=sc;if(sc){sc.stage=this;sc.redraw=()=>this.draw();}this.seg.hidden=!(sc&&sc.toggle);this.syncSeg();this.draw();this.syncTools();}
   draw(){
     const sc=this.scene;if(!sc){this.svg.innerHTML='';return;}
     const mode=sc.forceMode||this.mode;
@@ -782,10 +840,13 @@ class Stage{
     let W=(f.x1-f.x0+2*pad)*G,H=(f.y1-f.y0+2*pad)*G;
     const mw=sc.minW||470,mh=sc.minH||300;
     const cx=(f.x0+f.x1)/2*G,cy=(f.y0+f.y1)/2*G;W=Math.max(W,mw);H=Math.max(H,mh);
-    this.svg.setAttribute('viewBox',`${cx-W/2} ${cy-H/2} ${W} ${H}`);
+    this.base={cx,cy,W,H};this.applyView();
     this.svg.innerHTML=body;
   }
 }
+/* Ctrl+Z / ⌘Z undoes on whichever drawing is on screen */
+window.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.key.toLowerCase()!=='z')return;if(/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))return;
+  const st=[typeof lStage!=='undefined'&&lStage,typeof pStage!=='undefined'&&pStage].find(s=>s&&s.svg.getClientRects().length&&s.scene&&s.scene.undoable);if(st){e.preventDefault();st.undo();}});
 
 /* =====================================================================
    SCENES
@@ -823,6 +884,40 @@ function arrangeAnim(stage,mol,done){
 
 /* ---------- covalent builder ---------- */
 function shareAll(m){m.bonds.forEach(b=>{if(!b.o)b.o=1;b.cols=Array(b.o).fill([acol(m.atoms[b.a]),acol(m.atoms[b.b])]);});}
+/* color the shared pairs of an answer key by who supplied each electron. Each atom owns its valence electrons;
+   lone pairs are its own, so the rest go into shared pairs. Where an atom must supply BOTH electrons of a pair,
+   that pair is a coordinate covalent bond (e.g. Cl→O in HClO4, N→H+ in NH4+, O→C in CO).
+   Search: fewest atoms off their valence count (an H+ with none counts half), then fewest coordinate pairs. */
+function ownCols(m){
+  const n=m.atoms.length,c=m.atoms.map((a,i)=>(VAL[a.el]||0)-lpCount(m,i)),isH=m.atoms.map(a=>a.el==='H');
+  const P=[];m.bonds.forEach((b,j)=>{for(let k=0;k<b.o;k++)P.push(j);});
+  const own=new Array(n).fill(0),give=new Array(P.length).fill(1);
+  const cost=()=>{let s=0;for(let i=0;i<n;i++){const d=own[i]-c[i];s+=isH[i]&&d===-1?0.5:Math.abs(d);}return s;};
+  let best=give.slice(),bc=1e9;
+  if(P.length<=14){
+    (function rec(p,coord){
+      if(coord*0.01>=bc)return;
+      if(p===P.length){const s=cost()+coord*0.01;if(s<bc-1e-9){bc=s;best=give.slice();}return;}
+      const b=m.bonds[P[p]];
+      for(const g of[1,2,0]){const ga=g,gb=2-g;if((isH[b.a]&&ga>1)||(isH[b.b]&&gb>1))continue;
+        own[b.a]+=ga;own[b.b]+=gb;give[p]=g;rec(p+1,coord+(g!==1?1:0));own[b.a]-=ga;own[b.b]-=gb;}
+      give[p]=1;})(0,0);}
+  m.bonds.forEach(b=>b.cols=[]);
+  P.forEach((j,p)=>{const b=m.bonds[j],A=acol(m.atoms[b.a]),B=acol(m.atoms[b.b]),g=best[p];b.cols.push(g===1?[A,B]:g===2?[A,A]:[B,B]);});
+  /* put a coordinate pair on the outside of a double/triple bond */
+  m.bonds.forEach(b=>{if(b.cols.length>1)b.cols.sort((x,y)=>(x[0]===x[1])-(y[0]===y[1]));});
+  return m;
+}
+/* how many dots of each atom's OWN color are in a drawing. Lone dots are the atom's own; a shared pair is read by
+   its colors (when both atoms have the same color, it counts one each). */
+function ownCounts(m){const own=m.atoms.map((a,i)=>lpCount(m,i));
+  m.bonds.forEach(b=>{if(!b.o)return;const ca=acol(m.atoms[b.a]),cb=acol(m.atoms[b.b]);
+    for(let k=0;k<b.o;k++){const pc=b.cols&&b.cols[k];if(!pc||ca===cb){own[b.a]++;own[b.b]++;continue;}
+      pc.forEach(c=>{if(c===ca)own[b.a]++;else if(c===cb)own[b.b]++;else{own[b.a]+=.5;own[b.b]+=.5;}});}});
+  return own;}
+/* how far the dot colors are from "each atom supplies its own valence electrons" (an H+ with none counts half) */
+function ownCost(m){const own=ownCounts(m);let s=0;m.atoms.forEach((a,i)=>{const d=own[i]-(VAL[a.el]||0);s+=a.el==='H'&&d===-1?0.5:Math.abs(d);});return s;}
+function keyOwnCost(A,charge){if(A._oc==null)A._oc=ownCost(builderScene(Object.assign({},A,{charge}),{init:'answer'}).model);return A._oc;}
 /* Students draw "dots first": atoms that touch start with NOTHING shared. They add shared pairs
    (tap between two atoms) and lone pairs (tap an atom) in the same step, all as dots. */
 function builderScene(mol,cfg={}){
@@ -830,18 +925,25 @@ function builderScene(mol,cfg={}){
   const m={atoms:mol.atoms.map(a=>({el:a.el,x:a.x,y:a.y,d:[[],[],[],[]],col:cfg.cols&&cfg.cols[a.el]})),
     bonds:mol.bonds.map(b=>({a:b.a,b:b.b,o:ans?b.o:0})),
     brackets:mol.charge?[{ids:mol.atoms.map((_,i)=>i),charge:chargeTxt(mol.charge)}]:[]};
-  if(ans){const lp=answerLPs(mol);lp.forEach((n,i)=>placeLPs(m,i,n));}
+  if(ans){const lp=answerLPs(mol);lp.forEach((n,i)=>placeLPs(m,i,n));ownCols(m);}
   if(cfg.prep)cfg.prep(m);
-  const sc={model:m,mol,toggle:ans,forceMode:ans?null:'dot',frame:frameOf(m.atoms),locked:false,
-    opt:{badges:cfg.badges!==false,slots:()=>!sc.locked,ghosts:()=>!sc.locked&&!cfg.noGhosts,atomR:26,atomHits:i=>!sc.locked&&!cfg.share&&m.atoms[i].el!=='H',sideHits:i=>!sc.locked&&m.atoms[i].el!=='H',bondHits:()=>!sc.locked&&!cfg.share}};
+  /* one big tap zone per atom (no gaps). Where you tap inside it decides what happens — see atom() below */
+  const sc={model:m,mol,toggle:ans,forceMode:ans?null:'dot',frame:frameOf(m.atoms),locked:false,undoable:!ans,coordOK:!ans&&!cfg.share&&m.bonds.length>0,
+    opt:{badges:cfg.badges!==false,slots:()=>!sc.locked,ghosts:()=>!sc.locked&&!cfg.noGhosts,atomR:48,atomHits:i=>!sc.locked&&!cfg.share&&m.atoms[i].el!=='H',sideHits:i=>!sc.locked&&!!cfg.share&&m.atoms[i].el!=='H',bondHits:()=>!sc.locked&&!cfg.share}};
   /* after a correct drawing: let them flip between dot and dash form */
   sc.showForms=()=>{sc.locked=true;sc.forceMode=null;sc.toggle=true;if(sc.stage)sc.stage.set(sc);};
   const msg=cfg.onMsg||(()=>{});
+  sc.afterUndo=()=>{cfg.onChange&&cfg.onChange(sc);};
+  sc.onPairMode=pm=>{if(pm==='c')msg('<b>Both from one atom</b> (coordinate covalent bond): tap between two atoms, <b>closer to the atom that gives both electrons</b>. Switch back to <b>One from each</b> for normal shared pairs.','info');else msg('');};
   sc.handlers={
-    /* tap an atom: add ONE electron — finish a pair first, then start a new side, so lone pairs form */
-    atom(ds){
+    /* tap an atom. On the letter: add ONE electron (finish a pair first, then start a new side, so lone pairs form).
+       Beside the letter, on a side with no neighbor: change that side (0 → 1 → 2 → none). */
+    atom(ds,p){
       const i=+ds.i,a=m.atoms[i];if(sc.locked||cfg.share)return;
       const bs=bondedSides(m,i),open=sidePrefs(bs).filter(s=>!bs.has(s));
+      if(p){const dx=p.x-a.x*G,dy=p.y-a.y*G;
+        if(Math.abs(dx)>hwOf(a.el)+6||Math.abs(dy)>HH+8){const sd=sideOfVec(dx,dy);
+          if(!bs.has(sd)){const n=a.d[sd].length;a.d[sd]=n>=2?[]:Array(n+1).fill(acol(a));sc.redraw();cfg.onChange&&cfg.onChange(sc);return;}}}
       const s=open.find(s=>a.d[s].length===1)??open.find(s=>!a.d[s].length);
       if(s==null){msg(`No room left around ${a.el}: every side is full. Tap the dots on a side to remove them.`,'info');return;}
       a.d[s].push(acol(a));sc.redraw();cfg.onChange&&cfg.onChange(sc);
@@ -858,12 +960,21 @@ function builderScene(mol,cfg={}){
       }
       sc.redraw();cfg.onChange&&cfg.onChange(sc);
     },
-    bond(ds){
+    bond(ds,p){
       if(sc.locked||cfg.share)return;const b=m.bonds[+ds.j];
-      /* tap between two atoms: 0 → 1 → 2 → 3 shared pairs → 0 (H: 0 → 1 → 0) */
+      /* tap between two atoms: 0 → 1 → 2 → 3 shared pairs → 0 (H: 0 → 1 → 0).
+         "One from each": one electron in each atom's color. "Both from one atom" (coordinate covalent):
+         both electrons come from the atom nearer the tap (never from H, which has only 1). */
       const A=m.atoms[b.a],B=m.atoms[b.b],isH=A.el==='H'||B.el==='H';
+      const prev=(b.cols||[]).slice(0,b.o);
       b.o=isH?(b.o?0:1):(b.o+1)%4;
-      b.cols=Array(b.o).fill([acol(A),acol(B)]);
+      let pair=[acol(A),acol(B)];
+      if(sc.stage&&sc.stage.pairMode==='c'){
+        let donor=A;
+        if(A.el==='H')donor=B;else if(B.el!=='H'&&p&&Math.hypot(p.x-B.x*G,p.y-B.y*G)<Math.hypot(p.x-A.x*G,p.y-A.y*G))donor=B;
+        pair=[acol(donor),acol(donor)];}
+      b.cols=b.o?[...prev,pair].slice(-b.o):[];
+      while(b.cols.length<b.o)b.cols.unshift([acol(A),acol(B)]);
       if(b.o){sc.pop={x:(A.x+B.x)/2*G,y:(A.y+B.y)/2*G};later(600,()=>{sc.pop=null;});}
       sc.redraw();cfg.onChange&&cfg.onChange(sc);
     }
@@ -897,6 +1008,17 @@ function validate(m,mol){
     else msg='Every atom has 8 and the count is right, but this is not the best arrangement. Spread the extra shared pairs out evenly between the atoms.';
   }
   if(ok&&m.atoms.some(a=>a.d.some(s=>s.length===1))){ok=false;msg='The count is right, but some electrons are <b>unpaired</b>. Lone pairs go 2 on the same side: tap the dots on a side to change them.';}
+  /* coordinate covalent bonds are required: the dot colors must show each atom supplying its own valence electrons
+     (where an atom has none left to share, the other atom supplies BOTH electrons of the pair). */
+  if(ok&&!m.bonds.some(b=>b.o&&(!b.cols||b.cols.length<b.o))&&ownCost(m)>keyOwnCost(A,mol.charge||0)+1e-9){
+    ok=false;const own=ownCounts(m);let wi=-1,wd=0;
+    /* name the atom that is most short of its own electrons (else the one with the most extra) */
+    m.atoms.forEach((a,i)=>{if(a.el==='H')return;const d=own[i]-VAL[a.el];if(d<wd){wd=d;wi=i;}});
+    if(wi<0)m.atoms.forEach((a,i)=>{if(a.el==='H')return;const d=own[i]-VAL[a.el];if(d>wd){wd=d;wi=i;}});
+    const el=wi>=0?m.atoms[wi].el:'',v=wi>=0?VAL[el]:0,n=wi>=0?own[wi]:0;
+    msg=`Every atom has 8 and the count is right, but look at <b>who supplied the electrons</b> (the dot colors). `+
+      (wi<0?'':wd<0?`<b>${el}</b> has ${v} valence electrons, but only <b>${n}</b> ${el}-colored dot${n===1?' is':'s are'} in your drawing. `:`<b>${el}</b> has only ${v} valence electrons, but <b>${n}</b> ${el}-colored dots are in your drawing. `)+
+      `This structure needs a <b>coordinate covalent bond</b>: one atom supplies <b>both</b> electrons of a shared pair. Under the drawing pick <b>Both from one atom</b>, then tap between the two atoms, closer to the atom that gives both. (Tap the space until the old pair disappears, or use ↶ Undo.)`;}
   if(ok)msg='';
   else if(msg){}
   else if(used>total)msg=`You placed <b>${used}</b> electrons, but ${fmt(mol.f,mol.charge)} only has <b>${total}</b>. Take ${used-total} away.`;
@@ -910,7 +1032,7 @@ function validate(m,mol){
 function elemScene(els,cfg={}){
   const per=cfg.per||(window.innerWidth<600?2:4),atoms=els.map((el,k)=>({el,x:(k%per)*1.75,y:Math.floor(k/per)*1.75,d:[[],[],[],[]]}));
   const m={atoms,bonds:[],brackets:[]};
-  const sc={model:m,forceMode:'dot',locked:false,minW:cfg.minW||(els.length===1?300:560),minH:cfg.minH||(els.length===1?240:340),pad:0.9,
+  const sc={model:m,forceMode:'dot',locked:false,undoable:true,afterUndo:()=>{cfg.onChange&&cfg.onChange(sc);},minW:cfg.minW||(els.length===1?300:560),minH:cfg.minH||(els.length===1?240:340),pad:0.9,
     opt:{ghosts:true,sideHits:i=>!sc.locked&&!m.atoms[i].ok}};
   sc.handlers={side(ds){const a=m.atoms[+ds.i],s=+ds.s,n=a.d[s].length;a.d[s]=n>=2?[]:Array(n+1).fill(col(a.el));a.hl=null;sc.redraw();cfg.onChange&&cfg.onChange(sc);}};
   return sc;
@@ -1152,7 +1274,7 @@ function builderTask(L,mol,cfg={}){
   L.stage.set(sc);updCounter(holder,sc.model,mol);L.lbl(`${fmt(mol.f,mol.charge)} <small>${mol.name}</small>`);
   if(cfg.check!==false){const r=div('','row');r.style.marginTop='6px';
     r.append(btn('Check','grow',()=>{const v=validate(sc.model,mol);if(v.ok){sc.showForms();L.done(cfg.doneMsg);}else L.say(v.msg,'bad');}));
-    r.append(btn('Start over','ghostb',()=>{const fresh=builderScene(mol,Object.assign({},cfg));Object.assign(sc.model,fresh.model);sc.redraw();updCounter(holder,sc.model,mol);L.say('');}));
+    r.append(btn('Start over','ghostb',()=>{const fresh=builderScene(mol,Object.assign({},cfg));L.stage.act(()=>Object.assign(sc.model,fresh.model));sc.redraw();updCounter(holder,sc.model,mol);L.say('');}));
     x.append(r);}
   if(!cfg.share)x.append(div(HOWTO_DOTS,'howto'));
   return sc;
@@ -1262,8 +1384,8 @@ const LESSONS=[
   html:`<p>A <b>polyatomic ion</b> is a covalent group of atoms that carries a charge. Example from your notes: ammonium, <b>NH₄⁺</b>.</p><p>The <b>+</b> means the group <b>lost</b> an electron → subtract 1. A <b>−</b> charge means extra electrons → add.</p>`,
   setup(L){L.stage.set(rowScene(MOL.nh4,false));L.lbl('NH₄⁺ <small>ammonium</small>');countTable(L.x,MOL.nh4,{say:L.say,onOk:()=>{L.stage.set(rowScene(MOL.nh4,true));L.done();}});}},
  {t:'Draw NH₄⁺',task:true,
-  html:`<p>N in the middle with 4 H around it. Place the electrons as dots: a shared pair with each H, then any leftovers. Then <b>Check</b>.</p><p>The <b>[brackets]</b> and charge go around the <b>whole</b> ion.</p>`,
-  setup(L){builderTask(L,MOL.nh4,{doneMsg:'4 shared pairs × 2 = 8 electrons, all used, and N has 8 ✓. No lone pairs this time.'});}},
+  html:`<p>N in the middle with 4 H around it. Look at who brings electrons: N has 5, three H atoms bring 1 each, and the 4th is an <b>H⁺</b>, which has <b>none</b>.</p><p>Share a pair with three H atoms as usual. For the H⁺, N supplies <b>both</b> electrons: that is a <b>coordinate covalent bond</b>. Pick <b>Both from one atom</b> under the drawing, then tap between N and that H. Then <b>Check</b>.</p><p>The <b>[brackets]</b> and charge go around the <b>whole</b> ion.</p>`,
+  setup(L){builderTask(L,MOL.nh4,{doneMsg:'4 shared pairs × 2 = 8 electrons, all used, and N has 8 ✓. One N–H bond is a <b>coordinate covalent bond</b>: both of its electrons came from N. No lone pairs this time.'});}},
  {t:'Count hydroxide, OH⁻',task:true,
   html:`<p>Now a negative ion. Count O and H, then adjust for the <b>1−</b> charge.</p>`,
   setup(L){L.stage.set(rowScene(MOL.oh,false));L.lbl('OH⁻ <small>hydroxide</small>');countTable(L.x,MOL.oh,{say:L.say,onOk:()=>{L.stage.set(rowScene(MOL.oh,true));L.done();}});}},
@@ -1387,7 +1509,7 @@ function skeletonScene(mol,cfg={}){
   const atoms=mol.atoms.map((a,i)=>({el:a.el,x:home[i].x,y:home[i].y,d:[[],[],[],[]],placed:false}));
   const m={atoms,bonds:[],brackets:[]};
   const msg=cfg.onMsg||(()=>{});
-  const sc={model:m,forceMode:'dash',sel:null,locked:false,dragActs:['atom'],pad:0.6,
+  const sc={model:m,forceMode:'dash',sel:null,locked:false,dragActs:['atom'],pad:0.6,undoable:true,afterUndo:()=>{cfg.onChange&&cfg.onChange(sc);},
     frame:{x0:gx0,x1:gx1,y0:trayTop,y1:gy1},
     dragDraw:d=>{const a=m.atoms[+d.ds.i];return `<text class="sym" x="${d.x}" y="${d.y}" fill="${col(a.el)}" opacity=".8">${a.el}</text>`;},
     render(){
@@ -1473,7 +1595,7 @@ function stepBuild(mol){
   r.append(btn('Start over','ghostb',()=>{if(sc.locked)return;start();psay('');}));
   b.append(r);
 }
-const HOWTO_DOTS='Tap the space <b>between two atoms</b> to add a shared pair (tap again for a 2nd or 3rd pair). Tap an atom to add <b>one</b> electron around it (two on a side make a lone pair). Tap the dots on a side to change that side (1 → 2 → none).';
+const HOWTO_DOTS='Tap the space <b>between two atoms</b> to add a shared pair (tap again for a 2nd or 3rd pair). Tap an atom to add <b>one</b> electron around it (two on a side make a lone pair). Tap the dots on a side to change that side (1 → 2 → none). <b>Coordinate covalent bond</b> (both electrons from one atom): under the drawing, switch to <b>Both from one atom</b>, then tap between the atoms closer to the atom that gives the pair. Made a mistake? Tap <b>↶ Undo</b>. Pinch or use <b>+</b> to zoom in.';
 function stepDraw(mol){
   const M=PS.skel||mol,tot=totalE(mol);
   /* dots first: shared pairs and lone pairs go on together. No per-atom counters until they press Check. */
@@ -1485,14 +1607,17 @@ function stepDraw(mol){
     if(v.ok){sc.locked=true;psay('✓ Every atom follows the octet rule and you used exactly '+v.total+' electrons.','good');later(700,nextStep);}
     else{wrong();psay(v.msg+' <span class="small">(The numbers show how many electrons each atom has now.)</span>','bad');}}));
   const hb=btn('Hint','alt',()=>{PS.hint++;giveHint(mol,sc,b);});r.append(hb);
-  r.append(btn('Start over','ghostb',()=>{if(sc.locked)return;const f=builderScene(M);sc.model.atoms=f.model.atoms;sc.model.bonds=f.model.bonds;sc.opt.badges=false;sc.redraw();updCounter(b,sc.model,mol);psay('');}));
+  r.append(btn('Start over','ghostb',()=>{if(sc.locked)return;const f=builderScene(M);pStage.act(()=>{sc.model.atoms=f.model.atoms;sc.model.bonds=f.model.bonds;});sc.opt.badges=false;sc.redraw();updCounter(b,sc.model,mol);psay('');}));
   b.append(r);b.append(div(HOWTO_DOTS,'howto'));
 }
+/* does the answer key need a coordinate covalent bond? */
+function needsCC(mol){return ownCost(shareKey(mol))>keyOwnCost(mol,mol.charge||0)+1e-9;}
+function shareKey(mol){const m=builderScene(mol,{init:'answer'}).model;m.bonds.forEach(b=>{b.cols=Array(b.o).fill([acol(m.atoms[b.a]),acol(m.atoms[b.b])]);});return m;}
 function giveHint(mol,sc,b){
   const multi=mol.bonds.some(x=>x.o>1);
   const H=['Start with the <b>shared pairs</b>: tap the space between each pair of atoms that bond, so 2 dots sit between them.',
     'Now give the <b>outer</b> atoms lone pairs until each has 8 (H already has 2 from its shared pair). Put any leftover electrons on the <b>central</b> atom.',
-    multi?'Ran out before every atom has 8? Tap between two atoms <b>again</b> to share a second pair (a double bond), then remove a lone pair so your total still matches.':`Count again: every atom except H needs exactly 8, and the total must be ${totalE(mol)}.`];
+    needsCC(mol)?'Look at the dot colors. An atom that has used up its own unpaired electrons can still share a <b>lone pair</b>: it supplies <b>both</b> electrons (a <b>coordinate covalent bond</b>). Pick <b>Both from one atom</b> under the drawing and tap between the atoms, closer to the giver.':multi?'Ran out before every atom has 8? Tap between two atoms <b>again</b> to share a second pair (a double bond), then remove a lone pair so your total still matches.':`Count again: every atom except H needs exactly 8, and the total must be ${totalE(mol)}.`];
   if(PS.hint<=3){psay('💡 '+H[PS.hint-1],'info');if(PS.hint===3&&!b.querySelector('#showAns')){const sa=btn('Show me the answer','ghostb',()=>{if(sc.locked)return;PS.helped=true;const f=builderScene(mol,{init:'answer'});sc.model.atoms=f.model.atoms;sc.model.bonds=f.model.bonds;sc.model.brackets=f.model.brackets;sc.frame=f.frame;sc.locked=true;sc.redraw();updCounter(b,sc.model,mol);psay('Here is one correct structure. Study it, then continue.','info');b.append(btn('Continue →','grow',nextStep));});sa.id='showAns';b.querySelector('.row').append(sa);}}
 }
 function stepGive(mol){
@@ -1748,7 +1873,7 @@ function quizRender0(){
     /* right arrangement: must match the key exactly. Wrong arrangement: credit for following the octet rule on it */
     const ok=rec.parts[2]&&rec.parts[2].ok?paired&&!!validate(m,M).ok:octets;
     rec.parts[3]={q:'Electrons',got:'',want:'',ok,model:clone(m)};advance();});
-  nb.b.disabled=false;nb.r.append(btn('Start over','ghostb',()=>{const f=builderScene(M,{noGhosts:true});sc.model.atoms=f.model.atoms;sc.model.bonds=f.model.bonds;sc.redraw();$('qUsed').textContent=usedE(sc.model);}));b.append(nb.r);
+  nb.b.disabled=false;nb.r.append(btn('Start over','ghostb',()=>{const f=builderScene(M,{noGhosts:true});pStage.act(()=>{sc.model.atoms=f.model.atoms;sc.model.bonds=f.model.bonds;});sc.redraw();$('qUsed').textContent=usedE(sc.model);}));b.append(nb.r);
 }
 function quizNext(){QZ.fb=false;if(QZ.i<QZ.items.length-1){QZ.i++;QZ.part=0;quizRender();}else finishQuiz();}
 /* feedback screen after each of problems 1–QFB: what was right, the key, no redo */
