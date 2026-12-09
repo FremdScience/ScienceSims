@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solubility &amp; Conductivity Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M14 12v38a4 4 0 0 0 4 4h28a4 4 0 0 0 4-4V12' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M36 14L24 34h9l-5 16 14-22h-9l5-14z' fill='%23facc15'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  :root {
+    --bg: #f3f5f9;
+    --panel: #ffffff;
+    --ink: #101828;
+    --muted: #546178;
+    --line: #dbe1ea;
+    --field: #f1f4f8;
+    --accent: #2457d6;
+    --accent-soft: #e5edff;
+    --accent-ink: #ffffff;
+    --good: #12773a;
+    --bad: #b42318;
+    --warn-bg: #fff6d6;
+    --stage: #0b1220;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0a0f1c;
+      --panel: #111a2c;
+      --ink: #e8edf6;
+      --muted: #9ba8be;
+      --line: #25324b;
+      --field: #18233a;
+      --accent: #6b95ff;
+      --accent-soft: #1c2b4d;
+      --accent-ink: #0a0f1c;
+      --good: #4ade80;
+      --bad: #f87171;
+      --warn-bg: #2b2511;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0a0f1c;
+    --panel: #111a2c;
+    --ink: #e8edf6;
+    --muted: #9ba8be;
+    --line: #25324b;
+    --field: #18233a;
+    --accent: #6b95ff;
+    --accent-soft: #1c2b4d;
+    --accent-ink: #0a0f1c;
+    --good: #4ade80;
+    --bad: #f87171;
+    --warn-bg: #2b2511;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Atkinson Hyperlegible', Verdana, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  button, select, input { font: inherit; color: inherit; }
+
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 34vw, 360px);
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* ---------- 3D stage ---------- */
+  .stage {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 30%, #17233b 0%, var(--stage) 70%);
+  }
+  .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .stage canvas:active { cursor: grabbing; }
+
+  .pill {
+    position: absolute; top: 12px; left: 12px; z-index: 3;
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 12px 7px 10px;
+    border-radius: 999px;
+    background: rgba(11, 18, 32, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #e8edf6; font-weight: 700; font-size: 14px;
+    transition: border-color .3s, box-shadow .3s;
+  }
+  .pill .dot { width: 12px; height: 12px; border-radius: 50%; background: #475467; transition: background .3s, box-shadow .3s; }
+  .pill.on { border-color: rgba(253, 224, 71, 0.6); }
+  .pill.on .dot { background: #fde047; box-shadow: 0 0 10px 3px rgba(253, 224, 71, 0.7); }
+
+  .stage-tools { position: absolute; right: 12px; bottom: 12px; z-index: 3; display: flex; gap: 8px; }
+  .stage-btn {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(11, 18, 32, 0.82);
+    color: #e8edf6; border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer;
+  }
+  .stage-btn:hover { background: rgba(30, 42, 66, 0.95); }
+  .stage-btn:focus-visible { outline: 2px solid #8fb0ff; outline-offset: 2px; }
+  .hint {
+    position: absolute; left: 12px; bottom: 14px; z-index: 3;
+    color: rgba(232, 237, 246, 0.6); font-size: 12px; pointer-events: none;
+  }
+
+  #labels { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .tag {
+    position: absolute; left: 0; top: 0;
+    white-space: nowrap;
+    font-size: 12.5px; font-weight: 700; color: #f1f5fb;
+    background: rgba(11, 18, 32, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 3px 8px; border-radius: 6px;
+    will-change: transform;
+  }
+  .tag.plus { border-color: rgba(248, 113, 113, 0.8); }
+  .tag.minus { border-color: rgba(96, 165, 250, 0.85); }
+  .tag.hidden { display: none; }
+  #labels.off .tag { display: none; }
+
+  /* ---------- Control panel ---------- */
+  .panel {
+    min-height: 0; overflow-y: auto;
+    background: var(--panel);
+    border-left: 1px solid var(--line);
+    padding: 18px 18px 22px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .panel h1 { font-size: 19px; line-height: 1.25; margin: 0; }
+  .panel .sub { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+
+  .group { display: flex; flex-direction: column; gap: 6px; }
+  .group-label {
+    font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .group-label .note { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .group.disabled .seg { opacity: .45; pointer-events: none; }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--field); border-radius: var(--radius); }
+  .seg button {
+    border: 0; background: transparent; border-radius: 7px; padding: 8px 6px; cursor: pointer;
+    font-weight: 700; font-size: 14px; line-height: 1.2;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+  }
+  .seg button small { font-weight: 400; font-size: 12px; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .seg button[aria-pressed="true"] small { color: inherit; opacity: .85; }
+  .seg button:focus-visible, select:focus-visible, .actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  select {
+    width: 100%; padding: 9px 10px; border-radius: var(--radius);
+    border: 1px solid var(--line); background: var(--field); cursor: pointer;
+  }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: 12.5px; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); }
+
+  .actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .actions button { border-radius: var(--radius); padding: 10px 14px; font-weight: 700; cursor: pointer; border: 1px solid transparent; }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-ghost { background: transparent; border-color: var(--line) !important; }
+  .btn-ghost:hover:not(:disabled) { background: var(--field); }
+  .actions button:disabled { opacity: .45; cursor: not-allowed; }
+
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .obs-head { display: flex; align-items: center; gap: 12px; }
+  .bulb-ico {
+    width: 34px; height: 34px; border-radius: 50%; flex: none;
+    background: #3b4558; border: 2px solid rgba(127,127,127,.35);
+    transition: background .35s, box-shadow .35s;
+  }
+  .bulb-ico.dim { background: #e9c94a; box-shadow: 0 0 10px 2px rgba(250, 204, 21, .45); }
+  .bulb-ico.bright { background: #fde047; box-shadow: 0 0 18px 6px rgba(250, 204, 21, .6); }
+  .obs-k { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .obs-v { font-size: 18px; font-weight: 700; }
+
+  .facts { margin: 12px 0 0; display: grid; gap: 6px; }
+  .facts > div { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; font-weight: 700; text-align: right; }
+  .yes { color: var(--good); }
+  .no { color: var(--bad); }
+  .explain { margin: 12px 0 0; font-size: 14.5px; }
+
+  .legend h2 { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .legend ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; font-size: 13.5px; }
+  .legend li { display: flex; align-items: center; gap: 7px; }
+  .legend img { width: 22px; height: 22px; flex: none; background: #0b1220; border-radius: 5px; padding: 2px; }
+
+  .toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+  .toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .fallback { position: absolute; inset: 0; display: none; place-items: center; color: #e8edf6; padding: 24px; text-align: center; }
+
+  /* ---------- Narrow screens: stage on top, controls below ---------- */
+  @media (max-width: 720px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto auto; height: auto; }
+    .stage { height: 56vh; height: 56dvh; min-height: 320px; }
+    .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; padding: 16px; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="stage" id="stage" aria-label="3D lab bench showing the beaker, electrodes and light bulb">
+    <div class="pill" id="pill"><span class="dot"></span><span id="pillText">Bulb off</span></div>
+    <div id="labels"></div>
+    <div class="hint">Drag to rotate · scroll or pinch to zoom</div>
+    <div class="stage-tools"><button class="stage-btn" id="resetView" type="button">Reset view</button></div>
+    <div class="fallback" id="fallback">The 3D view couldn't load. Check your internet connection and reload the page.</div>
+  </section>
+
+  <aside class="panel" aria-label="Lab controls">
+    <header>
+      <h1>Solubility &amp; Conductivity Lab</h1>
+      <p class="sub">Does it dissolve? Does it light the bulb?</p>
+    </header>
+
+    <div class="group">
+      <div class="group-label">1 · What are you testing?</div>
+      <div class="seg" id="modeSeg">
+        <button type="button" data-mode="solid">Dry solid<small>sample only</small></button>
+        <button type="button" data-mode="solution">In a liquid<small>try to dissolve it</small></button>
+      </div>
+    </div>
+
+    <div class="group" id="solventGroup">
+      <div class="group-label">2 · Solvent <span class="note" id="solventNote"></span></div>
+      <div class="seg" id="solventSeg">
+        <button type="button" data-solvent="water">Water<small>polar</small></button>
+        <button type="button" data-solvent="hexane">Hexane<small>nonpolar</small></button>
+      </div>
+    </div>
+
+    <div class="group">
+      <label class="group-label" for="solute">3 · Substance</label>
+      <select id="solute">
+        <option value="nacl">Sodium chloride (NaCl)</option>
+        <option value="dextrose">Dextrose (sugar)</option>
+        <option value="palmitic">Palmitic acid</option>
+        <option value="carbon">Solid carbon</option>
+        <option value="aluminum">Solid aluminum</option>
+      </select>
+      <div class="chips"><span class="chip" id="bondChip"></span><span class="chip" id="densityChip"></span></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" id="addBtn">Add a scoop</button>
+      <button type="button" class="btn-ghost" id="clearBtn">Empty</button>
+    </div>
+
+    <div class="card" aria-live="polite">
+      <div class="obs-head">
+        <div class="bulb-ico" id="bulbIco" aria-hidden="true"></div>
+        <div>
+          <div class="obs-k">Light bulb</div>
+          <div class="obs-v" id="bulbText">Off</div>
+        </div>
+      </div>
+      <dl class="facts">
+        <div><dt>Dissolves?</dt><dd id="factDissolve">—</dd></div>
+        <div><dt>Charges free to move?</dt><dd id="factCharge">—</dd></div>
+      </dl>
+      <p class="explain" id="explain"></p>
+    </div>
+
+    <div class="card legend">
+      <h2>Key</h2>
+      <ul>
+        <li><img id="lgCation" alt=""> Na⁺ ion</li>
+        <li><img id="lgAnion" alt=""> Cl⁻ ion</li>
+        <li><img id="lgSugar" alt=""> Sugar molecule</li>
+        <li><img id="lgFat" alt=""> Palmitic acid molecule</li>
+        <li><img id="lgElectron" alt=""> Moving electron</li>
+      </ul>
+    </div>
+
+    <label class="toggle"><input type="checkbox" id="labelsToggle" checked> Show labels in 3D view</label>
+  </aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  if (typeof THREE === 'undefined' || !THREE.OrbitControls) {
+    document.getElementById('fallback').style.display = 'grid';
+    return;
+  }
+
+  // ------------------------------------------------------------------
+  // Scientific data
+  // ------------------------------------------------------------------
+  const SOLVENTS = {
+    water:  { name: 'Water',  formula: 'H₂O',   polarity: 'polar',    color: 0x4f90ff, opacity: 0.30, surface: 0x8fb8ff, density: 1.00 },
+    hexane: { name: 'Hexane', formula: 'C₆H₁₄', polarity: 'nonpolar', color: 0xf2dc8c, opacity: 0.20, surface: 0xfff0b8, density: 0.66 }
+  };
+
+  // release: what a dissolved grain turns into ('ions' = Na⁺ + Cl⁻, 'sugar' / 'fat' = neutral molecules)
+  const SOLUTES = {
+    nacl:     { name: 'sodium chloride', label: 'Sodium chloride', bond: 'Ionic compound',          density: 2.16, color: 0xf4f7fb, solubleIn: ['water'],  release: 'ions',  conductiveSolid: false },
+    dextrose: { name: 'sugar',           label: 'Dextrose (sugar)', bond: 'Polar covalent molecule', density: 1.54, color: 0xfde4ee, solubleIn: ['water'],  release: 'sugar', conductiveSolid: false },
+    palmitic: { name: 'palmitic acid',   label: 'Palmitic acid',   bond: 'Nonpolar covalent molecule', density: 0.85, color: 0xf3e2b0, solubleIn: ['hexane'], release: 'fat',   conductiveSolid: false },
+    carbon:   { name: 'carbon',          label: 'Solid carbon',    bond: 'Covalent network solid',  density: 2.00, color: 0x3a3d42, solubleIn: [],         release: null,    conductiveSolid: false },
+    aluminum: { name: 'aluminum',        label: 'Solid aluminum',  bond: 'Metal',                   density: 2.70, color: 0xcfd6de, solubleIn: [],         release: null,    conductiveSolid: true }
+  };
+
+  const SOLID_TEXT = {
+    nacl: 'Solid sodium chloride is built from Na⁺ and Cl⁻ ions, but they are locked in place in a rigid crystal lattice. Charges that can’t move can’t carry a current, so the bulb stays off.',
+    dextrose: 'Sugar is a molecular solid held together by covalent bonds. It has no ions and no free electrons, so nothing can carry a current.',
+    palmitic: 'Palmitic acid is a nonpolar molecular solid. Its electrons stay in covalent bonds and it has no ions, so it doesn’t conduct.',
+    carbon: 'In this carbon sample every electron is held in a covalent bond, so no charge can move and the bulb stays off. (Graphite is the exception: its layers have electrons that can move.)',
+    aluminum: 'Metals are full of delocalized electrons, a “sea” of electrons free to move through the whole solid. They carry the current straight through the sample and the bulb lights up.'
+  };
+
+  const SOLUTION_TEXT = {
+    nacl: {
+      water: 'Polar water molecules pull the crystal apart into separate Na⁺ and Cl⁻ ions (dissociation). These free ions carry charge between the electrodes: Na⁺ drifts toward the − electrode and Cl⁻ toward the +. More salt means more ions and a brighter bulb.',
+      hexane: 'Hexane is nonpolar, so it can’t pull the ions out of the crystal. The salt sinks undissolved, no ions are freed, and the bulb stays off.'
+    },
+    dextrose: {
+      water: 'Sugar dissolves because sugar and water are both polar (“like dissolves like”). But each sugar molecule stays whole and neutral, so no ions form and the bulb stays off. Sugar is a non-electrolyte.',
+      hexane: 'Polar sugar doesn’t mix with nonpolar hexane, so the crystals sink undissolved. No ions, no current.'
+    },
+    palmitic: {
+      water: 'Palmitic acid has a long nonpolar tail that doesn’t mix with polar water. It’s also less dense than water (0.85 vs 1.00 g/cm³), so the flakes float on top, undissolved. No ions, no current.',
+      hexane: '“Like dissolves like”: nonpolar palmitic acid dissolves in nonpolar hexane. The molecules spread out, but they carry no charge, so the bulb stays off.'
+    },
+    carbon: {
+      water: 'Carbon’s covalent network doesn’t break apart in water, so the pieces sink undissolved. The water gains no ions, so the bulb stays off.',
+      hexane: 'Carbon’s covalent network doesn’t break apart in hexane, so the pieces sink undissolved. No ions, no current.'
+    },
+    aluminum: {
+      water: 'Aluminum doesn’t dissolve in water. The pellets themselves conduct, but they sit on the bottom without bridging the two electrodes, and the water gains no ions, so the bulb stays off.',
+      hexane: 'Aluminum doesn’t dissolve in hexane. The pellets sit on the bottom without bridging the two electrodes, and the liquid has no ions, so the bulb stays off.'
+    }
+  };
+
+  // ------------------------------------------------------------------
+  // Geometry constants (scene units)
+  // ------------------------------------------------------------------
+  const EX = 1.3;          // electrode x offset (left = +, right = −)
+  const ROD_TOP = 8.6;
+  const ROD_BOTTOM_LIQ = 0.5;
+  const BLOCK_TOP = 1.8;
+  const BEAKER_R = 2.25, BEAKER_H = 6.2;
+  const LIQ_R = 2.1, LIQ_TOP = 4.4;
+  const WIRE_Y = 9.3, TOP_Y = 11.2, SIDE_X = 3.5;
+  const MAX_SCOOPS = 10;
+
+  // ------------------------------------------------------------------
+  // State
+  // ------------------------------------------------------------------
+  const state = {
+    mode: 'solid',
+    solvent: 'water',
+    solute: 'nacl',
+    scoops: 0,
+    bulb: 0,            // displayed brightness 0..1 (smoothed)
+    target: 0,
+    showLabels: true
+  };
+
+  // ------------------------------------------------------------------
+  // Renderer / scene / camera
+  // ------------------------------------------------------------------
+  const stage = document.getElementById('stage');
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  } catch (e) {
+    document.getElementById('fallback').textContent = 'This device can’t display the 3D view (WebGL is unavailable).';
+    document.getElementById('fallback').style.display = 'grid';
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  stage.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+  const TARGET = new THREE.Vector3(0, 6.1, 0);
+  const VIEW_DIR = new THREE.Vector3(0.36, 0.2, 1).normalize();
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.enablePan = false;
+  controls.minPolarAngle = 0.25;
+  controls.maxPolarAngle = Math.PI * 0.56;
+  controls.target.copy(TARGET);
+
+  let userMoved = false;
+  controls.addEventListener('start', () => { userMoved = true; });
+
+  function fitDistance() {
+    const R = 7.6; // radius of a sphere that holds the whole apparatus
+    const v = THREE.MathUtils.degToRad(camera.fov);
+    const h = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
+    return R / Math.sin(Math.min(v, h) / 2);
+  }
+  function resetView() {
+    const d = fitDistance();
+    camera.position.copy(TARGET).addScaledVector(VIEW_DIR, d);
+    controls.minDistance = d * 0.4;
+    controls.maxDistance = d * 1.7;
+    controls.update();
+    userMoved = false;
+  }
+
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    if (!userMoved) resetView();
+    else { const d = fitDistance(); controls.minDistance = d * 0.4; controls.maxDistance = d * 1.7; }
+  }
+  new ResizeObserver(resize).observe(stage);
+
+  // Lights
+  scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x1a2236, 0.85));
+  const key = new THREE.DirectionalLight(0xffffff, 0.85);
+  key.position.set(6, 12, 9);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x9cc0ff, 0.35);
+  rim.position.set(-7, 5, -6);
+  scene.add(rim);
+
+  // ------------------------------------------------------------------
+  // Canvas textures for sprites (also reused for the on-page key)
+  // ------------------------------------------------------------------
+  function makeTex(draw, size) {
+    size = size || 128;
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    draw(g, size);
+    const tex = new THREE.CanvasTexture(c);
+    return { tex, url: c.toDataURL() };
+  }
+  function drawIon(fill, stroke, plus) {
+    return (g, s) => {
+      g.beginPath(); g.arc(s / 2, s / 2, s * 0.42, 0, Math.PI * 2);
+      g.fillStyle = fill; g.fill();
+      g.lineWidth = s * 0.06; g.strokeStyle = stroke; g.stroke();
+      g.fillStyle = '#101828';
+      const L = s * 0.44, T = s * 0.11;
+      g.fillRect(s / 2 - L / 2, s / 2 - T / 2, L, T);
+      if (plus) g.fillRect(s / 2 - T / 2, s / 2 - L / 2, T, L);
+    };
+  }
+  const TEX = {
+    cation: makeTex(drawIon('#c9b8ff', '#7c4dff', true)),
+    anion: makeTex(drawIon('#8ff0b0', '#16a34a', false)),
+    sugar: makeTex((g, s) => {
+      g.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = Math.PI / 6 + i * Math.PI / 3;
+        const x = s / 2 + Math.cos(a) * s * 0.38, y = s / 2 + Math.sin(a) * s * 0.38;
+        i ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.closePath();
+      g.fillStyle = '#ffd0e4'; g.fill();
+      g.lineWidth = s * 0.07; g.strokeStyle = '#e0457b'; g.stroke();
+    }),
+    fat: makeTex((g, s) => {
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath();
+      const y0 = s * 0.5;
+      g.moveTo(s * 0.28, y0);
+      for (let i = 1; i <= 6; i++) g.lineTo(s * 0.28 + i * s * 0.105, y0 + (i % 2 ? -1 : 1) * s * 0.1);
+      g.lineWidth = s * 0.08; g.strokeStyle = '#fcd34d'; g.stroke();
+      g.beginPath(); g.arc(s * 0.2, y0, s * 0.12, 0, Math.PI * 2);
+      g.fillStyle = '#f59e0b'; g.fill();
+    }),
+    electron: makeTex((g, s) => {
+      const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.3, '#fde047'); gr.addColorStop(0.55, 'rgba(253,224,71,0.45)'); gr.addColorStop(1, 'rgba(253,224,71,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    }, 64),
+    glow: makeTex((g, s) => {
+      const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      gr.addColorStop(0, 'rgba(255,240,170,1)'); gr.addColorStop(0.25, 'rgba(255,214,90,0.55)'); gr.addColorStop(1, 'rgba(255,190,60,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    }, 256)
+  };
+  document.getElementById('lgCation').src = TEX.cation.url;
+  document.getElementById('lgAnion').src = TEX.anion.url;
+  document.getElementById('lgSugar').src = TEX.sugar.url;
+  document.getElementById('lgFat').src = TEX.fat.url;
+  document.getElementById('lgElectron').src = TEX.electron.url;
+
+  // ------------------------------------------------------------------
+  // Static apparatus
+  // ------------------------------------------------------------------
+  // Bench
+  const bench = new THREE.Mesh(new THREE.BoxGeometry(13, 0.4, 7), new THREE.MeshLambertMaterial({ color: 0x1b2538 }));
+  bench.position.y = -0.2;
+  scene.add(bench);
+
+  // Beaker glass
+  const glassMat = new THREE.MeshPhongMaterial({ color: 0xcfe2ff, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false, shininess: 120, specular: 0xffffff });
+  const beaker = new THREE.Mesh(new THREE.CylinderGeometry(BEAKER_R, BEAKER_R, BEAKER_H, 48, 1, true), glassMat);
+  beaker.position.y = BEAKER_H / 2;
+  beaker.renderOrder = 5;
+  scene.add(beaker);
+  const beakerBase = new THREE.Mesh(new THREE.CircleGeometry(BEAKER_R, 48), glassMat);
+  beakerBase.rotation.x = -Math.PI / 2; beakerBase.position.y = 0.01;
+  scene.add(beakerBase);
+  const edgeMat = new THREE.MeshBasicMaterial({ color: 0xdbe8ff, transparent: true, opacity: 0.55 });
+  [BEAKER_H, 0.02].forEach(y => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(BEAKER_R, 0.035, 8, 64), edgeMat);
+    ring.rotation.x = Math.PI / 2; ring.position.y = y;
+    scene.add(ring);
+  });
+  // Volume marks
+  for (let i = 1; i <= 5; i++) {
+    const mark = new THREE.Mesh(new THREE.BoxGeometry(i % 2 ? 0.45 : 0.28, 0.025, 0.02), edgeMat);
+    const a = Math.PI * 0.62;
+    mark.position.set(Math.cos(a) * (BEAKER_R + 0.01), i * 1.0, Math.sin(a) * (BEAKER_R + 0.01));
+    mark.rotation.y = -a + Math.PI / 2;
+    scene.add(mark);
+  }
+
+  // Liquid
+  const liquidMat = new THREE.MeshPhongMaterial({ color: SOLVENTS.water.color, transparent: true, opacity: SOLVENTS.water.opacity, depthWrite: false, shininess: 60, side: THREE.DoubleSide });
+  const liquid = new THREE.Mesh(new THREE.CylinderGeometry(LIQ_R, LIQ_R, LIQ_TOP, 48, 1, true), liquidMat);
+  liquid.position.y = LIQ_TOP / 2;
+  liquid.renderOrder = 1;
+  const surfaceMat = new THREE.MeshBasicMaterial({ color: SOLVENTS.water.surface, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
+  const surface = new THREE.Mesh(new THREE.CircleGeometry(LIQ_R, 48), surfaceMat);
+  surface.rotation.x = -Math.PI / 2; surface.position.y = LIQ_TOP; surface.renderOrder = 1;
+  const surfaceRing = new THREE.Mesh(new THREE.TorusGeometry(LIQ_R, 0.025, 6, 64), new THREE.MeshBasicMaterial({ color: SOLVENTS.water.surface, transparent: true, opacity: 0.8 }));
+  surfaceRing.rotation.x = Math.PI / 2; surfaceRing.position.y = LIQ_TOP;
+  const liquidGroup = new THREE.Group();
+  liquidGroup.add(liquid, surface, surfaceRing);
+  scene.add(liquidGroup);
+
+  // Solid test block (one material per substance)
+  const BLOCK_MATS = {
+    nacl: new THREE.MeshPhongMaterial({ color: 0xeef3f8, shininess: 70, specular: 0x777777 }),
+    dextrose: new THREE.MeshLambertMaterial({ color: 0xfbe3ec }),
+    palmitic: new THREE.MeshPhongMaterial({ color: 0xf0dea8, shininess: 25, specular: 0x333333 }),
+    carbon: new THREE.MeshLambertMaterial({ color: 0x2e3136 }),
+    aluminum: new THREE.MeshPhongMaterial({ color: 0x737e8b, shininess: 160, specular: 0xffffff })
+  };
+  const blockGeo = new THREE.BoxGeometry(3.4, BLOCK_TOP, 1.6);
+  const block = new THREE.Mesh(blockGeo, BLOCK_MATS.nacl);
+  block.position.y = BLOCK_TOP / 2;
+  const blockEdges = new THREE.LineSegments(new THREE.EdgesGeometry(blockGeo), new THREE.LineBasicMaterial({ color: 0x9fb3cc, transparent: true, opacity: 0.7 }));
+  block.add(blockEdges);
+  scene.add(block);
+
+  // Electrodes
+  const rodGeo = new THREE.CylinderGeometry(0.09, 0.09, 1, 16);
+  const rodMat = new THREE.MeshPhongMaterial({ color: 0x5b6472, shininess: 80, specular: 0xaaaaaa });
+  const rodL = new THREE.Mesh(rodGeo, rodMat);
+  const rodR = new THREE.Mesh(rodGeo, rodMat);
+  rodL.position.x = -EX; rodR.position.x = EX;
+  scene.add(rodL, rodR);
+  const collarGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.35, 16);
+  const collarL = new THREE.Mesh(collarGeo, new THREE.MeshLambertMaterial({ color: 0xe5484d }));
+  const collarR = new THREE.Mesh(collarGeo, new THREE.MeshLambertMaterial({ color: 0x3b82f6 }));
+  collarL.position.set(-EX, ROD_TOP - 0.25, 0);
+  collarR.position.set(EX, ROD_TOP - 0.25, 0);
+  scene.add(collarL, collarR);
+
+  function setRods(bottom) {
+    const len = ROD_TOP - bottom;
+    [rodL, rodR].forEach(r => { r.scale.y = len; r.position.y = bottom + len / 2; });
+  }
+
+  // Wires
+  const wireMat = new THREE.MeshPhongMaterial({ color: 0xc8793f, shininess: 60, specular: 0x553311 });
+  const UP = new THREE.Vector3(0, 1, 0);
+  function wireBetween(a, b) {
+    const dir = new THREE.Vector3().subVectors(b, a);
+    const len = dir.length();
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, len, 10), wireMat);
+    m.position.copy(a).addScaledVector(dir, 0.5);
+    m.quaternion.setFromUnitVectors(UP, dir.normalize());
+    scene.add(m);
+    const joint = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), wireMat);
+    joint.position.copy(b);
+    scene.add(joint);
+  }
+  const V = (x, y) => new THREE.Vector3(x, y, 0);
+  const WIRE_PTS = [V(-EX, ROD_TOP), V(-EX, WIRE_Y), V(-SIDE_X, WIRE_Y), V(-SIDE_X, TOP_Y), V(SIDE_X, TOP_Y), V(SIDE_X, WIRE_Y), V(EX, WIRE_Y), V(EX, ROD_TOP)];
+  for (let i = 0; i < WIRE_PTS.length - 1; i++) wireBetween(WIRE_PTS[i], WIRE_PTS[i + 1]);
+
+  // Battery on the left vertical wire: + terminal at the bottom (to the + electrode), − at the top
+  const batteryY = (WIRE_Y + TOP_Y) / 2;
+  const battery = new THREE.Group();
+  const batBody = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.25, 24), new THREE.MeshPhongMaterial({ color: 0x23272f, shininess: 50 }));
+  const batBand = new THREE.Mesh(new THREE.CylinderGeometry(0.365, 0.365, 0.42, 24), new THREE.MeshPhongMaterial({ color: 0xe5484d, shininess: 50 }));
+  batBand.position.y = -0.42;
+  const batNub = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.14, 16), new THREE.MeshPhongMaterial({ color: 0xd0d5dd, shininess: 100 }));
+  batNub.position.y = -0.69;
+  battery.add(batBody, batBand, batNub);
+  battery.position.set(-SIDE_X, batteryY, 0);
+  scene.add(battery);
+
+  // Light bulb at the top center
+  const bulbPos = new THREE.Vector3(0, TOP_Y + 0.75, 0);
+  const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.5, 20), new THREE.MeshPhongMaterial({ color: 0x9aa3ae, shininess: 90 }));
+  socket.position.set(0, TOP_Y + 0.12, 0);
+  scene.add(socket);
+  const bulbMat = new THREE.MeshPhongMaterial({ color: 0xdfe6f0, transparent: true, opacity: 0.35, emissive: 0x000000, shininess: 120, specular: 0xffffff, depthWrite: false });
+  const bulbGlass = new THREE.Mesh(new THREE.SphereGeometry(0.55, 32, 20), bulbMat);
+  bulbGlass.position.copy(bulbPos);
+  bulbGlass.renderOrder = 4;
+  scene.add(bulbGlass);
+  const filamentMat = new THREE.MeshBasicMaterial({ color: 0x6b6f76 });
+  const filament = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 6, 20, Math.PI), filamentMat);
+  filament.position.copy(bulbPos).add(new THREE.Vector3(0, -0.08, 0));
+  scene.add(filament);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow.tex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 }));
+  glow.position.copy(bulbPos);
+  glow.renderOrder = 10;
+  scene.add(glow);
+  const bulbLight = new THREE.PointLight(0xffd76a, 0, 14, 2);
+  bulbLight.position.copy(bulbPos);
+  scene.add(bulbLight);
+
+  // ------------------------------------------------------------------
+  // Electron flow path (dots that move along wires when current flows)
+  // Electrons leave the battery's − terminal (top), pass the bulb, enter the − electrode.
+  // ------------------------------------------------------------------
+  let flowPath = null;
+  function buildPath(points, closed) {
+    const pts = closed ? points.concat([points[0]]) : points;
+    const segs = []; let total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const len = pts[i].distanceTo(pts[i + 1]);
+      segs.push({ a: pts[i], b: pts[i + 1], start: total, len });
+      total += len;
+    }
+    return { segs, total, closed };
+  }
+  function pointOnPath(path, s, out) {
+    s = ((s % path.total) + path.total) % path.total;
+    for (const seg of path.segs) {
+      if (s <= seg.start + seg.len) return out.copy(seg.a).lerp(seg.b, (s - seg.start) / seg.len);
+    }
+    return out.copy(path.segs[path.segs.length - 1].b);
+  }
+  function rebuildFlowPath() {
+    const bottom = state.mode === 'solid' ? BLOCK_TOP + 0.04 : ROD_BOTTOM_LIQ;
+    const pts = [V(-EX, bottom)].concat(WIRE_PTS, [V(EX, bottom)]);
+    // In a metal sample the loop closes through the solid itself.
+    const closed = state.mode === 'solid';
+    flowPath = buildPath(pts, closed);
+  }
+  const DOTS = 34;
+  const dots = [];
+  for (let i = 0; i < DOTS; i++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.electron.tex, transparent: true, depthWrite: false, opacity: 0 }));
+    sp.scale.setScalar(0.38);
+    sp.renderOrder = 9;
+    sp.userData.s = i;
+    scene.add(sp);
+    dots.push(sp);
+  }
+
+  // ------------------------------------------------------------------
+  // Grains (undissolved pieces) and dissolved species
+  // ------------------------------------------------------------------
+  const GRAIN_GEO = {
+    nacl: new THREE.BoxGeometry(0.26, 0.26, 0.26),
+    dextrose: new THREE.CylinderGeometry(0.16, 0.16, 0.16, 6),
+    palmitic: new THREE.BoxGeometry(0.34, 0.07, 0.24),
+    carbon: new THREE.DodecahedronGeometry(0.16, 0),
+    aluminum: new THREE.IcosahedronGeometry(0.15, 0)
+  };
+  const GRAIN_MAT = {
+    nacl: new THREE.MeshPhongMaterial({ color: SOLUTES.nacl.color, shininess: 80, specular: 0x888888 }),
+    dextrose: new THREE.MeshLambertMaterial({ color: SOLUTES.dextrose.color }),
+    palmitic: new THREE.MeshLambertMaterial({ color: SOLUTES.palmitic.color }),
+    carbon: new THREE.MeshLambertMaterial({ color: 0x45494f }),
+    aluminum: new THREE.MeshPhongMaterial({ color: SOLUTES.aluminum.color, shininess: 140, specular: 0xffffff, flatShading: true })
+  };
+  const GRAIN_R = 0.14;
+
+  const grains = [];
+  const species = [];
+  const pending = [];
+  const pile = new Map(); // floor pile heights by grid cell
+  const CELL = 0.3;
+  const cellKey = (x, z) => Math.round(x / CELL) + ',' + Math.round(z / CELL);
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function randomInLiquid(out, xMin, xMax) {
+    for (let k = 0; k < 20; k++) {
+      const x = rand(xMin == null ? -1.85 : xMin, xMax == null ? 1.85 : xMax), z = rand(-1.85, 1.85);
+      if (x * x + z * z < 1.85 * 1.85) return out.set(x, rand(0.4, LIQ_TOP - 0.35), z);
+    }
+    return out.set(0, 2, 0);
+  }
+
+  function spawnGrain(type) {
+    const mesh = new THREE.Mesh(GRAIN_GEO[type], GRAIN_MAT[type]);
+    let x, z;
+    do { x = rand(-1.1, 1.1); z = rand(-1.1, 1.1); } while (x * x + z * z > 1.2 || (Math.abs(Math.abs(x) - EX) < 0.3 && Math.abs(z) < 0.3));
+    mesh.position.set(x, rand(6.8, 7.6), z);
+    mesh.rotation.set(rand(0, 6), rand(0, 6), rand(0, 6));
+    scene.add(mesh);
+    grains.push({
+      mesh, type,
+      vel: new THREE.Vector3(rand(-0.3, 0.3), rand(-0.5, 0), rand(-0.3, 0.3)),
+      spin: new THREE.Vector3(rand(-3, 3), rand(-3, 3), rand(-3, 3)),
+      state: 'falling', wet: 0, t: 0,
+      dissolveAt: rand(0.5, 2.2),
+      bob: rand(0, 6.28), cell: null
+    });
+  }
+
+  function addSpecies(kind, at) {
+    const tex = kind === 'cation' ? TEX.cation : kind === 'anion' ? TEX.anion : kind === 'sugar' ? TEX.sugar : TEX.fat;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.tex, transparent: true, depthWrite: false, opacity: 0 }));
+    const size = kind === 'cation' ? 0.3 : kind === 'anion' ? 0.42 : kind === 'sugar' ? 0.38 : 0.5;
+    sp.scale.setScalar(size);
+    sp.position.copy(at).add(new THREE.Vector3(rand(-0.1, 0.1), rand(-0.1, 0.1), rand(-0.1, 0.1)));
+    sp.renderOrder = 3;
+    scene.add(sp);
+    species.push({ sprite: sp, kind, vel: new THREE.Vector3(rand(-0.8, 0.8), rand(-0.2, 0.6), rand(-0.8, 0.8)), fade: 0 });
+  }
+
+  function clearBeaker() {
+    grains.forEach(g => scene.remove(g.mesh));
+    species.forEach(s => { scene.remove(s.sprite); s.sprite.material.dispose(); });
+    grains.length = 0; species.length = 0; pending.length = 0;
+    pile.clear();
+    state.scoops = 0;
+  }
+
+  // ------------------------------------------------------------------
+  // Simulation step
+  // ------------------------------------------------------------------
+  const tmp = new THREE.Vector3();
+  let simTime = 0;
+
+  function countIons() { let n = 0; for (const s of species) if (s.kind === 'cation') n++; return n; }
+
+  function stepGrains(dt) {
+    const solv = SOLVENTS[state.solvent];
+    for (let i = grains.length - 1; i >= 0; i--) {
+      const g = grains[i];
+      const data = SOLUTES[g.type];
+      const p = g.mesh.position;
+      const inLiquid = p.y < LIQ_TOP;
+      const soluble = data.solubleIn.includes(state.solvent);
+      const floats = data.density < solv.density;
+
+      if (g.state === 'falling') {
+        if (inLiquid) {
+          const vt = floats ? 0.9 : -1.5; // terminal velocity: rise or sink
+          g.vel.y += (vt - g.vel.y) * Math.min(1, dt * 4);
+          g.vel.x *= 1 - Math.min(1, dt * 3); g.vel.z *= 1 - Math.min(1, dt * 3);
+          g.spin.multiplyScalar(1 - Math.min(1, dt * 2));
+        } else {
+          g.vel.y -= 9.8 * dt;
+        }
+        p.addScaledVector(g.vel, dt);
+        g.mesh.rotation.x += g.spin.x * dt; g.mesh.rotation.y += g.spin.y * dt; g.mesh.rotation.z += g.spin.z * dt;
+
+        const rr = Math.hypot(p.x, p.z), lim = LIQ_R - GRAIN_R - 0.05;
+        if (rr > lim) { p.x *= lim / rr; p.z *= lim / rr; }
+
+        if (inLiquid && floats && p.y >= LIQ_TOP - 0.06 && g.vel.y > 0) {
+          g.state = 'floating'; p.y = LIQ_TOP - 0.04;
+        }
+        const key = cellKey(p.x, p.z);
+        const h = pile.get(key) || 0;
+        if (p.y - GRAIN_R <= h) {
+          p.y = h + GRAIN_R;
+          pile.set(key, h + GRAIN_R * 1.5);
+          g.cell = key;
+          g.state = 'settled';
+        }
+      } else if (g.state === 'floating') {
+        g.bob += dt * 1.6;
+        p.y = LIQ_TOP - 0.03 + Math.sin(g.bob) * 0.025;
+        p.x += Math.sin(g.bob * 0.7) * 0.05 * dt;
+        p.z += Math.cos(g.bob * 0.6) * 0.05 * dt;
+        const rr = Math.hypot(p.x, p.z), lim = LIQ_R - 0.25;
+        if (rr > lim) { p.x *= lim / rr; p.z *= lim / rr; }
+      }
+
+      if (soluble && inLiquid && g.state !== 'dissolving') {
+        g.wet += dt;
+        if (g.wet > g.dissolveAt) {
+          g.state = 'dissolving'; g.t = 0;
+          if (g.cell) { pile.set(g.cell, Math.max(0, (pile.get(g.cell) || 0) - GRAIN_R * 1.5)); g.cell = null; }
+          if (data.release === 'ions') { addSpecies('cation', p); addSpecies('anion', p); }
+          else if (data.release) addSpecies(data.release, p);
+        }
+      }
+      if (g.state === 'dissolving') {
+        g.t += dt;
+        g.vel.multiplyScalar(0.9);
+        p.addScaledVector(g.vel, dt);
+        const k = Math.max(0, 1 - g.t / 1.1);
+        g.mesh.scale.setScalar(k);
+        if (k <= 0) { scene.remove(g.mesh); grains.splice(i, 1); }
+      }
+    }
+  }
+
+  function stepSpecies(dt, conducting) {
+    for (const s of species) {
+      const p = s.sprite.position;
+      // random thermal motion
+      s.vel.x += rand(-1, 1) * 3.2 * dt;
+      s.vel.y += rand(-1, 1) * 3.2 * dt;
+      s.vel.z += rand(-1, 1) * 3.2 * dt;
+      s.vel.multiplyScalar(1 - Math.min(1, 1.6 * dt));
+      // electric field: cations → − electrode (right), anions → + electrode (left)
+      if (conducting && (s.kind === 'cation' || s.kind === 'anion')) {
+        s.vel.x += (s.kind === 'cation' ? 1 : -1) * 1.1 * dt;
+      }
+      p.addScaledVector(s.vel, dt);
+
+      const rr = Math.hypot(p.x, p.z), lim = LIQ_R - 0.2;
+      if (rr > lim) { p.x *= lim / rr; p.z *= lim / rr; s.vel.x *= -0.5; s.vel.z *= -0.5; }
+      if (p.y < 0.25) { p.y = 0.25; s.vel.y = Math.abs(s.vel.y); }
+      if (p.y > LIQ_TOP - 0.2) { p.y = LIQ_TOP - 0.2; s.vel.y = -Math.abs(s.vel.y); }
+
+      // reaching its electrode: hand off charge and reappear elsewhere (keeps the solution's ion count steady)
+      if (conducting && (s.kind === 'cation' || s.kind === 'anion')) {
+        const tx = s.kind === 'cation' ? EX : -EX;
+        if (Math.abs(p.x - tx) < 0.22 && Math.abs(p.z) < 0.35) {
+          if (s.kind === 'cation') randomInLiquid(p, -1.85, 0); else randomInLiquid(p, 0, 1.85);
+          s.fade = 0;
+        }
+      }
+      s.fade = Math.min(1, s.fade + dt * 2);
+      s.sprite.material.opacity = s.fade;
+    }
+  }
+
+  function computeTarget() {
+    if (state.mode === 'solid') return SOLUTES[state.solute].conductiveSolid ? 1 : 0;
+    const ions = countIons();
+    if (ions < 3) return 0;
+    return 0.3 + 0.7 * Math.min(1, (ions - 3) / 24);
+  }
+
+  function updateCircuit(dt) {
+    state.target = computeTarget();
+    state.bulb += (state.target - state.bulb) * Math.min(1, dt * 3);
+    const b = state.bulb;
+
+    bulbMat.emissive.setRGB(1.0 * b, 0.85 * b, 0.25 * b);
+    bulbMat.opacity = 0.35 + 0.55 * b;
+    filamentMat.color.setRGB(0.42 + 0.58 * b, 0.43 + 0.5 * b, 0.46 + 0.1 * b);
+    glow.material.opacity = Math.min(1, b * 1.2);
+    glow.scale.setScalar(1.5 + 3.5 * b);
+    bulbLight.intensity = 2.2 * b;
+
+    const speed = 0.9 + 2.2 * b;
+    const vis = Math.min(1, b * 1.6);
+    for (const d of dots) {
+      d.userData.s += speed * dt;
+      d.material.opacity = vis;
+      pointOnPath(flowPath, d.userData.s, d.position);
+      d.position.z = 0.0;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 3D labels (HTML overlays positioned each frame)
+  // ------------------------------------------------------------------
+  const labelsEl = document.getElementById('labels');
+  const labels = [];
+  function addLabel(text, pos, side, cls, when) {
+    const el = document.createElement('div');
+    el.className = 'tag' + (cls ? ' ' + cls : '');
+    el.textContent = text;
+    labelsEl.appendChild(el);
+    const l = { el, pos, side, when };
+    labels.push(l);
+    return l;
+  }
+  addLabel('Battery', new THREE.Vector3(-SIDE_X - 0.45, batteryY, 0), 'left');
+  addLabel('Light bulb', new THREE.Vector3(0.7, bulbPos.y, 0), 'right');
+  addLabel('+ electrode', new THREE.Vector3(-EX - 0.22, ROD_TOP - 0.25, 0), 'left', 'plus');
+  addLabel('− electrode', new THREE.Vector3(EX + 0.22, ROD_TOP - 0.25, 0), 'right', 'minus');
+  const solventLabel = addLabel('', new THREE.Vector3(BEAKER_R + 0.1, LIQ_TOP - 0.7, 0.4), 'right', '', () => state.mode === 'solution');
+  const sampleLabel = addLabel('', new THREE.Vector3(1.75, BLOCK_TOP * 0.5, 0.8), 'right', '', () => state.mode === 'solid');
+
+  const proj = new THREE.Vector3();
+  function updateLabels() {
+    if (!state.showLabels) return;
+    const w = stage.clientWidth, h = stage.clientHeight;
+    for (const l of labels) {
+      const show = !l.when || l.when();
+      proj.copy(l.pos).project(camera);
+      const visible = show && proj.z < 1;
+      l.el.classList.toggle('hidden', !visible);
+      if (!visible) continue;
+      const x = (proj.x * 0.5 + 0.5) * w, y = (-proj.y * 0.5 + 0.5) * h;
+      const t = l.side === 'left' ? 'translate(calc(-100% - 4px), -50%)'
+        : l.side === 'right' ? 'translate(4px, -50%)'
+        : 'translate(-50%, calc(-100% - 2px))';
+      l.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) ${t}`;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // UI
+  // ------------------------------------------------------------------
+  const $ = id => document.getElementById(id);
+  const ui = {
+    modeBtns: [...document.querySelectorAll('#modeSeg button')],
+    solventBtns: [...document.querySelectorAll('#solventSeg button')],
+    solventGroup: $('solventGroup'), solventNote: $('solventNote'),
+    solute: $('solute'), bondChip: $('bondChip'), densityChip: $('densityChip'),
+    add: $('addBtn'), clear: $('clearBtn'),
+    bulbIco: $('bulbIco'), bulbText: $('bulbText'),
+    fDis: $('factDissolve'), fChg: $('factCharge'), explain: $('explain'),
+    pill: $('pill'), pillText: $('pillText')
+  };
+
+  function applyScene() {
+    const solv = SOLVENTS[state.solvent];
+    liquidMat.color.setHex(solv.color);
+    liquidMat.opacity = solv.opacity;
+    surfaceMat.color.setHex(solv.surface);
+    surfaceRing.material.color.setHex(solv.surface);
+    liquidGroup.visible = state.mode === 'solution';
+    block.visible = state.mode === 'solid';
+    block.material = BLOCK_MATS[state.solute];
+    blockEdges.material.color.setHex(state.solute === 'carbon' ? 0x8a94a3 : 0x9fb3cc);
+    setRods(state.mode === 'solid' ? BLOCK_TOP : ROD_BOTTOM_LIQ);
+    rebuildFlowPath();
+    solventLabel.el.textContent = `${solv.name} (${solv.formula})`;
+    sampleLabel.el.textContent = `Sample: ${SOLUTES[state.solute].label.toLowerCase()}`;
+  }
+
+  function setPressed(btns, attr, val) {
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === val)));
+  }
+
+  function syncControls() {
+    setPressed(ui.modeBtns, 'mode', state.mode);
+    setPressed(ui.solventBtns, 'solvent', state.solvent);
+    const solid = state.mode === 'solid';
+    ui.solventGroup.classList.toggle('disabled', solid);
+    ui.solventNote.textContent = solid ? 'not used for dry solids' : '';
+    const d = SOLUTES[state.solute];
+    ui.bondChip.textContent = d.bond;
+    ui.densityChip.textContent = `Density ${d.density.toFixed(2)} g/cm³`;
+    ui.add.disabled = solid || state.scoops >= MAX_SCOOPS;
+    ui.add.textContent = solid ? 'Sample in place' : state.scoops >= MAX_SCOOPS ? 'Beaker full' : 'Add a scoop';
+    ui.clear.disabled = solid;
+  }
+
+  let lastReadout = '';
+  function updateReadout() {
+    const b = state.target;
+    const level = b <= 0 ? 'off' : b < 0.55 ? 'dim' : 'bright';
+    const bulbWord = level === 'off' ? 'Off' : level === 'dim' ? 'On, dim' : 'On, bright';
+    const d = SOLUTES[state.solute];
+    let dis, disCls, chg, chgCls, text;
+
+    if (state.mode === 'solid') {
+      dis = 'Not tested'; disCls = '';
+      if (d.conductiveSolid) { chg = 'Yes, electrons'; chgCls = 'yes'; }
+      else if (state.solute === 'nacl') { chg = 'No, ions locked'; chgCls = 'no'; }
+      else { chg = 'No'; chgCls = 'no'; }
+      text = SOLID_TEXT[state.solute];
+    } else if (state.scoops === 0) {
+      dis = '—'; disCls = ''; chg = '—'; chgCls = '';
+      text = (state.solvent === 'water'
+        ? 'Pure water has almost no ions, so it barely conducts and the bulb stays off.'
+        : 'Pure hexane has no ions at all, so the bulb stays off.') + ` Press “Add a scoop” to drop some ${d.name} in.`;
+    } else {
+      const soluble = d.solubleIn.includes(state.solvent);
+      const floats = d.density < SOLVENTS[state.solvent].density;
+      const undissolved = grains.length > 0 || pending.length > 0;
+      if (soluble) { dis = undissolved ? 'Dissolving…' : 'Yes'; disCls = 'yes'; }
+      else { dis = floats ? 'No, it floats' : 'No, it sinks'; disCls = 'no'; }
+      const ions = countIons();
+      if (ions > 0) { chg = 'Yes, Na⁺ and Cl⁻ ions'; chgCls = 'yes'; }
+      else if (species.length > 0) { chg = 'No, neutral molecules'; chgCls = 'no'; }
+      else { chg = 'No'; chgCls = 'no'; }
+      text = SOLUTION_TEXT[state.solute][state.solvent];
+    }
+
+    const sig = [level, dis, chg, text].join('|');
+    if (sig === lastReadout) return;
+    lastReadout = sig;
+    ui.bulbText.textContent = bulbWord;
+    ui.bulbIco.className = 'bulb-ico' + (level === 'off' ? '' : ' ' + level);
+    ui.pill.classList.toggle('on', level !== 'off');
+    ui.pillText.textContent = 'Bulb ' + (level === 'off' ? 'off' : level === 'dim' ? 'on (dim)' : 'on (bright)');
+    ui.fDis.textContent = dis; ui.fDis.className = disCls;
+    ui.fChg.textContent = chg; ui.fChg.className = chgCls;
+    ui.explain.textContent = text;
+  }
+
+  ui.modeBtns.forEach(b => b.addEventListener('click', () => {
+    if (state.mode === b.dataset.mode) return;
+    state.mode = b.dataset.mode;
+    clearBeaker();
+    applyScene(); syncControls(); updateReadout();
+  }));
+  ui.solventBtns.forEach(b => b.addEventListener('click', () => {
+    if (state.solvent === b.dataset.solvent) return;
+    state.solvent = b.dataset.solvent;
+    clearBeaker();
+    applyScene(); syncControls(); updateReadout();
+  }));
+  ui.solute.addEventListener('change', () => {
+    state.solute = ui.solute.value;
+    clearBeaker(); // one substance at a time keeps the result unambiguous
+    applyScene(); syncControls(); updateReadout();
+  });
+  ui.add.addEventListener('click', () => {
+    if (state.mode !== 'solution' || state.scoops >= MAX_SCOOPS) return;
+    state.scoops++;
+    for (let i = 0; i < 12; i++) pending.push({ type: state.solute, at: simTime + i * 0.05 });
+    syncControls(); updateReadout();
+  });
+  ui.clear.addEventListener('click', () => { clearBeaker(); syncControls(); updateReadout(); });
+  $('resetView').addEventListener('click', resetView);
+  $('labelsToggle').addEventListener('change', e => {
+    state.showLabels = e.target.checked;
+    labelsEl.classList.toggle('off', !state.showLabels);
+  });
+
+  // ------------------------------------------------------------------
+  // Main loop
+  // ------------------------------------------------------------------
+  const clock = new THREE.Clock();
+  let readoutTimer = 0;
+  function frame() {
+    requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    simTime += dt;
+
+    while (pending.length && pending[0].at <= simTime) spawnGrain(pending.shift().type);
+    if (state.mode === 'solution') stepGrains(dt);
+    stepSpecies(dt, state.mode === 'solution' && state.bulb > 0.05);
+    updateCircuit(dt);
+
+    readoutTimer += dt;
+    if (readoutTimer > 0.25) { readoutTimer = 0; updateReadout(); }
+
+    controls.update();
+    renderer.render(scene, camera);
+    updateLabels();
+  }
+
+  applyScene();
+  syncControls();
+  updateReadout();
+  resize();
+  frame();
+})();
+</script>
+</body>
+</html>
