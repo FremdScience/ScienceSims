@@ -219,6 +219,16 @@
             border-bottom: 3px solid var(--viking-gold);
         }
 
+        /* Parent subject shown above a unit page (e.g. Chemistry → Energy) */
+        .section-eyebrow {
+            margin: 0 0 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-light);
+        }
+
         .section-header {
             margin: 0;
             font-size: clamp(1.5rem, 3vw, 2rem);
@@ -327,7 +337,7 @@
         }
 
         /* --- Search results --- */
-        body.searching #view-home { display: none; }
+        body.searching .view-section:not([data-subject]) { display: none; }
         body.searching .view-section[data-subject] { display: block; margin-bottom: 40px; }
         body.searching .back-btn { display: none; }
         .sim-card.no-match { display: none; }
@@ -535,11 +545,111 @@
         <!-- ==========================================
              SUB-SCREEN: CHEMISTRY SIMULATIONS
         =========================================== -->
-        <div id="view-chemistry" class="view-section" data-subject="chemistry">
+        <div id="view-chemistry" class="view-section">
             <a class="back-btn" href="#">← Back to Subjects</a>
             <div class="section-top">
                 <h2 class="section-header">🧪 Chemistry Simulations</h2>
                 <span class="section-count" data-count="chemistry"></span>
+            </div>
+
+            <div class="dashboard-grid">
+                <a class="category-card" href="#chemistry/energy">
+                    <span class="category-icon" style="--tint: #fdeee3;" aria-hidden="true">🔥</span>
+                    <span>
+                        <h3 class="category-title">Energy</h3>
+                        <span class="category-count" data-count="chem-energy"></span>
+                    </span>
+                    <span class="category-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a class="category-card" href="#chemistry/periodic-table">
+                    <span class="category-icon" style="--tint: #ebeefc;" aria-hidden="true">⚛️</span>
+                    <span>
+                        <h3 class="category-title">Periodic Table</h3>
+                        <span class="category-count" data-count="chem-periodic-table"></span>
+                    </span>
+                    <span class="category-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a class="category-card" href="#chemistry/bonding-imfs">
+                    <span class="category-icon" style="--tint: #e6f4f1;" aria-hidden="true">🔗</span>
+                    <span>
+                        <h3 class="category-title">Bonding &amp; IMFs</h3>
+                        <span class="category-count" data-count="chem-bonding-imfs"></span>
+                    </span>
+                    <span class="category-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a class="category-card" href="#chemistry/chemical-reactions">
+                    <span class="category-icon" style="--tint: #f3e8fb;" aria-hidden="true">⚗️</span>
+                    <span>
+                        <h3 class="category-title">Chemical Reactions</h3>
+                        <span class="category-count" data-count="chem-chemical-reactions"></span>
+                    </span>
+                    <span class="category-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a class="category-card" href="#chemistry/moles-stoichiometry">
+                    <span class="category-icon" style="--tint: #fdf6dc;" aria-hidden="true">⚖️</span>
+                    <span>
+                        <h3 class="category-title">Moles &amp; Stoichiometry</h3>
+                        <span class="category-count" data-count="chem-moles-stoichiometry"></span>
+                    </span>
+                    <span class="category-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a class="category-card" href="#chemistry/acids-bases">
+                    <span class="category-icon" style="--tint: #eef7e0;" aria-hidden="true">🍋</span>
+                    <span>
+                        <h3 class="category-title">Acids and Bases</h3>
+                        <span class="category-count" data-count="chem-acids-bases"></span>
+                    </span>
+                    <span class="category-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Chemistry unit: Energy -->
+        <div id="view-chemistry/energy" class="view-section" data-subject="chem-energy" data-parent="chemistry">
+            <a class="back-btn" href="#chemistry">← Back to Chemistry</a>
+            <p class="section-eyebrow">Chemistry</p>
+            <div class="section-top">
+                <h2 class="section-header">🔥 Energy</h2>
+                <span class="section-count" data-count="chem-energy"></span>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Energy and Temperature Change Simulation -->
+                <div class="sim-card">
+                    <h3 class="sim-title">Energy and Temperature Change Simulation</h3>
+                    <p class="sim-desc">
+                        Compare how energy added, mass, and material affect temperature in direct heating and calorimetry trials.
+                    </p>
+                    <div class="card-footer">
+                        <a href="investigation-6-energy/" class="launch-btn">Launch Activity</a>
+                        <span class="status-badge">Interactive Lab</span>
+                    </div>
+                </div>
+
+                <!-- Melting Ice and Phase Changes -->
+                <div class="sim-card">
+                    <h3 class="sim-title">Melting Ice and Phase Changes</h3>
+                    <p class="sim-desc">Explore a heating curve and particle models as a 100.0 g water sample warms from ice through liquid water to water vapor.</p>
+                    <div class="card-footer">
+                        <a href="Melting_Ice_and_Phase_Changes.html" class="launch-btn">Launch Activity</a>
+                        <span class="status-badge">Interactive Lab</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chemistry unit: Periodic Table -->
+        <div id="view-chemistry/periodic-table" class="view-section" data-subject="chem-periodic-table" data-parent="chemistry">
+            <a class="back-btn" href="#chemistry">← Back to Chemistry</a>
+            <p class="section-eyebrow">Chemistry</p>
+            <div class="section-top">
+                <h2 class="section-header">⚛️ Periodic Table</h2>
+                <span class="section-count" data-count="chem-periodic-table"></span>
             </div>
 
             <div class="dashboard-grid">
@@ -564,18 +674,6 @@
                     <div class="card-footer">
                         <a href="periodic-table-escape-room/" class="launch-btn">Launch Game</a>
                         <span class="status-badge">Escape Room</span>
-                    </div>
-                </div>
-
-                <!-- Energy and Temperature Change Simulation -->
-                <div class="sim-card">
-                    <h3 class="sim-title">Energy and Temperature Change Simulation</h3>
-                    <p class="sim-desc">
-                        Compare how energy added, mass, and material affect temperature in direct heating and calorimetry trials.
-                    </p>
-                    <div class="card-footer">
-                        <a href="investigation-6-energy/" class="launch-btn">Launch Activity</a>
-                        <span class="status-badge">Interactive Lab</span>
                     </div>
                 </div>
 
@@ -638,7 +736,19 @@
                         <span class="status-badge">Interactive Lab</span>
                     </div>
                 </div>
+            </div>
+        </div>
 
+        <!-- Chemistry unit: Bonding & IMFs -->
+        <div id="view-chemistry/bonding-imfs" class="view-section" data-subject="chem-bonding-imfs" data-parent="chemistry">
+            <a class="back-btn" href="#chemistry">← Back to Chemistry</a>
+            <p class="section-eyebrow">Chemistry</p>
+            <div class="section-top">
+                <h2 class="section-header">🔗 Bonding &amp; IMFs</h2>
+                <span class="section-count" data-count="chem-bonding-imfs"></span>
+            </div>
+
+            <div class="dashboard-grid">
                 <!-- Halogen Reactivity Virtual Lab (by Jennifer Carlson) -->
                 <div class="sim-card">
                     <h3 class="sim-title">Halogen Reactivity Virtual Lab</h3>
@@ -698,7 +808,19 @@
                         <span class="status-badge">Interactive Practice</span>
                     </div>
                 </div>
+            </div>
+        </div>
 
+        <!-- Chemistry unit: Chemical Reactions -->
+        <div id="view-chemistry/chemical-reactions" class="view-section" data-subject="chem-chemical-reactions" data-parent="chemistry">
+            <a class="back-btn" href="#chemistry">← Back to Chemistry</a>
+            <p class="section-eyebrow">Chemistry</p>
+            <div class="section-top">
+                <h2 class="section-header">⚗️ Chemical Reactions</h2>
+                <span class="section-count" data-count="chem-chemical-reactions"></span>
+            </div>
+
+            <div class="dashboard-grid">
                 <!-- Balancing -->
                 <div class="sim-card">
                     <h3 class="sim-title">Balancing Equations</h3>
@@ -707,30 +829,6 @@
                     </p>
                     <div class="card-footer">
                         <a href="balancing_equations.html" class="launch-btn">Launch Activity</a>
-                        <span class="status-badge">Interactive Practice</span>
-                    </div>
-                </div>
-
-                <!-- Mole Intro -->
-                <div class="sim-card">
-                    <h3 class="sim-title">Mole Intro</h3>
-                    <p class="sim-desc">
-                        Master the map, one step at a time.
-                    </p>
-                    <div class="card-footer">
-                        <a href="Mole_Intro.html" class="launch-btn">Launch Activity</a>
-                        <span class="status-badge">Interactive Practice</span>
-                    </div>
-                </div>
-
-                <!-- Burette Practice -->
-                <div class="sim-card">
-                    <h3 class="sim-title">Reading a Buret</h3>
-                    <p class="sim-desc">
-                        Practice Reading a Buret
-                    </p>
-                    <div class="card-footer">
-                        <a href="Titration_Practice.html" class="launch-btn">Launch Activity</a>
                         <span class="status-badge">Interactive Practice</span>
                     </div>
                 </div>
@@ -745,16 +843,6 @@
                     </div>
                 </div>
 
-                <!-- Stoichiometry Setup Practice -->
-                <div class="sim-card">
-                    <h3 class="sim-title">Stoichiometry Setup Practice</h3>
-                    <p class="sim-desc">Build dimensional-analysis setups for mole, mass, and particle conversions.</p>
-                    <div class="card-footer">
-                        <a href="Stoichiometry_Setup_Practice.html" class="launch-btn">Launch Activity</a>
-                        <span class="status-badge">Interactive Practice</span>
-                    </div>
-                </div>
-
                 <!-- Net Ionic Equations Review -->
                 <div class="sim-card">
                     <h3 class="sim-title">Net Ionic Equations: Find the Mistake</h3>
@@ -764,14 +852,62 @@
                         <span class="status-badge">Interactive Review</span>
                     </div>
                 </div>
+            </div>
+        </div>
 
-                <!-- Melting Ice and Phase Changes -->
+        <!-- Chemistry unit: Moles & Stoichiometry -->
+        <div id="view-chemistry/moles-stoichiometry" class="view-section" data-subject="chem-moles-stoichiometry" data-parent="chemistry">
+            <a class="back-btn" href="#chemistry">← Back to Chemistry</a>
+            <p class="section-eyebrow">Chemistry</p>
+            <div class="section-top">
+                <h2 class="section-header">⚖️ Moles &amp; Stoichiometry</h2>
+                <span class="section-count" data-count="chem-moles-stoichiometry"></span>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Mole Intro -->
                 <div class="sim-card">
-                    <h3 class="sim-title">Melting Ice and Phase Changes</h3>
-                    <p class="sim-desc">Explore a heating curve and particle models as a 100.0 g water sample warms from ice through liquid water to water vapor.</p>
+                    <h3 class="sim-title">Mole Intro</h3>
+                    <p class="sim-desc">
+                        Master the map, one step at a time.
+                    </p>
                     <div class="card-footer">
-                        <a href="Melting_Ice_and_Phase_Changes.html" class="launch-btn">Launch Activity</a>
-                        <span class="status-badge">Interactive Lab</span>
+                        <a href="Mole_Intro.html" class="launch-btn">Launch Activity</a>
+                        <span class="status-badge">Interactive Practice</span>
+                    </div>
+                </div>
+
+                <!-- Stoichiometry Setup Practice -->
+                <div class="sim-card">
+                    <h3 class="sim-title">Stoichiometry Setup Practice</h3>
+                    <p class="sim-desc">Build dimensional-analysis setups for mole, mass, and particle conversions.</p>
+                    <div class="card-footer">
+                        <a href="Stoichiometry_Setup_Practice.html" class="launch-btn">Launch Activity</a>
+                        <span class="status-badge">Interactive Practice</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chemistry unit: Acids and Bases -->
+        <div id="view-chemistry/acids-bases" class="view-section" data-subject="chem-acids-bases" data-parent="chemistry">
+            <a class="back-btn" href="#chemistry">← Back to Chemistry</a>
+            <p class="section-eyebrow">Chemistry</p>
+            <div class="section-top">
+                <h2 class="section-header">🍋 Acids and Bases</h2>
+                <span class="section-count" data-count="chem-acids-bases"></span>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Burette Practice -->
+                <div class="sim-card">
+                    <h3 class="sim-title">Reading a Buret</h3>
+                    <p class="sim-desc">
+                        Practice Reading a Buret
+                    </p>
+                    <div class="card-footer">
+                        <a href="Titration_Practice.html" class="launch-btn">Launch Activity</a>
+                        <span class="status-badge">Interactive Practice</span>
                     </div>
                 </div>
             </div>
@@ -906,8 +1042,9 @@
 
     <script>
         // --- Navigation Logic ---
-        // Each subject has its own address (e.g. #biology), so the browser's
-        // Back button and iPad back-swipe return to the subject list.
+        // Each subject has its own address (e.g. #biology), and each Chemistry
+        // unit has one under it (e.g. #chemistry/energy), so the browser's
+        // Back button and iPad back-swipe step back one level at a time.
         const views = document.querySelectorAll('.view-section');
         const subjectSections = document.querySelectorAll('.view-section[data-subject]');
         const searchInput = document.getElementById('search');
@@ -918,7 +1055,7 @@
         }
 
         function showCurrentView() {
-            const id = location.hash.slice(1) || 'home';
+            const id = decodeURIComponent(location.hash.slice(1)) || 'home';
             const target = document.getElementById('view-' + id) || document.getElementById('view-home');
             views.forEach(section => section.classList.toggle('active', section === target));
         }
@@ -930,11 +1067,17 @@
         });
 
         // --- Activity counts (updates automatically when cards are added) ---
+        // A subject split into units (data-parent) counts every card in its units.
+        const counts = {};
         subjectSections.forEach(section => {
             const n = section.querySelectorAll('.sim-card:not(.locked)').length;
-            const label = n + (n === 1 ? ' activity' : ' activities');
-            document.querySelectorAll('[data-count="' + section.dataset.subject + '"]')
-                .forEach(el => el.textContent = label);
+            [section.dataset.subject, section.dataset.parent].forEach(key => {
+                if (key) counts[key] = (counts[key] || 0) + n;
+            });
+        });
+        document.querySelectorAll('[data-count]').forEach(el => {
+            const n = counts[el.dataset.count] || 0;
+            el.textContent = n + (n === 1 ? ' activity' : ' activities');
         });
 
         // --- Search across every subject ---
@@ -943,7 +1086,8 @@
             document.body.classList.toggle('searching', query !== '');
             let total = 0;
             subjectSections.forEach(section => {
-                const subjectMatches = section.querySelector('.section-header').textContent.toLowerCase().includes(query);
+                const sectionName = section.querySelector('.section-header').textContent + ' ' + (section.dataset.parent || '');
+                const subjectMatches = sectionName.toLowerCase().includes(query);
                 let matches = 0;
                 section.querySelectorAll('.sim-card').forEach(card => {
                     const hit = !query || subjectMatches || card.textContent.toLowerCase().includes(query);
