@@ -589,7 +589,7 @@ const TIPS={
  mgbr2:'Mg has 2 electrons to give, but each Br needs only 1 — that is why there are 2 Br.',
  ch3oh:'C makes 4 bonds. O makes 2 (one to C, one to H) and keeps 2 lone pairs.',
  pcl3:'P is in group 15 like N: 3 bonds + 1 lone pair.',
- ph4:`Like NH₄⁺. One P–H bond is a <b>${CC}</b>: P supplied both electrons to an H⁺ (which had none).`,
+ ph4:`Like NH₄⁺: P makes 4 single bonds and keeps no lone pairs. The + charge means the ion has one electron fewer: 5 + 4 − 1 = 8.`,
  sio2:'Si is in group 14 like C, so SiO₂ looks just like CO₂: O=Si=O.',
  c3h8:'Three carbons in a chain. Every C makes 4 bonds; every H makes 1.',
  asi3:'As is in group 15 like N: 3 bonds + 1 lone pair. Each I: 1 bond + 3 lone pairs.',
@@ -619,10 +619,10 @@ const TIPS={
  co:`C≡O with a lone pair on each atom. One of the three bonds is a <b>${CC}</b>: O supplied both electrons.`,
  oh:'The extra electron gives O a 3rd lone pair. Brackets and a − charge show it is an ion.',
  cn:'Same 10 electrons as N₂, so the same picture — plus brackets and a − charge.',
- h3te:`Te is in group 16 like O. One Te–H bond is a <b>${CC}</b>: Te supplied both electrons to an H⁺.`,
+ h3te:`Te is in group 16 like O: 3 bonds to H and 1 lone pair. The + charge means one electron fewer: 6 + 3 − 1 = 8.`,
  clo2:`Cl keeps 2 lone pairs. One Cl–O bond is a <b>${CC}</b>: Cl supplied both electrons.`,
  no3:`One N=O double bond and two N–O single bonds (the double bond can go on any O). One N–O bond is a <b>${CC}</b>: both electrons came from N.`,
- nh4:`One N–H bond is a <b>${CC}</b>: N supplied both electrons to an H⁺.`,
+ nh4:`N makes 4 single bonds and keeps no lone pairs. The + charge means the ion has one electron fewer: 5 + 4 − 1 = 8.`,
  hclo4:`Octet rule: 4 single bonds on Cl, and the H goes on an O. Three Cl–O bonds are <b>${CC}s</b>: Cl supplied both electrons.`,
  hbro3:`Br keeps 1 lone pair. Two Br–O bonds are <b>${CC}s</b>: Br supplied both electrons.`,
  h2so4:`Both H are on O atoms. S makes 4 single bonds; the two S–O bonds without H are <b>${CC}s</b>.`,
@@ -697,7 +697,7 @@ function svgModel(m,o={}){
     if(!b.o){ /* atoms that touch but share nothing yet: a faint ring shows where a shared pair can go */
       if(o.slots){const mx=(ax+bx)/2,my=(ay+by)/2;s+=`<circle class="slot" cx="${mx}" cy="${my}" r="10"/>`;}
     }else if(mode==='dash'){
-      ({1:[0],2:[-5,5],3:[-8.5,0,8.5]})[b.o].forEach(k=>{s+=`<line class="bl"${b.lc?` style="stroke:${b.lc}"`:""} x1="${ax+ux*ea+px*k}" y1="${ay+uy*ea+py*k}" x2="${bx-ux*eb+px*k}" y2="${by-uy*eb+py*k}"/>`;});
+      ({1:[0],2:[-5,5],3:[-8.5,0,8.5]})[b.o].forEach((k,ki)=>{const lc=(b.lcs&&b.lcs[ki])||b.lc;s+=`<line class="bl"${lc?` style="stroke:${lc}"`:""} x1="${ax+ux*ea+px*k}" y1="${ay+uy*ea+py*k}" x2="${bx-ux*eb+px*k}" y2="${by-uy*eb+py*k}"/>`;});
     }else{
       const mx=(ax+bx)/2,my=(ay+by)/2;
       ({1:[0],2:[-6,6],3:[-12,0,12]})[b.o].forEach((c,ci)=>{const pc=b.cols&&b.cols[ci];[[-6.5,0],[6.5,1]].forEach(([q,k])=>{s+=`<circle cx="${mx+ux*c+px*q}" cy="${my+uy*c+py*q}" r="${DR}" fill="${pc?pc[k]:INK}"/>`;});});
@@ -888,11 +888,15 @@ function shareAll(m){m.bonds.forEach(b=>{if(!b.o)b.o=1;b.cols=Array(b.o).fill([a
    lone pairs are its own, so the rest go into shared pairs. Where an atom must supply BOTH electrons of a pair,
    that pair is a coordinate covalent bond (e.g. Cl→O in HClO4, N→H+ in NH4+, O→C in CO).
    Search: fewest atoms off their valence count (an H+ with none counts half), then fewest coordinate pairs. */
-function ownCols(m){
+/* how far each atom is from supplying exactly its own valence electrons. The charge explains some of it:
+   a + ion may be short 1 electron per + charge, a − ion may have 1 extra per − charge (on any atoms). */
+function ownDev(d,charge){let s=0,short=0,extra=0;d.forEach(x=>{s+=Math.abs(x);if(x<0)short-=x;else extra+=x;});
+  return s-(charge>0?Math.min(charge,short):charge<0?Math.min(-charge,extra):0);}
+function ownCols(m,charge=0){
   const n=m.atoms.length,c=m.atoms.map((a,i)=>(VAL[a.el]||0)-lpCount(m,i)),isH=m.atoms.map(a=>a.el==='H');
   const P=[];m.bonds.forEach((b,j)=>{for(let k=0;k<b.o;k++)P.push(j);});
   const own=new Array(n).fill(0),give=new Array(P.length).fill(1);
-  const cost=()=>{let s=0;for(let i=0;i<n;i++){const d=own[i]-c[i];s+=isH[i]&&d===-1?0.5:Math.abs(d);}return s;};
+  const cost=()=>ownDev(own.map((v,i)=>v-c[i]),charge);
   let best=give.slice(),bc=1e9;
   if(P.length<=14){
     (function rec(p,coord){
@@ -916,8 +920,8 @@ function ownCounts(m){const own=m.atoms.map((a,i)=>lpCount(m,i));
       pc.forEach(c=>{if(c===ca)own[b.a]++;else if(c===cb)own[b.b]++;else{own[b.a]+=.5;own[b.b]+=.5;}});}});
   return own;}
 /* how far the dot colors are from "each atom supplies its own valence electrons" (an H+ with none counts half) */
-function ownCost(m){const own=ownCounts(m);let s=0;m.atoms.forEach((a,i)=>{const d=own[i]-(VAL[a.el]||0);s+=a.el==='H'&&d===-1?0.5:Math.abs(d);});return s;}
-function keyOwnCost(A,charge){if(A._oc==null)A._oc=ownCost(builderScene(Object.assign({},A,{charge}),{init:'answer'}).model);return A._oc;}
+function ownCost(m,charge=0){const own=ownCounts(m);return ownDev(m.atoms.map((a,i)=>own[i]-(VAL[a.el]||0)),charge);}
+function keyOwnCost(A,charge){if(A._oc==null)A._oc=ownCost(builderScene(Object.assign({},A,{charge}),{init:'answer'}).model,charge);return A._oc;}
 /* Students draw "dots first": atoms that touch start with NOTHING shared. They add shared pairs
    (tap between two atoms) and lone pairs (tap an atom) in the same step, all as dots. */
 function builderScene(mol,cfg={}){
@@ -925,7 +929,7 @@ function builderScene(mol,cfg={}){
   const m={atoms:mol.atoms.map(a=>({el:a.el,x:a.x,y:a.y,d:[[],[],[],[]],col:cfg.cols&&cfg.cols[a.el]})),
     bonds:mol.bonds.map(b=>({a:b.a,b:b.b,o:ans?b.o:0})),
     brackets:mol.charge?[{ids:mol.atoms.map((_,i)=>i),charge:chargeTxt(mol.charge)}]:[]};
-  if(ans){const lp=answerLPs(mol);lp.forEach((n,i)=>placeLPs(m,i,n));ownCols(m);}
+  if(ans){const lp=answerLPs(mol);lp.forEach((n,i)=>placeLPs(m,i,n));ownCols(m,mol.charge||0);}
   if(cfg.prep)cfg.prep(m);
   /* one big tap zone per atom (no gaps). Where you tap inside it decides what happens — see atom() below */
   const sc={model:m,mol,toggle:ans,forceMode:ans?null:'dot',frame:frameOf(m.atoms),locked:false,undoable:!ans,coordOK:!ans&&!cfg.share&&m.bonds.length>0,
@@ -1010,7 +1014,7 @@ function validate(m,mol){
   if(ok&&m.atoms.some(a=>a.d.some(s=>s.length===1))){ok=false;msg='The count is right, but some electrons are <b>unpaired</b>. Lone pairs go 2 on the same side: tap the dots on a side to change them.';}
   /* coordinate covalent bonds are required: the dot colors must show each atom supplying its own valence electrons
      (where an atom has none left to share, the other atom supplies BOTH electrons of the pair). */
-  if(ok&&!m.bonds.some(b=>b.o&&(!b.cols||b.cols.length<b.o))&&ownCost(m)>keyOwnCost(A,mol.charge||0)+1e-9){
+  if(ok&&!m.bonds.some(b=>b.o&&(!b.cols||b.cols.length<b.o))&&ownCost(m,mol.charge||0)>keyOwnCost(A,mol.charge||0)+1e-9){
     ok=false;const own=ownCounts(m);let wi=-1,wd=0;
     /* name the atom that is most short of its own electrons (else the one with the most extra) */
     m.atoms.forEach((a,i)=>{if(a.el==='H')return;const d=own[i]-VAL[a.el];if(d<wd){wd=d;wi=i;}});
@@ -1132,11 +1136,17 @@ function puzzleFinished(cfg){
 
 /* ---------- finished structure: dot form "or" dash form, like the key ---------- */
 /* color key: shared pairs (bonds) in indigo, lone pairs in amber */
-const SHC='#4338CA',LPC='#D97706';
-function roleColored(m0){const m=clone(m0);m.atoms.forEach(a=>{a.d=a.d.map(s=>s.map(()=>LPC));});m.bonds.forEach(b=>{b.cols=Array(b.o).fill([SHC,SHC]);b.lc=SHC;});return m;}
-function legendSVG(cx,y){
-  const d=(x,c)=>`<circle cx="${x}" cy="${y}" r="${DR+0.6}" fill="${c}"/><circle cx="${x+12}" cy="${y}" r="${DR+0.6}" fill="${c}"/>`;
-  return `<g>${d(cx-190,SHC)}<text class="lg" x="${cx-170}" y="${y}">or</text><line x1="${cx-146}" y1="${y}" x2="${cx-120}" y2="${y}" stroke="${SHC}" stroke-width="3.4" stroke-linecap="round"/><text class="lg" x="${cx-110}" y="${y}">shared pair (bond)</text>${d(cx+50,LPC)}<text class="lg" x="${cx+72}" y="${y}">lone pair</text></g>`;
+const SHC='#4338CA',LPC='#D97706',CCC='#DB2777';
+/* a coordinate covalent pair: both dots in one atom's color (and the two atoms have different colors) */
+const isCoordPair=(m,b,pc)=>!!pc&&pc[0]===pc[1]&&acol(m.atoms[b.a])!==acol(m.atoms[b.b]);
+function roleColored(m0){const m=clone(m0);m.atoms.forEach(a=>{a.d=a.d.map(s=>s.map(()=>LPC));});
+  m.bonds.forEach((b,j)=>{const cc=Array.from({length:b.o},(_,k)=>isCoordPair(m0,m0.bonds[j],(m0.bonds[j].cols||[])[k]));
+    b.cols=cc.map(c=>c?[CCC,CCC]:[SHC,SHC]);b.lc=SHC;b.lcs=cc.map(c=>c?CCC:SHC);if(cc.some(Boolean))m.hasCC=true;});return m;}
+function legendSVG(cx,y,cc){
+  const d=(x,c,yy=y)=>`<circle cx="${x}" cy="${yy}" r="${DR+0.6}" fill="${c}"/><circle cx="${x+12}" cy="${yy}" r="${DR+0.6}" fill="${c}"/>`;
+  let s=`<g>${d(cx-190,SHC)}<text class="lg" x="${cx-170}" y="${y}">or</text><line x1="${cx-146}" y1="${y}" x2="${cx-120}" y2="${y}" stroke="${SHC}" stroke-width="3.4" stroke-linecap="round"/><text class="lg" x="${cx-110}" y="${y}">shared pair (bond)</text>${d(cx+50,LPC)}<text class="lg" x="${cx+72}" y="${y}">lone pair</text>`;
+  if(cc){const y2=y+30;s+=`${d(cx-190,CCC,y2)}<text class="lg" x="${cx-170}" y="${y2}">or</text><line x1="${cx-146}" y1="${y2}" x2="${cx-120}" y2="${y2}" stroke="${CCC}" stroke-width="3.4" stroke-linecap="round"/><text class="lg" x="${cx-110}" y="${y2}">coordinate covalent bond</text>`;}
+  return s+'</g>';
 }
 function resultScene(m0){
   const m=roleColored(m0);
@@ -1144,15 +1154,15 @@ function resultScene(m0){
   /* pick side-by-side or stacked, whichever draws bigger in a ~4:3 stage; if both are tiny, show one form with the toggle */
   const fit=(W,H)=>Math.min(1.35/(W+1.8),1/(H+1.8)),fs=fit(2*w+2.2,h+0.9),fv=fit(w,2*h+2.9);
   if(Math.max(fs,fv)<0.13){const sc={model:m,toggle:true,frame:{...f,y1:f.y1+0.9},pad:0.8,minW:500,opt:{},
-    render(mode){return svgModel(m,{mode})+legendSVG((f.x0+f.x1)/2*G,(f.y1+1.05)*G);}};return sc;}
+    render(mode){return svgModel(m,{mode})+legendSVG((f.x0+f.x1)/2*G,(f.y1+1.05)*G,m.hasCC);}};if(m.hasCC)sc.frame.y1+=0.35;return sc;}
   const side=fs>=fv,gap=side?w+2.2:0,vgap=side?0:h+2.0;
   const fr=side?{x0:f.x0,x1:f.x1+gap,y0:f.y0,y1:f.y1}:{x0:f.x0,x1:f.x1,y0:f.y0,y1:f.y1+vgap};
-  const sc={model:m,toggle:false,frame:{...fr,y1:fr.y1+0.9},minW:500,minH:300,pad:0.9,
+  const sc={model:m,toggle:false,frame:{...fr,y1:fr.y1+(m.hasCC?1.25:0.9)},minW:500,minH:300,pad:0.9,
     render(){
       let s=svgModel(m,{mode:'dot'})+svgModel(m,{mode:'dash',dx:gap,dy:vgap});
       const ox=side?(f.x1+1.1)*G:(f.x0+f.x1)/2*G,oy=side?(f.y0+f.y1)/2*G:(f.y1+1.0)*G;
       s+=`<text class="or" x="${ox}" y="${oy}">or</text>`;
-      s+=legendSVG((fr.x0+fr.x1)/2*G,(fr.y1+1.05)*G);return s;}};
+      s+=legendSVG((fr.x0+fr.x1)/2*G,(fr.y1+1.05)*G,m.hasCC);return s;}};
   return sc;
 }
 
@@ -1384,8 +1394,8 @@ const LESSONS=[
   html:`<p>A <b>polyatomic ion</b> is a covalent group of atoms that carries a charge. Example from your notes: ammonium, <b>NH₄⁺</b>.</p><p>The <b>+</b> means the group <b>lost</b> an electron → subtract 1. A <b>−</b> charge means extra electrons → add.</p>`,
   setup(L){L.stage.set(rowScene(MOL.nh4,false));L.lbl('NH₄⁺ <small>ammonium</small>');countTable(L.x,MOL.nh4,{say:L.say,onOk:()=>{L.stage.set(rowScene(MOL.nh4,true));L.done();}});}},
  {t:'Draw NH₄⁺',task:true,
-  html:`<p>N in the middle with 4 H around it. Look at who brings electrons: N has 5, three H atoms bring 1 each, and the 4th is an <b>H⁺</b>, which has <b>none</b>.</p><p>Share a pair with three H atoms as usual. For the H⁺, N supplies <b>both</b> electrons: that is a <b>coordinate covalent bond</b>. Pick <b>Both from one atom</b> under the drawing, then tap between N and that H. Then <b>Check</b>.</p><p>The <b>[brackets]</b> and charge go around the <b>whole</b> ion.</p>`,
-  setup(L){builderTask(L,MOL.nh4,{doneMsg:'4 shared pairs × 2 = 8 electrons, all used, and N has 8 ✓. One N–H bond is a <b>coordinate covalent bond</b>: both of its electrons came from N. No lone pairs this time.'});}},
+  html:`<p>N in the middle with 4 H around it. Place the electrons as dots: a shared pair with each H, then any leftovers. Then <b>Check</b>.</p><p>The <b>[brackets]</b> and charge go around the <b>whole</b> ion.</p>`,
+  setup(L){builderTask(L,MOL.nh4,{doneMsg:'4 shared pairs × 2 = 8 electrons, all used, and N has 8 ✓. No lone pairs this time.'});}},
  {t:'Count hydroxide, OH⁻',task:true,
   html:`<p>Now a negative ion. Count O and H, then adjust for the <b>1−</b> charge.</p>`,
   setup(L){L.stage.set(rowScene(MOL.oh,false));L.lbl('OH⁻ <small>hydroxide</small>');countTable(L.x,MOL.oh,{say:L.say,onOk:()=>{L.stage.set(rowScene(MOL.oh,true));L.done();}});}},
@@ -1611,7 +1621,7 @@ function stepDraw(mol){
   b.append(r);b.append(div(HOWTO_DOTS,'howto'));
 }
 /* does the answer key need a coordinate covalent bond? */
-function needsCC(mol){return ownCost(shareKey(mol))>keyOwnCost(mol,mol.charge||0)+1e-9;}
+function needsCC(mol){return ownCost(shareKey(mol),mol.charge||0)>keyOwnCost(mol,mol.charge||0)+1e-9;}
 function shareKey(mol){const m=builderScene(mol,{init:'answer'}).model;m.bonds.forEach(b=>{b.cols=Array(b.o).fill([acol(m.atoms[b.a]),acol(m.atoms[b.b])]);});return m;}
 function giveHint(mol,sc,b){
   const multi=mol.bonds.some(x=>x.o>1);
@@ -1881,8 +1891,13 @@ function quizFeedback(mol,rec){
   $('pTrack').innerHTML=quizParts(mol).map(p=>`<li class="dn">${p}</li>`).join('');
   const ion=mol.type==='ion',P=rec.parts.filter(Boolean),got=P.filter(p=>p.ok).length;
   const LAB={Type:'What type?','Valence e⁻':'Valence electrons',Arrangement:'Arrangement of atoms',Electrons:'Electrons (octets)'};
+  const why=p=>{if(p.q!=='Electrons'||p.ok||!p.model||!(rec.parts[2]&&rec.parts[2].ok))return'';const v=validate(p.model,mol);if(v.ok)return'';
+    if(/who supplied/.test(v.msg)){const k=builderScene(mol,{init:'answer'}).model,g=k.bonds.map(b=>(b.cols||[]).filter(pc=>isCoordPair(k,b,pc)).map(pc=>[b,pc])).flat()[0],
+      giver=g?(acol(k.atoms[g[0].a])===g[1][0]?k.atoms[g[0].a]:k.atoms[g[0].b]).el:'one atom',other=g?(acol(k.atoms[g[0].a])===g[1][0]?k.atoms[g[0].b]:k.atoms[g[0].a]).el:'';
+      return `<br><span class="small">Every atom had 8, but ${fmt(mol.f,mol.charge)} needs a <b>coordinate covalent bond</b>: <b>${giver}</b> supplies <b>both</b> electrons of the ${giver}–${other} pair. In your drawing every shared pair had one electron from each atom. The pink pair in the correct answer is the coordinate bond.</span>`;}
+    return `<br><span class="small">${v.msg.replace(/Under the drawing[^]*$/,'')}</span>`;};
   const rows=P.map(p=>{const drawn=p.q==='Arrangement'||p.q==='Electrons';
-    return `<li class="${p.ok?'fbok':'fbno'}"><span class="fbm">${p.ok?'✓':'✗'}</span><span><b>${LAB[p.q]||p.q}</b>${drawn?(p.ok?'':' <span class="small">· compare your drawing with the correct one</span>'):`: ${esc(p.got||'—')}${p.ok?'':` <span class="small">→ correct: <b>${esc(p.want)}</b></span>`}`}</span></li>`;}).join('');
+    return `<li class="${p.ok?'fbok':'fbno'}"><span class="fbm">${p.ok?'✓':'✗'}</span><span><b>${LAB[p.q]||p.q}</b>${drawn?(p.ok?'':' <span class="small">· compare your drawing with the correct one</span>'+why(p)):`: ${esc(p.got||'—')}${p.ok?'':` <span class="small">→ correct: <b>${esc(p.want)}</b></span>`}`}</span></li>`;}).join('');
   const all=got===P.length;
   const b=body(`<p class="kicker">Problem ${QZ.i+1} of ${QZ.items.length} · how you did</p>`+head(`${fmt(mol.f,mol.charge)} <small style="font-weight:500;color:var(--muted)">${mol.name}</small>`)+
     `<div class="fbscore ${all?'fbgood':''}">${all?'★ ':''}${got} of ${P.length} correct</div><ul class="fblist">${rows}</ul>`+
