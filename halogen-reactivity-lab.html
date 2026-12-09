@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halogen Reactivity Virtual Lab</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Cpath d='M23 22h18v14H23z' fill='%23c026d3'/%3E%3Cpath d='M23 36h18v9a9 9 0 0 1-18 0z' fill='%23fde68a'/%3E%3Cpath d='M23 8v37a9 9 0 0 0 18 0V8' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #475569;
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --border-light: #e2e8f0;
+            --accent-green: #10b981;
+            --accent-orange: #f97316;
+            --accent-purple: #a855f7;
+            --active-glow: rgba(37, 99, 235, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 1.25rem 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 0.25rem;
+        }
+
+        main {
+            flex: 1;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            padding: 1.25rem;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e293b;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .step-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 0.85rem;
+            margin-bottom: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .step-card.active {
+            border-color: var(--primary);
+            background: #eff6ff;
+            box-shadow: 0 0 0 1px var(--primary);
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .step-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #1e293b;
+            margin-bottom: 0.4rem;
+        }
+
+        .step-desc {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 0.65rem;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1px solid transparent;
+            text-align: center;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+        .btn-primary:disabled {
+            background: #cbd5e1;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            border-color: #cbd5e1;
+            color: #334155;
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background: #f1f5f9;
+        }
+        .btn-secondary:disabled {
+            background: #f8fafc;
+            color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .btn-halide {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            color: #1e293b;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.6rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.15s;
+            width: 100%;
+        }
+        .btn-halide:hover:not(:disabled) {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+        .btn-halide:disabled {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+            color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .chemical-tag {
+            font-family: monospace;
+            font-weight: bold;
+            background: #e2e8f0;
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+
+        .tube-selector-container {
+            margin-top: 0.5rem;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 0.6rem;
+        }
+
+        .selector-header {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 0.4rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .tube-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.3rem;
+        }
+
+        .tube-select-btn {
+            padding: 0.35rem 0;
+            border: 1px solid #cbd5e1;
+            background: white;
+            border-radius: 4px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+        }
+        .tube-select-btn:hover {
+            background: #f1f5f9;
+        }
+        .tube-select-btn.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary-hover);
+        }
+
+        .lab-bench-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 100%);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.03);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            display: block;
+            max-width: 100%;
+        }
+
+        .status-banner {
+            background: #f1f5f9;
+            border-left: 4px solid var(--primary);
+            padding: 0.75rem 1rem;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .status-text {
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: 600;
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        td {
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid var(--border-light);
+            color: #475569;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-none { background: #e2e8f0; color: #64748b; }
+        .badge-cl { background: #ecfccb; color: #3f6212; border: 1px solid #d9f99d; }
+        .badge-br { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .badge-i { background: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff; }
+
+        .color-dot {
+            display: inline-block;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            vertical-align: middle;
+            margin-right: 0.4rem;
+            border: 1px solid rgba(0,0,0,0.15);
+        }
+
+        .ref-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 0.85rem;
+            font-size: 0.85rem;
+        }
+
+        .ref-card h4 {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.4rem;
+            margin-top: 0.4rem;
+            font-size: 0.75rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .tooltip-box {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.95);
+            color: white;
+            padding: 0.6rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.12s;
+            z-index: 10;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            max-width: 260px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🧪 Halogen Reactivity Virtual Lab</h1>
+        <p>Investigate single displacement reactions and halogen solubilities in water vs. hexane</p>
+    </header>
+
+    <main>
+        <!-- Sidebar Controls -->
+        <div class="sidebar">
+            <div class="panel">
+                <div class="panel-title">Lab Procedure & Reagents</div>
+
+                <!-- Step 1: Aqueous Halogens -->
+                <div class="step-card active" id="step1-card">
+                    <div class="step-title"><span class="step-num">1</span>Aqueous Halogens</div>
+                    <div class="step-desc">Add <span class="chemical-tag">Cl₂(aq)</span>, <span class="chemical-tag">Br₂(aq)</span>, and <span class="chemical-tag">I₂(aq)</span> into the test tubes.</div>
+                    <div class="btn-group">
+                        <button id="btn-add-halogens" class="btn btn-primary">
+                            💧 Add Aqueous Halogens
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Hexane -->
+                <div class="step-card" id="step2-card">
+                    <div class="step-title"><span class="step-num">2</span>Add Hexane & Extract</div>
+                    <div class="step-desc">Add non-polar <span class="chemical-tag">C₆H₁₄</span> (upper layer), then shake to extract halogens into hexane.</div>
+                    <div class="btn-group">
+                        <button id="btn-add-hexane" class="btn btn-primary" disabled>
+                            🧪 Add Hexane Layer
+                        </button>
+                        <button id="btn-shake" class="btn btn-secondary" disabled style="margin-top: 0.25rem;">
+                            🫨 Shake & Mix Tubes
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Halide Solutions -->
+                <div class="step-card" id="step3-card">
+                    <div class="step-title"><span class="step-num">3</span>Add Halide Solutions</div>
+                    <div class="step-desc">Select a tube (click below or on canvas), then click a beaker or button to add a halide:</div>
+                    
+                    <div class="tube-selector-container">
+                        <div class="selector-header">
+                            <span>Selected Test Tube:</span>
+                            <span id="selected-tube-badge" style="font-weight: bold; color: var(--primary);">Tube 1</span>
+                        </div>
+                        <div class="tube-grid">
+                            <button class="tube-select-btn" data-tube="1">#1</button>
+                            <button class="tube-select-btn" data-tube="2">#2</button>
+                            <button class="tube-select-btn" data-tube="3">#3</button>
+                            <button class="tube-select-btn" data-tube="4">#4</button>
+                            <button class="tube-select-btn" data-tube="5">#5</button>
+                            <button class="tube-select-btn" data-tube="6">#6</button>
+                        </div>
+                    </div>
+
+                    <div class="btn-group" style="margin-top: 0.75rem;">
+                        <button id="btn-add-nacl" class="btn-halide" disabled>
+                            🧪 Add NaCl(aq)
+                        </button>
+                        <button id="btn-add-nabr" class="btn-halide" disabled>
+                            🧪 Add NaBr(aq)
+                        </button>
+                        <button id="btn-add-nai" class="btn-halide" disabled>
+                            🧪 Add NaI(aq)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Reset -->
+                <button id="btn-reset" class="btn btn-danger" style="margin-top: 0.5rem;">
+                    🔄 Reset Experiment
+                </button>
+            </div>
+
+            <!-- Reference Color Guide -->
+            <div class="ref-card">
+                <h4>Color Guide (in Hexane)</h4>
+                <div class="legend-grid">
+                    <div class="legend-item">
+                        <span class="color-dot" style="background: rgba(215, 245, 155, 0.9);"></span>
+                        <span>Cl₂: Pale Green-Yellow</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="color-dot" style="background: rgba(235, 100, 15, 0.9);"></span>
+                        <span>Br₂: Orange-Amber</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="color-dot" style="background: rgba(160, 35, 170, 0.95);"></span>
+                        <span>I₂: Purple / Violet</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="color-dot" style="background: rgba(225, 240, 250, 0.4);"></span>
+                        <span>Clear / Unreacted Hexane</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Canvas and Observations Notebook -->
+        <div class="lab-bench-container">
+            <!-- Canvas Drawing Area -->
+            <div class="canvas-wrapper">
+                <canvas id="labCanvas" width="940" height="430"></canvas>
+                <div id="tooltip" class="tooltip-box"></div>
+            </div>
+
+            <!-- Status Banner -->
+            <div class="status-banner">
+                <span class="status-text" id="status-message">Laboratory rack set up. Click "Add Aqueous Halogens" to begin.</span>
+                <span id="lab-phase-badge" class="badge badge-none">Empty Rack</span>
+            </div>
+
+            <!-- Observations Notebook -->
+            <div class="panel" style="padding: 1rem;">
+                <div class="panel-title" style="margin-bottom: 0.5rem; font-size: 1rem;">
+                    📋 Lab Notebook & Observations
+                </div>
+                <div class="table-container">
+                    <table id="obs-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">Tube</th>
+                                <th style="width: 150px;">Initial Halogen</th>
+                                <th style="width: 180px;">Initial Color (aq)</th>
+                                <th style="width: 200px;">Hexane Layer Color</th>
+                                <th style="width: 150px;">Added Halide</th>
+                                <th>Final Color (Hexane)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Generated Dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const canvas = document.getElementById('labCanvas');
+        const ctx = canvas.getContext('2d');
+        const tooltip = document.getElementById('tooltip');
+
+        // Buttons
+        const btnAddHalogens = document.getElementById('btn-add-halogens');
+        const btnAddHexane = document.getElementById('btn-add-hexane');
+        const btnShake = document.getElementById('btn-shake');
+        const btnAddNaCl = document.getElementById('btn-add-nacl');
+        const btnAddNaBr = document.getElementById('btn-add-nabr');
+        const btnAddNaI = document.getElementById('btn-add-nai');
+        const btnReset = document.getElementById('btn-reset');
+
+        // Panels & Labels
+        const step1Card = document.getElementById('step1-card');
+        const step2Card = document.getElementById('step2-card');
+        const step3Card = document.getElementById('step3-card');
+        const statusMessage = document.getElementById('status-message');
+        const phaseBadge = document.getElementById('lab-phase-badge');
+        const selectedTubeBadge = document.getElementById('selected-tube-badge');
+        const obsTableBody = document.querySelector('#obs-table tbody');
+        const tubeSelectorBtns = document.querySelectorAll('.tube-select-btn');
+
+        // Simulation State
+        let currentStep = 0; // 0: empty, 1: halogens added, 2: hexane added, 3: shaken/extracted, 4: halide additions occurring
+        let selectedTubeId = 1;
+        let shakeOffset = 0;
+        let isShaking = false;
+
+        const tubes = [
+            { id: 1, initialHalogen: 'Cl₂', aqHalogen: 'Cl₂(aq)', colorAq: 'Pale green-yellow', addedHalide: null, finalHalogen: 'Cl₂', result: '—' },
+            { id: 2, initialHalogen: 'Cl₂', aqHalogen: 'Cl₂(aq)', colorAq: 'Pale green-yellow', addedHalide: null, finalHalogen: 'Cl₂', result: '—' },
+            { id: 3, initialHalogen: 'Br₂', aqHalogen: 'Br₂(aq)', colorAq: 'Orange', addedHalide: null, finalHalogen: 'Br₂', result: '—' },
+            { id: 4, initialHalogen: 'Br₂', aqHalogen: 'Br₂(aq)', colorAq: 'Orange', addedHalide: null, finalHalogen: 'Br₂', result: '—' },
+            { id: 5, initialHalogen: 'I₂', aqHalogen: 'I₂(aq)', colorAq: 'Yellow-brown', addedHalide: null, finalHalogen: 'I₂', result: '—' },
+            { id: 6, initialHalogen: 'I₂', aqHalogen: 'I₂(aq)', colorAq: 'Yellow-brown', addedHalide: null, finalHalogen: 'I₂', result: '—' }
+        ];
+
+        // Three Beakers Configuration
+        const beakers = [
+            { name: 'NaCl', label: 'NaCl(aq)', x: 700, y: 310, width: 62, height: 68, active: false },
+            { name: 'NaBr', label: 'NaBr(aq)', x: 778, y: 310, width: 62, height: 68, active: false },
+            { name: 'NaI', label: 'NaI(aq)', x: 856, y: 310, width: 62, height: 68, active: false }
+        ];
+
+        // Scientific Color Values
+        const COLORS = {
+            glass: 'rgba(230, 242, 255, 0.45)',
+            glassHighlight: 'rgba(255, 255, 255, 0.7)',
+            glassBorder: '#94a3b8',
+            
+            // Aqueous Halogens
+            cl2_aq: 'rgba(225, 242, 175, 0.5)',    // Faint yellow-green
+            br2_aq: 'rgba(230, 130, 25, 0.65)',    // Clear orange
+            i2_aq: 'rgba(165, 85, 10, 0.65)',     // Yellow-brown / amber-iodine
+
+            // Pure Hexane / Colorless aqueous solutions
+            hexane_pure: 'rgba(225, 240, 250, 0.35)',
+            clear_solution: 'rgba(240, 248, 255, 0.38)',
+
+            // Halogens dissolved in Hexane layer
+            cl2_hex: 'rgba(215, 245, 155, 0.7)',   // Pale yellow-green
+            br2_hex: 'rgba(235, 95, 15, 0.88)',    // Dense orange-amber
+            i2_hex: 'rgba(155, 35, 165, 0.88)',    // Vivid violet-purple
+
+            // Depleted aqueous phases below hexane
+            cl2_aq_depleted: 'rgba(242, 248, 235, 0.22)',
+            br2_aq_depleted: 'rgba(245, 225, 200, 0.25)',
+            i2_aq_depleted: 'rgba(240, 225, 210, 0.25)'
+        };
+
+        // Layout Parameters for Tubes
+        const tubeWidth = 50;
+        const tubeHeight = 180;
+        const tubeSpacing = 100;
+        const startX = 65;
+
+        function updateTubeSelectionUI() {
+            selectedTubeBadge.textContent = `Tube ${selectedTubeId}`;
+            tubeSelectorBtns.forEach(btn => {
+                const id = parseInt(btn.getAttribute('data-tube'));
+                if (id === selectedTubeId) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+        }
+
+        function selectTube(id) {
+            selectedTubeId = id;
+            updateTubeSelectionUI();
+            drawLab();
+        }
+
+        tubeSelectorBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectTube(parseInt(btn.getAttribute('data-tube')));
+            });
+        });
+
+        // Update Observations Table
+        function updateTable() {
+            obsTableBody.innerHTML = '';
+            tubes.forEach(t => {
+                let initialColorText = '—';
+                let hexColorText = '—';
+                let addedHalideText = t.addedHalide ? `<span class="chemical-tag">${t.addedHalide}</span>` : '—';
+                let finalColorText = '—';
+
+                if (currentStep >= 1) {
+                    if (t.initialHalogen === 'Cl₂') initialColorText = `<span class="color-dot" style="background: ${COLORS.cl2_aq}"></span>Pale Yellow-Green`;
+                    if (t.initialHalogen === 'Br₂') initialColorText = `<span class="color-dot" style="background: ${COLORS.br2_aq}"></span>Orange`;
+                    if (t.initialHalogen === 'I₂') initialColorText = `<span class="color-dot" style="background: ${COLORS.i2_aq}"></span>Yellow-Brown`;
+                }
+
+                if (currentStep === 2) {
+                    hexColorText = `<span class="color-dot" style="background: ${COLORS.hexane_pure}"></span>Colorless`;
+                } else if (currentStep >= 3) {
+                    if (t.initialHalogen === 'Cl₂') hexColorText = `<span class="color-dot" style="background: ${COLORS.cl2_hex}"></span>Pale Yellow-Green`;
+                    if (t.initialHalogen === 'Br₂') hexColorText = `<span class="color-dot" style="background: ${COLORS.br2_hex}"></span>Orange-Amber`;
+                    if (t.initialHalogen === 'I₂') hexColorText = `<span class="color-dot" style="background: ${COLORS.i2_hex}"></span>Deep Purple`;
+                }
+
+                if (t.addedHalide) {
+                    if (t.finalHalogen === 'Cl₂') {
+                        finalColorText = `<span class="color-dot" style="background: ${COLORS.cl2_hex}"></span>Pale Yellow-Green`;
+                    } else if (t.finalHalogen === 'Br₂') {
+                        finalColorText = `<span class="color-dot" style="background: ${COLORS.br2_hex}"></span>Orange-Amber`;
+                    } else if (t.finalHalogen === 'I₂') {
+                        finalColorText = `<span class="color-dot" style="background: ${COLORS.i2_hex}"></span>Deep Purple`;
+                    }
+                }
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="font-weight: bold;">Tube ${t.id}</td>
+                    <td><span class="badge ${t.initialHalogen === 'Cl₂' ? 'badge-cl' : t.initialHalogen === 'Br₂' ? 'badge-br' : 'badge-i'}">${t.aqHalogen}</span></td>
+                    <td>${initialColorText}</td>
+                    <td>${hexColorText}</td>
+                    <td>${addedHalideText}</td>
+                    <td>${finalColorText}</td>
+                `;
+                obsTableBody.appendChild(row);
+            });
+        }
+
+        // Draw Canvas Lab Setup
+        function drawLab() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Lab Bench Surface
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(0, 330, canvas.width, 100);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(0, 330, canvas.width, 4);
+
+            // Draw Lab Stand / Rack back structure
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(35, 290, 630, 14); // rack base
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(45, 150, 15, 140); // left post
+            ctx.fillRect(635, 150, 15, 140); // right post
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(40, 145, 615, 8); // upper rack bar
+
+            // Draw 3 Beakers on the right side of the bench
+            beakers.forEach(b => {
+                const isHalidesEnabled = (currentStep >= 3);
+
+                // Beaker Table Shadow
+                ctx.fillStyle = 'rgba(51, 65, 85, 0.15)';
+                ctx.beginPath();
+                ctx.ellipse(b.x + b.width / 2, b.y + b.height, b.width / 2 + 3, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Solution inside Beaker (colorless aqueous)
+                const solHeight = b.height * 0.65;
+                ctx.fillStyle = COLORS.clear_solution;
+                ctx.beginPath();
+                ctx.moveTo(b.x + 2, b.y + b.height - 2);
+                ctx.lineTo(b.x + b.width - 2, b.y + b.height - 2);
+                ctx.lineTo(b.x + b.width - 2, b.y + b.height - solHeight);
+                ctx.lineTo(b.x + 2, b.y + b.height - solHeight);
+                ctx.closePath();
+                ctx.fill();
+
+                // Meniscus top
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                ctx.beginPath();
+                ctx.ellipse(b.x + b.width / 2, b.y + b.height - solHeight, b.width / 2 - 2, 2.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Beaker Outline & Glass Texture
+                ctx.strokeStyle = COLORS.glassBorder;
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                // Top lip with spout on left
+                ctx.moveTo(b.x + b.width - 2, b.y);
+                ctx.ellipse(b.x + b.width / 2, b.y, b.width / 2, 3, 0, 0, Math.PI, true);
+                ctx.lineTo(b.x, b.y);
+                // Left side down to bottom curve
+                ctx.lineTo(b.x, b.y + b.height - 4);
+                ctx.arcTo(b.x, b.y + b.height, b.x + 4, b.y + b.height, 4);
+                ctx.lineTo(b.x + b.width - 4, b.y + b.height);
+                ctx.arcTo(b.x + b.width, b.y + b.height, b.x + b.width, b.y + b.height - 4, 4);
+                ctx.lineTo(b.x + b.width, b.y);
+                ctx.stroke();
+
+                // Beaker Top Rim Oval
+                ctx.beginPath();
+                ctx.ellipse(b.x + b.width / 2, b.y, b.width / 2, 3, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Graduation Marks
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.4)';
+                ctx.lineWidth = 1;
+                for (let h = 15; h <= 45; h += 10) {
+                    ctx.beginPath();
+                    ctx.moveTo(b.x + b.width - 12, b.y + b.height - h);
+                    ctx.lineTo(b.x + b.width - 4, b.y + b.height - h);
+                    ctx.stroke();
+                }
+
+                // Glass Specular Highlight
+                ctx.strokeStyle = COLORS.glassHighlight;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(b.x + 4, b.y + 6);
+                ctx.lineTo(b.x + 4, b.y + b.height - 8);
+                ctx.stroke();
+
+                // Chemical Name Label directly on Beaker
+                ctx.fillStyle = '#1e3a8a';
+                ctx.font = 'bold 11px Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(b.name, b.x + b.width / 2, b.y + b.height * 0.58);
+
+                // Label tag below beaker
+                ctx.fillStyle = isHalidesEnabled ? '#1e293b' : '#64748b';
+                ctx.font = 'bold 11px Arial, sans-serif';
+                ctx.fillText(b.label, b.x + b.width / 2, b.y + b.height + 17);
+
+                // Interaction Ring / Badge if halide phase active
+                if (isHalidesEnabled) {
+                    ctx.strokeStyle = 'rgba(37, 99, 235, 0.3)';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(b.x - 3, b.y - 4, b.width + 6, b.height + 25);
+                }
+            });
+
+            // Reagent Bench Label for Beakers
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 11px Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('HALIDE REAGENT SOLUTIONS', 810, 298);
+
+            // Render each test tube
+            tubes.forEach((t, index) => {
+                const isSelected = (t.id === selectedTubeId && currentStep >= 3);
+                const x = startX + index * tubeSpacing + (isShaking ? shakeOffset : 0);
+                const y = 85;
+
+                // Selection glow / highlight behind selected tube
+                if (isSelected) {
+                    ctx.save();
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = '#3b82f6';
+                    ctx.fillStyle = 'rgba(59, 130, 246, 0.15)';
+                    ctx.beginPath();
+                    ctx.roundRect(x - 8, y - 10, tubeWidth + 16, tubeHeight + 20, 12);
+                    ctx.fill();
+                    ctx.restore();
+
+                    // Arrow indicator above tube
+                    ctx.fillStyle = '#2563eb';
+                    ctx.beginPath();
+                    ctx.moveTo(x + tubeWidth / 2, y - 8);
+                    ctx.lineTo(x + tubeWidth / 2 - 6, y - 16);
+                    ctx.lineTo(x + tubeWidth / 2 + 6, y - 16);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Tube shadow / slot opening
+                ctx.fillStyle = '#334155';
+                ctx.beginPath();
+                ctx.ellipse(x + tubeWidth / 2, y + tubeHeight, tubeWidth / 2 + 4, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Draw Liquid Contents
+                const bottomY = y + tubeHeight - 12;
+
+                if (currentStep >= 1) {
+                    if (currentStep === 1) {
+                        // Aqueous solution fill
+                        let aqColor = COLORS.cl2_aq;
+                        if (t.initialHalogen === 'Br₂') aqColor = COLORS.br2_aq;
+                        if (t.initialHalogen === 'I₂') aqColor = COLORS.i2_aq;
+
+                        ctx.fillStyle = aqColor;
+                        ctx.beginPath();
+                        ctx.moveTo(x + 2, bottomY);
+                        ctx.lineTo(x + tubeWidth - 2, bottomY);
+                        ctx.lineTo(x + tubeWidth - 2, bottomY - 60);
+                        ctx.lineTo(x + 2, bottomY - 60);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        // Rounded tube bottom content
+                        ctx.beginPath();
+                        ctx.arc(x + tubeWidth / 2, bottomY, tubeWidth / 2 - 2, 0, Math.PI);
+                        ctx.fill();
+
+                        // Meniscus
+                        ctx.fillStyle = aqColor;
+                        ctx.beginPath();
+                        ctx.ellipse(x + tubeWidth / 2, bottomY - 60, tubeWidth / 2 - 2, 3, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        // Two layers (Aqueous below, Hexane on top)
+                        let bottomColor = COLORS.cl2_aq_depleted;
+                        if (t.initialHalogen === 'Br₂') bottomColor = COLORS.br2_aq_depleted;
+                        if (t.initialHalogen === 'I₂') bottomColor = COLORS.i2_aq_depleted;
+
+                        let topColor = COLORS.hexane_pure;
+
+                        if (currentStep >= 3) {
+                            const halogenInHexane = t.finalHalogen;
+                            if (currentStep === 3 && !t.addedHalide) {
+                                if (t.initialHalogen === 'Cl₂') topColor = COLORS.cl2_hex;
+                                if (t.initialHalogen === 'Br₂') topColor = COLORS.br2_hex;
+                                if (t.initialHalogen === 'I₂') topColor = COLORS.i2_hex;
+                            } else {
+                                if (halogenInHexane === 'Cl₂') topColor = COLORS.cl2_hex;
+                                if (halogenInHexane === 'Br₂') topColor = COLORS.br2_hex;
+                                if (halogenInHexane === 'I₂') topColor = COLORS.i2_hex;
+                            }
+                        }
+
+                        // Bottom layer (aqueous)
+                        ctx.fillStyle = bottomColor;
+                        ctx.beginPath();
+                        ctx.moveTo(x + 2, bottomY);
+                        ctx.lineTo(x + tubeWidth - 2, bottomY);
+                        ctx.lineTo(x + tubeWidth - 2, bottomY - 50);
+                        ctx.lineTo(x + 2, bottomY - 50);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        ctx.beginPath();
+                        ctx.arc(x + tubeWidth / 2, bottomY, tubeWidth / 2 - 2, 0, Math.PI);
+                        ctx.fill();
+
+                        ctx.fillStyle = bottomColor;
+                        ctx.beginPath();
+                        ctx.ellipse(x + tubeWidth / 2, bottomY - 50, tubeWidth / 2 - 2, 3, 0, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        // Interface boundary line
+                        ctx.strokeStyle = 'rgba(0, 0, 0, 0.15)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.ellipse(x + tubeWidth / 2, bottomY - 50, tubeWidth / 2 - 2, 3, 0, 0, Math.PI);
+                        ctx.stroke();
+
+                        // Top layer (Hexane)
+                        ctx.fillStyle = topColor;
+                        ctx.beginPath();
+                        ctx.moveTo(x + 2, bottomY - 50);
+                        ctx.lineTo(x + tubeWidth - 2, bottomY - 50);
+                        ctx.lineTo(x + tubeWidth - 2, bottomY - 95);
+                        ctx.lineTo(x + 2, bottomY - 95);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        ctx.fillStyle = topColor;
+                        ctx.beginPath();
+                        ctx.ellipse(x + tubeWidth / 2, bottomY - 95, tubeWidth / 2 - 2, 3, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Glass Tube Body
+                ctx.strokeStyle = isSelected ? '#2563eb' : COLORS.glassBorder;
+                ctx.lineWidth = isSelected ? 2.2 : 1.8;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x, y + tubeHeight - tubeWidth / 2);
+                ctx.arc(x + tubeWidth / 2, y + tubeHeight - tubeWidth / 2, tubeWidth / 2, Math.PI, 0, true);
+                ctx.lineTo(x + tubeWidth, y);
+                ctx.stroke();
+
+                // Tube Lip / Rim
+                ctx.beginPath();
+                ctx.ellipse(x + tubeWidth / 2, y, tubeWidth / 2 + 3, 3.5, 0, 0, Math.PI * 2);
+                ctx.strokeStyle = isSelected ? '#2563eb' : COLORS.glassBorder;
+                ctx.lineWidth = isSelected ? 2.5 : 2;
+                ctx.stroke();
+                ctx.fillStyle = isSelected ? 'rgba(219, 234, 254, 0.6)' : 'rgba(210, 230, 245, 0.4)';
+                ctx.fill();
+
+                // Glass Specular Highlight Reflection
+                ctx.strokeStyle = COLORS.glassHighlight;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(x + 5, y + 10);
+                ctx.lineTo(x + 5, y + tubeHeight - 20);
+                ctx.stroke();
+
+                // Tube Label Card below tube on rack (enlarged & improved padding)
+                ctx.fillStyle = isSelected ? '#eff6ff' : '#ffffff';
+                ctx.strokeStyle = isSelected ? '#2563eb' : '#94a3b8';
+                ctx.lineWidth = isSelected ? 2 : 1;
+                ctx.beginPath();
+                ctx.roundRect(x - 18, y + tubeHeight + 12, tubeWidth + 36, 56, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                // Tube Number badge (enlarged)
+                ctx.fillStyle = isSelected ? '#2563eb' : '#1e3a8a';
+                ctx.beginPath();
+                ctx.arc(x + tubeWidth / 2, y + tubeHeight + 23, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 11px Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(t.id, x + tubeWidth / 2, y + tubeHeight + 27);
+
+                // Initial Reagent Text (enlarged Arial)
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 13px Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(t.aqHalogen, x + tubeWidth / 2, y + tubeHeight + 45);
+
+                // Added Salt label (enlarged Arial)
+                if (t.addedHalide) {
+                    ctx.fillStyle = '#059669';
+                    ctx.font = 'bold 12px Arial, sans-serif';
+                    ctx.fillText('+' + t.addedHalide, x + tubeWidth / 2, y + tubeHeight + 61);
+                } else {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = 'italic 11px Arial, sans-serif';
+                    ctx.fillText(currentStep >= 3 ? 'Select' : 'Empty', x + tubeWidth / 2, y + tubeHeight + 61);
+                }
+            });
+
+            // Rack front plate/rail
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.fillRect(40, 225, 620, 22);
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(40, 225, 620, 22);
+        }
+
+        // Mouse Events for Selection & Tooltips
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            // Check beaker clicks first if halides enabled
+            if (currentStep >= 3) {
+                for (const b of beakers) {
+                    if (mouseX >= b.x && mouseX <= b.x + b.width && mouseY >= b.y && mouseY <= b.y + b.height + 25) {
+                        addHalide(b.name);
+                        return;
+                    }
+                }
+            }
+
+            // Tube clicks
+            if (currentStep >= 3) {
+                tubes.forEach((t, index) => {
+                    const x = startX + index * tubeSpacing;
+                    const y = 85;
+                    if (mouseX >= x - 10 && mouseX <= x + tubeWidth + 10 && mouseY >= y && mouseY <= y + tubeHeight + 70) {
+                        selectTube(t.id);
+                    }
+                });
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            let hoveredTube = null;
+            let hoveredBeaker = null;
+
+            // Check beakers
+            beakers.forEach(b => {
+                if (mouseX >= b.x && mouseX <= b.x + b.width && mouseY >= b.y && mouseY <= b.y + b.height + 25) {
+                    hoveredBeaker = b;
+                }
+            });
+
+            // Check tubes
+            tubes.forEach((t, index) => {
+                const x = startX + index * tubeSpacing;
+                const y = 85;
+                if (mouseX >= x - 5 && mouseX <= x + tubeWidth + 5 && mouseY >= y && mouseY <= y + tubeHeight + 70) {
+                    hoveredTube = t;
+                }
+            });
+
+            if (hoveredBeaker) {
+                tooltip.style.opacity = '1';
+                tooltip.style.left = `${e.clientX - rect.left + 15}px`;
+                tooltip.style.top = `${e.clientY - rect.top + 15}px`;
+                tooltip.innerHTML = `<strong>Beaker: ${hoveredBeaker.label}</strong><br>Contains: Colorless aqueous solution of ${hoveredBeaker.name}.<br>${currentStep >= 3 ? '<span style="color:#60a5fa; font-weight:bold;">Click to add to Selected Tube</span>' : '<span style="color:#94a3b8;">Locked until Step 3</span>'}`;
+                canvas.style.cursor = currentStep >= 3 ? 'pointer' : 'default';
+            } else if (hoveredTube) {
+                tooltip.style.opacity = '1';
+                tooltip.style.left = `${e.clientX - rect.left + 15}px`;
+                tooltip.style.top = `${e.clientY - rect.top + 15}px`;
+
+                let content = `<strong>Test Tube ${hoveredTube.id}</strong><br>`;
+                if (currentStep === 0) {
+                    content += `State: Empty`;
+                } else if (currentStep === 1) {
+                    content += `Contains: ${hoveredTube.aqHalogen}<br>Color: ${hoveredTube.colorAq}`;
+                } else if (currentStep === 2) {
+                    content += `Contains: ${hoveredTube.aqHalogen} + Hexane<br>Top layer: Clear Hexane (Unshaken)<br>Bottom: Aqueous`;
+                } else if (currentStep >= 3) {
+                    let hexC = hoveredTube.finalHalogen === 'Cl₂' ? 'Pale green-yellow' : hoveredTube.finalHalogen === 'Br₂' ? 'Orange-amber' : 'Deep purple';
+                    content += `Initial: ${hoveredTube.aqHalogen}<br>Top layer (Hexane): <strong>${hexC}</strong><br>Bottom (Aqueous): Clear/Depleted`;
+                    if (hoveredTube.addedHalide) {
+                        content += `<br>Added Halide: ${hoveredTube.addedHalide}`;
+                    } else {
+                        content += `<br><span style="color:#60a5fa;">Click tube to select & add halide</span>`;
+                    }
+                }
+                tooltip.innerHTML = content;
+                canvas.style.cursor = currentStep >= 3 ? 'pointer' : 'default';
+            } else {
+                tooltip.style.opacity = '0';
+                canvas.style.cursor = 'default';
+            }
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            tooltip.style.opacity = '0';
+            canvas.style.cursor = 'default';
+        });
+
+        // Add Halide Reaction Logic
+        function addHalide(halideName) {
+            const t = tubes.find(tube => tube.id === selectedTubeId);
+            if (!t) return;
+
+            currentStep = 4;
+            t.addedHalide = halideName;
+
+            let reactionOccurred = false;
+            let outcomeHalogen = t.initialHalogen;
+
+            if (t.initialHalogen === 'Cl₂') {
+                if (halideName === 'NaBr') {
+                    outcomeHalogen = 'Br₂';
+                    reactionOccurred = true;
+                    t.result = 'Reaction: Cl₂ displaced Br⁻ to form Br₂ (Orange-amber in hexane)';
+                } else if (halideName === 'NaI') {
+                    outcomeHalogen = 'I₂';
+                    reactionOccurred = true;
+                    t.result = 'Reaction: Cl₂ displaced I⁻ to form I₂ (Deep purple in hexane)';
+                } else {
+                    t.result = 'No Reaction: Cl₂ does not displace Cl⁻';
+                }
+            } else if (t.initialHalogen === 'Br₂') {
+                if (halideName === 'NaI') {
+                    outcomeHalogen = 'I₂';
+                    reactionOccurred = true;
+                    t.result = 'Reaction: Br₂ displaced I⁻ to form I₂ (Deep purple in hexane)';
+                } else if (halideName === 'NaCl') {
+                    t.result = 'No Reaction: Br₂ cannot displace Cl⁻';
+                } else {
+                    t.result = 'No Reaction: Br₂ does not displace Br⁻';
+                }
+            } else if (t.initialHalogen === 'I₂') {
+                if (halideName === 'NaCl') {
+                    t.result = 'No Reaction: I₂ cannot displace Cl⁻';
+                } else if (halideName === 'NaBr') {
+                    t.result = 'No Reaction: I₂ cannot displace Br⁻';
+                } else {
+                    t.result = 'No Reaction: I₂ does not displace I⁻';
+                }
+            }
+
+            t.finalHalogen = outcomeHalogen;
+
+            // Animate brief mixing / reaction
+            isShaking = true;
+            statusMessage.textContent = `Adding ${halideName}(aq) to Tube ${t.id} and mixing...`;
+            
+            let count = 0;
+            const mixAnimation = () => {
+                count++;
+                shakeOffset = Math.sin(count * 0.9) * 4;
+                drawLab();
+
+                if (count < 22) {
+                    requestAnimationFrame(mixAnimation);
+                } else {
+                    isShaking = false;
+                    shakeOffset = 0;
+                    statusMessage.textContent = reactionOccurred 
+                        ? `Reaction observed in Tube ${t.id}: ${t.result}`
+                        : `No reaction observed in Tube ${t.id}: ${t.result}`;
+                    phaseBadge.textContent = 'Halide Added';
+                    phaseBadge.className = 'badge badge-i';
+
+                    updateTable();
+                    drawLab();
+                }
+            };
+            mixAnimation();
+        }
+
+        // Action Handlers
+        btnAddHalogens.addEventListener('click', () => {
+            currentStep = 1;
+            statusMessage.textContent = 'Aqueous solutions of Cl₂, Br₂, and I₂ added. Note their initial aqueous colors.';
+            phaseBadge.textContent = 'Aqueous Halogens Added';
+            phaseBadge.className = 'badge badge-cl';
+
+            step1Card.classList.remove('active');
+            step2Card.classList.add('active');
+
+            btnAddHalogens.disabled = true;
+            btnAddHexane.disabled = false;
+
+            updateTable();
+            drawLab();
+        });
+
+        btnAddHexane.addEventListener('click', () => {
+            currentStep = 2;
+            statusMessage.textContent = 'Hexane added! Notice the colorless top layer (hexane is less dense than water). Now click "Shake & Mix Tubes".';
+            phaseBadge.textContent = 'Hexane Added (2 Layers)';
+            phaseBadge.className = 'badge badge-none';
+
+            btnAddHexane.disabled = true;
+            btnShake.disabled = false;
+
+            updateTable();
+            drawLab();
+        });
+
+        btnShake.addEventListener('click', () => {
+            if (isShaking) return;
+            isShaking = true;
+            btnShake.disabled = true;
+            statusMessage.textContent = 'Shaking test tubes... Halogens are non-polar and extract into the upper hexane layer!';
+
+            let count = 0;
+            const shake = () => {
+                count++;
+                shakeOffset = Math.sin(count * 0.8) * 6;
+                drawLab();
+
+                if (count < 35) {
+                    requestAnimationFrame(shake);
+                } else {
+                    isShaking = false;
+                    shakeOffset = 0;
+                    currentStep = 3;
+                    statusMessage.textContent = 'Extraction complete! Halogens have dissolved in the hexane layer. Select a tube and test with NaCl, NaBr, or NaI (click a beaker or button).';
+                    phaseBadge.textContent = 'Extracted in Hexane';
+                    phaseBadge.className = 'badge badge-br';
+
+                    step2Card.classList.remove('active');
+                    step3Card.classList.add('active');
+
+                    btnAddNaCl.disabled = false;
+                    btnAddNaBr.disabled = false;
+                    btnAddNaI.disabled = false;
+
+                    selectTube(1);
+                    updateTable();
+                    drawLab();
+                }
+            };
+            shake();
+        });
+
+        btnAddNaCl.addEventListener('click', () => addHalide('NaCl'));
+        btnAddNaBr.addEventListener('click', () => addHalide('NaBr'));
+        btnAddNaI.addEventListener('click', () => addHalide('NaI'));
+
+        btnReset.addEventListener('click', () => {
+            currentStep = 0;
+            selectedTubeId = 1;
+            statusMessage.textContent = 'Laboratory rack set up. Click "Add Aqueous Halogens" to begin.';
+            phaseBadge.textContent = 'Empty Rack';
+            phaseBadge.className = 'badge badge-none';
+
+            step1Card.classList.add('active');
+            step2Card.classList.remove('active');
+            step3Card.classList.remove('active');
+
+            btnAddHalogens.disabled = false;
+            btnAddHexane.disabled = true;
+            btnShake.disabled = true;
+            btnAddNaCl.disabled = true;
+            btnAddNaBr.disabled = true;
+            btnAddNaI.disabled = true;
+
+            tubes.forEach(t => {
+                t.addedHalide = null;
+                t.finalHalogen = t.initialHalogen;
+                t.result = '—';
+            });
+
+            updateTubeSelectionUI();
+            updateTable();
+            drawLab();
+        });
+
+        // Initialize view automatically
+        updateTubeSelectionUI();
+        updateTable();
+        drawLab();
+    </script>
+</body>
+</html>
