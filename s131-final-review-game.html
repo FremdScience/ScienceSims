@@ -474,8 +474,8 @@ function openQ(b){
   const can='speechSynthesis' in window;
   show(`<div class="qhead"><span class="tag">? block ${b.q+1} of ${blocks.length}</span>${can?'<button class="speak" id="say"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#1b1530"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="#1b1530" stroke-width="2" fill="none"/></svg>Read aloud</button>':''}</div>
   <div class="qtext">${esc(Q.q)}</div>${Q.f?`<div class="figwrap">${FIG[Q.f]()}</div>`:''}
-  <div id="ch">${opts.map((o,i)=>`<button class="choice" data-v="${esc(o)}"><span class="k">${'abcdefgh'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="fb"></div>`);
-  if(can)$('say').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(Q.q+' '+opts.map((o,i)=>'abcdefgh'[i]+'. '+o).join('. '));u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+  <div id="ch">${opts.map((o,i)=>`<button class="choice" data-v="${esc(o)}"><span class="k">${'abcdef'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="fb"></div>`);
+  if(can)$('say').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(Q.q+' '+opts.map((o,i)=>'abcdef'[i]+'. '+o).join('. '));u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
   ov.querySelectorAll('.choice').forEach(btn=>btn.onclick=()=>pick(btn));
 }
 function pick(btn){
