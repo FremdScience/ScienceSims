@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="Mito's Cell Quest: a biology semester 1 review platformer game.">
 <title>S131 First Semester Final Review Game</title>
@@ -17,7 +17,7 @@
    LAYOUT game fills the screen; HUD strip on top; touch pad at bottom on tablets; question card centred */
 :root{color-scheme:dark;--ink:#1b1530;--gold:#ffc93c;--card:#fffdf6;--good:#1f9d55;--bad:#d64045;--plum:#5b2a86}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;background:#120d24;overflow:hidden}
+html,body{height:100%;margin:0;touch-action:manipulation;-webkit-text-size-adjust:100%;background:#120d24;overflow:hidden}
 *{box-sizing:border-box;min-width:0}
 body{font:17px/1.45 "Atkinson Hyperlegible Next",Verdana,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #app{position:fixed;inset:0}
@@ -27,7 +27,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .pill b{color:var(--gold)}
 #hWorld{font-family:Bungee,Verdana,sans-serif;font-weight:400;font-size:14px}
 #menuBtn{pointer-events:auto;margin-left:auto;border:0;color:#fff;cursor:pointer;font:inherit;font-weight:700}
-#pad{position:absolute;left:0;right:0;bottom:0;height:130px;display:none;justify-content:space-between;align-items:center;padding:0 max(18px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(18px,env(safe-area-inset-left,0px))}
+#pad{touch-action:none;-webkit-user-select:none;user-select:none;position:absolute;left:0;right:0;bottom:0;height:130px;display:none;justify-content:space-between;align-items:center;padding:0 max(18px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(18px,env(safe-area-inset-left,0px))}
 #pad.on{display:flex}
 .pgroup{display:flex;gap:14px}
 .pbtn{width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.55);display:grid;place-items:center;touch-action:none}
@@ -429,6 +429,9 @@ for(const[id,key]of[['bL','l'],['bR','r'],['bJump','j']]){const b=$(id);
   const off=e=>{b.classList.remove('down');keys[key]=false};
   b.addEventListener('pointerdown',on);for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,off);
   b.addEventListener('contextmenu',e=>e.preventDefault())}
+for(const el of[pad,cv]){for(const ev of['touchstart','touchend','touchmove'])el.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault()},{passive:false})}
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
 $('menuBtn').addEventListener('click',()=>{if(mode==='play')pauseMenu()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pauseMenu()});
 
