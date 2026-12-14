@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Mito's Cell Quest: a biology semester 1 review platformer game.">
+<title>S131 First Semester Final Review Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Bungee&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a classroom arcade game
+   IDEA a jump-and-run platformer set inside biology: test-tube pipes, ATP coins, virus enemies, a membrane gate, a DNA flagpole
+   PICTURE the live game canvas, full screen, each world its own sky and ground
+   COLOUR per-world sky and soil; gold question blocks; question cards in dark ink on warm white
+   TYPE Bungee display + Atkinson Hyperlegible Next text
+   LAYOUT game fills the screen; HUD strip on top; touch pad at bottom on tablets; question card centred */
+:root{color-scheme:dark;--ink:#1b1530;--gold:#ffc93c;--card:#fffdf6;--good:#1f9d55;--bad:#d64045;--plum:#5b2a86}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#120d24;overflow:hidden}
+*{box-sizing:border-box;min-width:0}
+body{font:17px/1.45 "Atkinson Hyperlegible Next",Verdana,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#app{position:fixed;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.pill{background:rgba(18,13,36,.78);border-radius:999px;padding:6px 13px;font-weight:700;white-space:nowrap;font-size:16px}
+.pill b{color:var(--gold)}
+#hWorld{font-family:Bungee,Verdana,sans-serif;font-weight:400;font-size:14px}
+#menuBtn{pointer-events:auto;margin-left:auto;border:0;color:#fff;cursor:pointer;font:inherit;font-weight:700}
+#pad{position:absolute;left:0;right:0;bottom:0;height:130px;display:none;justify-content:space-between;align-items:center;padding:0 max(18px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(18px,env(safe-area-inset-left,0px))}
+#pad.on{display:flex}
+.pgroup{display:flex;gap:14px}
+.pbtn{width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.55);display:grid;place-items:center;touch-action:none}
+.pbtn.down{background:rgba(255,255,255,.4)}
+.pbtn svg{width:38px;height:38px;fill:#fff}
+#bJump{width:104px;height:104px;background:rgba(255,201,60,.35);border-color:var(--gold);font-family:Bungee,Verdana,sans-serif;font-size:16px;color:#fff}
+#bJump.down{background:rgba(255,201,60,.7)}
+#toast{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--card);color:var(--ink);font-weight:700;padding:10px 18px;border-radius:14px;max-width:min(90vw,520px);text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.3);transition:opacity .3s;opacity:0;pointer-events:none}
+#toast.show{opacity:1}
+.ov{position:absolute;inset:0;display:flex;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:rgba(10,6,24,.5);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.card{background:var(--card);color:var(--ink);border-radius:22px;max-width:720px;width:100%;padding:clamp(18px,3vw,28px);box-shadow:0 8px 0 rgba(0,0,0,.35);margin:auto}
+.card h1{font-family:Bungee,Verdana,sans-serif;font-weight:400;font-size:clamp(30px,6vw,48px);line-height:1.05;letter-spacing:-.01em;margin:0 0 6px;color:var(--plum)}
+.card h2{font-family:Bungee,Verdana,sans-serif;font-weight:400;font-size:clamp(22px,4vw,30px);line-height:1.1;margin:0 0 8px;color:var(--plum)}
+.card p{margin:8px 0}
+.sub{color:#5a5170;font-size:16px}
+.btn{font-family:Bungee,Verdana,sans-serif;font-size:18px;background:var(--gold);color:var(--ink);border:0;border-radius:14px;padding:14px 22px;box-shadow:0 5px 0 #c58a00;cursor:pointer;min-height:52px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c58a00}
+.btn.alt{background:#e9e3f7;box-shadow:0 5px 0 #b9add6}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;align-items:center}
+label{font-weight:700;display:block;margin-top:14px}
+input[type=text]{font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:3px solid #cfc6e6;width:100%;max-width:360px;margin-top:6px;color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;margin-top:14px}
+.how div{background:#f1ecfb;border-radius:14px;padding:10px 12px;font-size:15px}
+.how b{display:block;font-size:16px}
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.wbtn{font:inherit;text-align:left;border:0;border-radius:16px;padding:12px;min-height:96px;cursor:pointer;color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.wbtn .n{font-family:Bungee,Verdana,sans-serif;font-size:14px;opacity:.9}
+.wbtn .t{font-weight:700;font-size:16px;line-height:1.15}
+.wbtn .s{font-size:13px;font-weight:700;background:rgba(0,0,0,.28);border-radius:999px;padding:2px 9px;align-self:flex-start;margin-top:6px}
+.wbtn[disabled]{filter:grayscale(1) brightness(.75);cursor:not-allowed}
+@media(max-width:520px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qhead{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.tag{font-family:Bungee,Verdana,sans-serif;font-size:13px;background:var(--gold);color:var(--ink);border-radius:8px;padding:4px 10px}
+.speak{font:inherit;font-weight:700;font-size:15px;border:2px solid #cfc6e6;background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.speak svg{width:18px;height:18px}
+.qtext{font-size:clamp(19px,2.6vw,22px);font-weight:700;margin:12px 0 4px;line-height:1.35;-webkit-user-select:text;user-select:text}
+.figwrap{margin:10px 0;display:flex;justify-content:center;overflow-x:auto}
+.figwrap svg{width:100%;max-width:420px;height:auto;max-height:240px}
+.figwrap text{font-family:"Atkinson Hyperlegible Next",Verdana,sans-serif;fill:#1b1530}
+.figwrap table{border-collapse:collapse;font-size:16px}
+.figwrap th,.figwrap td{border:2px solid #cfc6e6;padding:7px 12px;text-align:center;white-space:nowrap}
+.figwrap th{background:#f1ecfb}
+.choice{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;font-size:19px;padding:13px 16px;margin-top:10px;border-radius:14px;border:3px solid #d9d2ef;background:#fff;color:var(--ink);cursor:pointer;min-height:58px}
+.choice .k{font-family:Bungee,Verdana,sans-serif;font-size:15px;width:32px;height:32px;flex:none;border-radius:9px;background:#efe9fb;display:grid;place-items:center}
+.choice:hover:not([disabled]){border-color:var(--plum)}
+.choice.wrong{border-color:var(--bad);background:#fde8e9;text-decoration:line-through;color:#7a5560}
+.choice.right{border-color:var(--good);background:#e3f6ea}
+.choice[disabled]{cursor:default}
+.fb{margin-top:14px;border-radius:14px;padding:12px 14px;font-size:18px}
+.fb.no{background:#fde8e9;color:#7d1d22}
+.fb.yes{background:#e3f6ea;color:#0f5132}
+.fb b{display:block;font-family:Bungee,Verdana,sans-serif;font-weight:400;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:10px;margin-top:12px}
+.stats div{background:#f1ecfb;border-radius:14px;padding:10px 14px}
+.stats b{display:block;font-family:Bungee,Verdana,sans-serif;font-weight:400;font-size:26px;color:var(--plum)}
+.scroll{overflow-x:auto}
+table.res{border-collapse:collapse;width:100%;margin-top:12px;font-size:15px}
+table.res th,table.res td{border-bottom:1px solid #e1dbef;padding:6px 6px;text-align:left}
+table.res td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.miss{margin:8px 0 0;padding-left:20px;font-size:15px}
+.miss li{margin:6px 0}
+.cert{border:4px double var(--plum);border-radius:16px;padding:14px}
+</style>
+</head>
+<body>
+
+
+<div id="app">
+  <canvas id="c" aria-label="Game screen"></canvas>
+  <div id="hud" hidden>
+    <span class="pill" id="hWorld">World 1</span>
+    <span class="pill">? blocks <b id="hQ">0/0</b></span>
+    <span class="pill">ATP <b id="hA">0</b></span>
+    <span class="pill">Score <b id="hS">0</b></span>
+    <button class="pill" id="menuBtn">Pause</button>
+  </div>
+  <div id="pad">
+    <div class="pgroup">
+      <div class="pbtn" id="bL" aria-label="Move left"><svg viewBox="0 0 24 24"><path d="M15.5 4 7 12l8.5 8z"/></svg></div>
+      <div class="pbtn" id="bR" aria-label="Move right"><svg viewBox="0 0 24 24"><path d="M8.5 4 17 12l-8.5 8z"/></svg></div>
+    </div>
+    <div class="pbtn" id="bJump" aria-label="Jump">Jump</div>
+  </div>
+  <div id="toast"></div>
+  <div class="ov" id="ov"></div>
+</div>
+
+<script>
+{
+const T=32,ROWS=13,VH=ROWS*T;
+const WORLDS=[
+{name:"Life Lab",topics:"Characteristics of life · Observations and inferences",sky:["#7cc8ff","#dff4ff"],ground:"#6b4423",top:"#4caf50",brick:"#c8553d",deco:"hills",dc:"#5fae55",ui:"#2f8f3a",Q:[
+{q:"A sunflower turns its face to follow the sun across the sky. Which characteristic of life does this show?",c:["Responding to the environment","Made of cells","Reproduction"],t:"The sun is part of the plant's environment. The plant reacts to it, so it is responding to the environment."},
+{q:"A tiny tadpole slowly changes into a big frog. Which characteristic of life does this show?",c:["Growth and development","Homeostasis","Contains DNA"],t:"Getting bigger and changing form as you get older is growth and development."},
+{q:"A student looks at onion skin under a microscope and sees the picture below. Which characteristic of life does this show?",f:"onion",c:["Made of cells","Uses and obtains energy","Reproduction"],t:"Those tiny boxes are cells. All living things are made of cells."},
+{q:"“There are 12 eggs in the carton.” What type of statement is this?",c:["Quantitative observation","Qualitative observation","Inference"],t:"It uses a number (12). QUANTitative = QUANTity = numbers."},
+{q:"“The flower is bright yellow and smells sweet.” What type of statement is this?",c:["Qualitative observation","Quantitative observation","Inference"],t:"It describes color and smell using your senses, with no numbers. QUALitative = QUALities."},
+{q:"“The floor is wet, so someone must have spilled a drink.” What type of statement is this?",c:["Inference","Qualitative observation","Quantitative observation"],t:"“Must have” is a guess about WHY something happened. That is an inference."}]},
+{name:"Method Meadow",topics:"Scientific method · Hypothesis · Control group · Variables",sky:["#ffc94d","#fff3c9"],ground:"#7a4f2a",top:"#7cb518",brick:"#d97b29",deco:"hills",dc:"#a3c94a",ui:"#b7791f",Q:[
+{q:"Jada thinks her dog will eat faster if its food is warm. What is her educated guess called?",c:["A hypothesis","A conclusion","A data table"],t:"A hypothesis is an educated guess that you can test."},
+{q:"Marcus asks, “Does playing music help plants grow?” Which part of the scientific method is this?",c:["Problem / Purpose","Experiment","Conclusion"],t:"The question you want to answer is the problem or purpose. It comes first."},
+{q:"Lena's experiment proved that salt water freezes slower than plain water. Which part of the scientific method is this?",c:["Conclusion","Hypothesis","Problem / Purpose"],t:"Telling what your results proved, at the end, is the conclusion."},
+{q:"Kayla wants to know if sugar water makes cut flowers last longer. Which is the BEST hypothesis?",c:["If flowers get sugar water, then they will last longer.","Flowers in sugar water lasted 6 more days.","Kayla used 20 flowers and 2 vases."],t:"A hypothesis is an “If… then…” guess made BEFORE the experiment. The other two are results and steps."},
+{q:"Kayla puts 10 flowers in sugar water and 10 flowers in plain water. Why is there a group with plain water?",c:["It is the control group used for comparison.","Sugar is bad for flowers.","Plain water is cheaper."],t:"The control group gets nothing new, so Kayla can compare it to the sugar water group."},
+{q:"Kayla counts how many days each flower stays fresh. What is the dependent variable (what she measures)?",c:["How many days the flowers stay fresh","The amount of sugar","The color of the vase"],t:"The dependent variable is what you measure. Kayla measures the days the flowers stay fresh."},
+{q:"All of Kayla's flowers sit in the same window in the same size vase. Which is a CONSTANT in her experiment?",c:["The size of the vase","The sugar in the water","How many days the flowers last"],t:"Constants stay the SAME for every group so the test is fair."}]},
+{name:"Graph Gorge",topics:"Reading graphs · Independent variable · Enzymes",sky:["#a996ff","#ece6ff"],ground:"#3d2a6b",top:"#9a7bff",brick:"#6a4fc4",deco:"grid",dc:"#ffffff",ui:"#5b2a86",Q:[
+{q:"Here are Kayla's results. What conclusion can she make?",f:"flowers",c:["Sugar water makes flowers last longer.","Plain water makes flowers last longer.","Sunlight makes flowers last longer."],t:"The sugar water bar is taller: 12 days compared to 6 days."},
+{q:"Look at the graph. What is the independent variable (the thing the scientist changed)?",f:"enzyme",c:["Temperature","Reaction rate","Time"],t:"The independent variable goes along the bottom (the x-axis). Here it is temperature."},
+{q:"Your body is about 37 °C. Using the graph, which enzyme works best at 37 °C?",f:"enzyme",c:["Enzyme A","Enzyme B","Neither"],t:"Find 37 on the bottom of the graph. Enzyme A's line is highest there."},
+{q:"Some bacteria live in hot springs that are 70 °C. Using the graph, which enzyme would work best there?",f:"enzyme",c:["Enzyme B","Enzyme A","Neither"],t:"At 70 °C, Enzyme B's line is near the top. Enzyme A has stopped working."},
+{q:"Your stomach has enzymes that help digest your lunch. What do enzymes do?",c:["Speed up chemical reactions","Slow down chemical reactions","Keep your body warm"],t:"Enzymes are helpers that SPEED UP reactions, like breaking down food."}]},
+{name:"Molecule Mountain",topics:"Monomers and polymers · Carbs, proteins, lipids · Biuret's test",sky:["#ff9a5c","#ffe0c2"],ground:"#5a3a2a",top:"#ffb347",brick:"#b5532d",deco:"mountains",dc:"#e9773f",ui:"#c2410c",Q:[
+{q:"Small beads called monomers snap together to make one long chain. What is the long chain called?",f:"beads",c:["Polymer","Monomer","Glycerol"],t:"MONO = one. POLY = many. Many monomers joined together make a polymer."},
+{q:"Amino acids are the building blocks of which macromolecule?",c:["Proteins","Carbohydrates","Lipids"],t:"Amino acids link together like train cars to make proteins."},
+{q:"A runner eats a big bowl of pasta the night before a race. Pasta is a carbohydrate. What does it give the runner?",c:["Short-term (quick) energy","Insulation to stay warm","Instructions to build cells"],t:"Carbohydrates (sugars) are the body's quick, short-term energy."},
+{q:"Maya hurt her leg muscle. Her coach tells her to eat chicken and eggs, which have lots of protein. Why?",c:["Protein helps rebuild and repair muscle.","Protein gives quick energy.","Protein holds genetic information."],t:"Proteins build and repair body parts like muscle."},
+{q:"A polar bear has a thick layer of fat (lipids) under its skin. Why does it need this?",c:["Insulation to keep a stable body temperature","Quick energy for running","To repair damaged skin cells"],t:"Lipids (fats) insulate the body and store long-term energy."},
+{q:"Biuret's is blue, but turns purple when protein is present. Which food has protein?",f:"biuret",c:["Egg white","Apple juice","Water"],t:"Only the egg white turned purple, so only the egg white has protein."}]},
+{name:"Water World",topics:"Water molecule · Hydrogen bonds · Adhesion and cohesion · pH scale",sky:["#3fbfe0","#cdf2fb"],ground:"#1d5f8a",top:"#13a3c9",brick:"#2f80b5",deco:"bubbles",dc:"#ffffff",ui:"#0e6b96",Q:[
+{q:"Which of these makes up one molecule of water (H₂O)?",f:"h2o",c:["Two atoms of hydrogen and one atom of oxygen","One atom of hydrogen and two atoms of oxygen","One atom of hydrogen and one atom of oxygen"],t:"H₂ means 2 hydrogens. O has no number, so there is 1 oxygen."},
+{q:"Water molecules are attracted to OTHER water molecules by very weak bonds. What are these bonds called?",c:["Hydrogen bonds","Ionic bonds","Covalent bonds"],t:"The weak bonds BETWEEN water molecules are hydrogen bonds."},
+{q:"Water climbs up a paper towel because the water sticks to the paper. Which property of water is this?",c:["Adhesion","Cohesion","Surface tension"],t:"ADhesion = water sticks to a DIFFERENT thing. Cohesion = water sticks to water."},
+{q:"Drops of water pile up into a dome on top of a penny because water sticks to itself. Which property is this?",c:["Cohesion","Adhesion","Evaporation"],t:"COhesion = water sticks to itself (co = together)."},
+{q:"Use the pH scale. Which letter shows the strongest ACID?",f:"ph",k:1,c:["A","B","C"],t:"Acids are the low numbers. The lowest number (A, pH 1) is the strongest acid."},
+{q:"Use the pH scale. Pure water is neutral. What is its pH?",f:"ph",k:1,c:["7","1","12"],a:0,t:"Neutral is right in the middle of the scale: pH 7."}]},
+{name:"Cell City",topics:"Cell theory · Organelles · Bacteria cells · Semipermeable membrane",sky:["#ff86a8","#ffe3ec"],ground:"#7b2d50",top:"#ff4d80",brick:"#c23a6b",deco:"cells",dc:"#ffffff",ui:"#b0245a",Q:[
+{q:"Which of these is part of the cell theory?",k:1,a:3,c:["Cells are the basic unit of life.","All living things are made of cells.","All cells come from cells that already exist.","All of these"],t:"All three statements together make up the cell theory."},
+{q:"Look at the cell. What is part B?",f:"cell",c:["Mitochondria","Nucleus","Cell membrane"],t:"Part B is the bean-shaped organelle with folds inside: the mitochondria."},
+{q:"Look at the cell. What is the job of part C, the outer edge?",f:"cell",c:["Lets things enter and leave the cell","Makes proteins","Makes energy"],t:"Part C is the cell membrane. It controls what goes in and out."},
+{q:"Ribosomes are the tiny dots in a cell. If a cell's ribosomes stopped working, what could the cell no longer make?",c:["Proteins","Sugar","DNA"],t:"Ribosomes are the cell's protein factories."},
+{q:"A cell has a cell wall and DNA floating loose, but NO nucleus. What kind of cell is it?",c:["Bacteria cell","Animal cell","Plant cell"],t:"Bacteria cells have no nucleus. Plant and animal cells do."},
+{q:"The cell membrane is semipermeable, like a screen door. What does semipermeable mean?",c:["It lets some things in and out.","It lets everything in and out.","It lets nothing in or out."],t:"SEMI = partly. Air gets through a screen door, but bugs don't."},
+{q:"Look at the cell. Part A holds the cell's DNA. What is part A?",f:"cell",c:["Nucleus","Mitochondria","Ribosome"],t:"The nucleus is the control center that holds the DNA."}]},
+{name:"Osmosis Ocean",topics:"Diffusion · Active transport · Osmosis · Cell size",sky:["#24b5a8","#ccf5f0"],ground:"#145c58",top:"#7ae7c7",brick:"#1f8a7f",deco:"bubbles",dc:"#ffffff",ui:"#0f766e",Q:[
+{q:"Look at the dots. Which way will they diffuse?",f:"diffuse",c:["From Side B to Side A","From Side A to Side B","They will not move at all."],t:"Diffusion goes from crowded to less crowded (high to low). Side B is crowded."},
+{q:"Which kind of transport moves molecules from LOW concentration to HIGH concentration and needs energy (ATP)?",c:["Active transport","Diffusion","Osmosis"],t:"Going “uphill” from low to high takes energy. That is active transport."},
+{q:"Potato slices sat in three liquids for one day. In which liquid did water move OUT of the potato, making it shrink?",f:"potato",c:["Salt water","Tap water","Pond water"],t:"Mass went DOWN only in salt water (10 g → 7 g). Water left the potato."},
+{q:"A dry raisin sits in plain water overnight. Water moves INTO the raisin and it gets plump. What type of solution is the plain water?",c:["Hypotonic","Hypertonic","Isotonic"],t:"When water moves INTO a cell and it swells, the water outside is hypotonic."},
+{q:"A crunchy carrot sits in very salty water. Water moves OUT and the carrot gets soft and floppy. What type of solution is the salt water?",c:["Hypertonic","Hypotonic","Isotonic"],t:"HYPER = more stuff outside. Water leaves the cell and it shrinks."},
+{q:"Three jello cubes are dropped into colored water. In which cube will the color soak all the way to the middle FIRST?",f:"cubes",k:1,c:["1 cm cube","3 cm cube","5 cm cube"],t:"The smallest cube has the biggest surface-area-to-volume ratio, so the middle is closest to the outside."},
+{q:"Why do cells divide instead of growing really big?",c:["Big cells can't get food to the middle fast enough.","Big cells have too much DNA.","Small cells are easier to see."],t:"In a huge cell, the middle is too far from the membrane. Food can't get there fast enough."}]},
+{name:"Mitosis Mine",topics:"Cell cycle · Phases of mitosis · Cancer · Carcinogens",sky:["#251b3d","#4b3a72"],ground:"#2a2238",top:"#b388eb",brick:"#5a4688",deco:"crystals",dc:"#c9a7ff",ui:"#6d28d9",Q:[
+{q:"A cell is growing, doing its normal job, and making a copy of its DNA. Which part of the cell cycle is it in?",c:["Interphase","Metaphase","Telophase"],t:"Interphase is the “living” part of the cycle: grow, work, and copy DNA."},
+{q:"Which shows the correct order of the steps of mitosis?",c:["Prophase → Metaphase → Anaphase → Telophase","Anaphase → Telophase → Prophase → Metaphase","Metaphase → Prophase → Telophase → Anaphase"],t:"Remember PMAT: Prophase, Metaphase, Anaphase, Telophase."},
+{q:"The chromosomes in this cell are lined up across the middle. Which phase is it in?",f:"meta",c:["Metaphase","Telophase","Interphase"],t:"M for Metaphase = Middle."},
+{q:"During anaphase, spindle fibers attach to the chromosomes. What do they do?",c:["Pull the chromosomes apart to each end of the cell","Make a copy of the DNA","Form a new nucleus"],t:"A for Anaphase = Apart. Spindle fibers pull the chromosomes away from each other."},
+{q:"A scraped knee heals by growing new skin. What is the purpose of mitosis?",c:["To make more cells so living things can grow and heal","To make living things get older","To make living things die"],t:"Mitosis makes new body cells for growth and repair."},
+{q:"What is cancer?",c:["Cells that keep dividing when they should stop","Cells that stop dividing forever","Cells that copy their DNA with no mistakes"],t:"Cancer cells ignore the “stop” signal and pile up into a tumor."},
+{q:"A carcinogen is anything that can cause cancer. Which of these is a carcinogen?",c:["Cigarette smoke","Eating vegetables","Wearing sunscreen"],t:"Chemicals in cigarette smoke damage DNA and can cause cancer."}]},
+{name:"Energy Castle",topics:"Photosynthesis · Cellular respiration · How they connect",sky:["#ffc23d","#fff4c9"],ground:"#2d6a4f",top:"#95d5b2",brick:"#40916c",deco:"leaves",dc:"#52b788",ui:"#2d6a4f",Q:[
+{q:"Which organelle is responsible for photosynthesis?",c:["Chloroplast","Mitochondria","Vacuole"],t:"Chloroplasts are green and capture sunlight to make sugar."},
+{q:"A tree makes its own food by photosynthesis. What goes INTO the plant as inputs?",c:["Sunlight, carbon dioxide, and water","Oxygen and sugar (glucose)","Proteins and fats"],t:"Inputs: sunlight + CO₂ + water. Outputs: sugar + oxygen."},
+{q:"Cellular respiration turns sugar into ATP energy the cell can use. Which organelle does this?",c:["Mitochondria","Chloroplast","Nucleus"],t:"The mitochondria is the powerhouse of the cell. That's Mito, our hero!"},
+{q:"Plants give off oxygen (O₂) during photosynthesis. What happens to this oxygen?",c:["Animals breathe it in and use it for cellular respiration.","Nothing uses it.","It turns into water."],t:"Animals use oxygen for cellular respiration. It's a cycle!"},
+{q:"Look at the cycle. Which best explains how photosynthesis and cellular respiration are related?",f:"cycle",c:["What one process makes, the other process uses.","They are the exact same reaction.","They are not related at all."],t:"Photosynthesis makes sugar + O₂ for respiration. Respiration makes CO₂ + water for photosynthesis."}]}
+];
+const TOTALQ=WORLDS.reduce((s,w)=>s+w.Q.length,0);
+
+const FIG={
+onion(){let s='';for(let r=0;r<9;r++){const o=r%2?0:20;for(let c=-1;c<6;c++){s+=`<rect x="${c*40+o}" y="${r*22+2}" width="40" height="22"/><circle cx="${c*40+o+20}" cy="${r*22+13}" r="2.6" fill="#8a7440" stroke="none"/>`}}return `<svg viewBox="0 0 200 200" style="max-width:200px"><defs><clipPath id="oc"><circle cx="100" cy="100" r="86"/></clipPath></defs><circle cx="100" cy="100" r="86" fill="#f7f1d6"/><g clip-path="url(#oc)" fill="none" stroke="#a8935a" stroke-width="2">${s}</g><circle cx="100" cy="100" r="90" fill="none" stroke="#1b1530" stroke-width="10"/></svg>`},
+flowers(){const b=(x,v,c,l)=>`<rect x="${x}" y="${170-v*10}" width="80" height="${v*10}" rx="4" fill="${c}"/><text x="${x+40}" y="${162-v*10}" text-anchor="middle" font-size="18" font-weight="700">${v}</text><text x="${x+40}" y="192" text-anchor="middle" font-size="15">${l}</text>`;let g='';for(const v of[0,4,8,12]){g+=`<line x1="60" x2="330" y1="${170-v*10}" y2="${170-v*10}" stroke="#ddd6ee"/><text x="52" y="${175-v*10}" text-anchor="end" font-size="13">${v}</text>`}return `<svg viewBox="0 0 340 200"><text x="190" y="16" text-anchor="middle" font-size="15" font-weight="700">Days flowers stayed fresh</text>${g}${b(95,6,'#9aa5b1','Plain water')}${b(215,12,'#e75a7c','Sugar water')}<line x1="60" x2="330" y1="170" y2="170" stroke="#1b1530" stroke-width="2"/></svg>`},
+enzyme(){const X=t=>50+t*2.8,Y=r=>180-r*140;const p=(m,w)=>{let d='';for(let t=0;t<=100;t+=2){const r=Math.exp(-(((t-m)/w)**2));d+=(t?'L':'M')+X(t).toFixed(1)+' '+Y(r).toFixed(1)}return d};let tk='';for(const t of[0,20,40,60,80,100])tk+=`<line x1="${X(t)}" x2="${X(t)}" y1="180" y2="185" stroke="#1b1530"/><text x="${X(t)}" y="200" text-anchor="middle" font-size="13">${t}</text>`;return `<svg viewBox="0 0 350 225"><path d="${p(37,12)}" fill="none" stroke="#2a9d8f" stroke-width="4"/><path d="${p(72,10)}" fill="none" stroke="#e76f51" stroke-width="4"/><text x="${X(37)}" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#1f7a6f" style="fill:#1f7a6f">Enzyme A</text><text x="${X(72)}" y="30" text-anchor="middle" font-size="15" font-weight="700" style="fill:#c4502f">Enzyme B</text><line x1="50" x2="50" y1="36" y2="180" stroke="#1b1530" stroke-width="2"/><line x1="50" x2="335" y1="180" y2="180" stroke="#1b1530" stroke-width="2"/>${tk}<text x="192" y="220" text-anchor="middle" font-size="14" font-weight="700">Temperature (°C)</text><text transform="translate(30 110) rotate(-90)" text-anchor="middle" font-size="14" font-weight="700">Reaction rate</text></svg>`},
+beads(){let a='';[[20,40],[62,22],[40,86],[88,70],[24,130]].forEach(([x,y],i)=>a+=`<rect x="${x}" y="${y}" width="30" height="24" rx="6" fill="${['#ffb347','#7bdff2','#b388eb','#ff6f91','#9bc53d'][i]}" stroke="#1b1530" stroke-width="2"/>`);let c='';for(let i=0;i<8;i++)c+=`<rect x="${200+i*16}" y="70" width="18" height="30" rx="5" fill="${['#ffb347','#7bdff2','#b388eb','#ff6f91','#9bc53d'][i%5]}" stroke="#1b1530" stroke-width="2"/>`;return `<svg viewBox="0 0 350 175">${a}<path d="M135 85h44" stroke="#1b1530" stroke-width="4"/><path d="M179 75l14 10-14 10z" fill="#1b1530"/>${c}<text x="65" y="172" text-anchor="middle" font-size="15" font-weight="700">monomers</text><text x="268" y="135" text-anchor="middle" font-size="15" font-weight="700">long chain = ?</text></svg>`},
+biuret(){const tb=(x,col,l,w)=>`<path d="M${x-18} 30v110a18 18 0 0 0 36 0V30" fill="#fff" stroke="#1b1530" stroke-width="3"/><path d="M${x-15} 70v70a15 15 0 0 0 30 0V70z" fill="${col}"/><text x="${x}" y="190" text-anchor="middle" font-size="15" font-weight="700">${l}</text><text x="${x}" y="210" text-anchor="middle" font-size="14">${w}</text>`;return `<svg viewBox="0 0 330 220"><text x="165" y="18" text-anchor="middle" font-size="15" font-weight="700">Biuret's test</text>${tb(65,'#3a6ff7','Apple juice','blue')}${tb(165,'#9b5de5','Egg white','purple')}${tb(265,'#3a6ff7','Water','blue')}</svg>`},
+h2o(){return `<svg viewBox="0 0 260 170" style="max-width:280px"><line x1="130" y1="70" x2="78" y2="122" stroke="#1b1530" stroke-width="6"/><line x1="130" y1="70" x2="182" y2="122" stroke="#1b1530" stroke-width="6"/><circle cx="130" cy="68" r="38" fill="#ef5b5b" stroke="#1b1530" stroke-width="3"/><text x="130" y="78" text-anchor="middle" font-size="30" font-weight="700" style="fill:#fff">O</text><circle cx="72" cy="128" r="24" fill="#fff" stroke="#1b1530" stroke-width="3"/><text x="72" y="137" text-anchor="middle" font-size="24" font-weight="700">H</text><circle cx="188" cy="128" r="24" fill="#fff" stroke="#1b1530" stroke-width="3"/><text x="188" y="137" text-anchor="middle" font-size="24" font-weight="700">H</text></svg>`},
+ph(){const cols=['#e63946','#f05d3a','#f78c2a','#fbb81f','#f5d90a','#b8d82a','#6cc24a','#2fb36b','#21a5a0','#2b8ac6','#3769c4','#4a4fb5','#5d3ea6','#6f3196','#7a2a84'];let s='';cols.forEach((c,i)=>s+=`<rect x="${10+i*24}" y="20" width="24" height="34" fill="${c}"/><text x="${22+i*24}" y="43" text-anchor="middle" font-size="13" font-weight="700" style="fill:#fff">${i}</text>`);const ar=(v,l)=>`<path d="M${22+v*24} 60l-7 12h14z" fill="#1b1530"/><text x="${22+v*24}" y="94" text-anchor="middle" font-size="20" font-weight="700">${l}</text>`;return `<svg viewBox="0 0 380 125">${s}${ar(1,'A')}${ar(7,'B')}${ar(12,'C')}<text x="10" y="120" font-size="14">Acid</text><text x="190" y="120" text-anchor="middle" font-size="14">Neutral</text><text x="370" y="120" text-anchor="end" font-size="14">Base</text></svg>`},
+cell(){let r='';[[175,150],[185,158],[95,60],[230,150],[240,140],[110,160]].forEach(([x,y])=>r+=`<circle cx="${x}" cy="${y}" r="3" fill="#5b2a86"/>`);return `<svg viewBox="0 0 360 220"><path d="M40 110C40 40 120 22 180 28S300 50 290 120 230 200 160 196 40 180 40 110z" fill="#ffe3ec" stroke="#c2185b" stroke-width="6"/><circle cx="120" cy="110" r="36" fill="#d7c6f5" stroke="#5b2a86" stroke-width="3"/><circle cx="124" cy="106" r="11" fill="#5b2a86"/><g transform="rotate(-20 215 72)"><ellipse cx="215" cy="72" rx="30" ry="15" fill="#ffb067" stroke="#a64b00" stroke-width="3"/><path d="M192 72l7-8 7 16 7-16 7 16 7-16 7 8" fill="none" stroke="#a64b00" stroke-width="2"/></g>${r}<line x1="100" y1="96" x2="22" y2="36" stroke="#1b1530" stroke-width="2"/><text x="12" y="32" font-size="24" font-weight="700">A</text><line x1="235" y1="62" x2="318" y2="28" stroke="#1b1530" stroke-width="2"/><text x="322" y="32" font-size="24" font-weight="700">B</text><line x1="290" y1="128" x2="330" y2="160" stroke="#1b1530" stroke-width="2"/><text x="332" y="176" font-size="24" font-weight="700">C</text></svg>`},
+diffuse(){let s=1;const R=()=>(s=s*16807%2147483647)/2147483647;let d='';for(let i=0;i<3;i++)d+=`<circle cx="${30+R()*100}" cy="${30+R()*110}" r="7" fill="#f28c28"/>`;for(let i=0;i<16;i++)d+=`<circle cx="${180+R()*110}" cy="${25+R()*120}" r="7" fill="#f28c28"/>`;return `<svg viewBox="0 0 320 195" style="max-width:340px"><rect x="10" y="10" width="300" height="150" rx="8" fill="#dbeefc" stroke="#1b1530" stroke-width="2"/><line x1="160" y1="12" x2="160" y2="158" stroke="#6b7280" stroke-width="5" stroke-dasharray="14 10"/>${d}<text x="85" y="185" text-anchor="middle" font-size="17" font-weight="700">Side A</text><text x="235" y="185" text-anchor="middle" font-size="17" font-weight="700">Side B</text></svg>`},
+potato(){return `<table><tr><th>Liquid</th><th>Start mass</th><th>End mass</th></tr><tr><td>Tap water</td><td>10 g</td><td>13 g</td></tr><tr><td>Salt water</td><td>10 g</td><td>7 g</td></tr><tr><td>Pond water</td><td>10 g</td><td>12 g</td></tr></table>`},
+cubes(){const cube=(x,s,l)=>{const d=s*.45,y=150-s;return `<path d="M${x} ${y}h${s}v${s}h${-s}z" fill="#ffd6e0" stroke="#1b1530" stroke-width="2"/><path d="M${x} ${y}l${d} ${-d}h${s}l${-d} ${d}z" fill="#ffe9ef" stroke="#1b1530" stroke-width="2"/><path d="M${x+s} ${y}l${d} ${-d}v${s}l${-d} ${d}z" fill="#f4b6c6" stroke="#1b1530" stroke-width="2"/><text x="${x+s/2}" y="176" text-anchor="middle" font-size="15" font-weight="700">${l}</text>`};return `<svg viewBox="0 0 330 185">${cube(20,18,'1 cm')}${cube(80,54,'3 cm')}${cube(180,90,'5 cm')}</svg>`},
+meta(){let f='',c='';const ys=[62,88,114,140];ys.forEach(y=>{f+=`<line x1="96" y1="101" x2="176" y2="${y}" stroke="#9aa5b1" stroke-width="1.5"/><line x1="264" y1="101" x2="184" y2="${y}" stroke="#9aa5b1" stroke-width="1.5"/>`});ys.forEach((y,i)=>{const col=['#2a9d8f','#e76f51','#5b2a86','#f4a261'][i];c+=`<path d="M170 ${y-10}l20 20M190 ${y-10}l-20 20" stroke="${col}" stroke-width="6" stroke-linecap="round"/>`});return `<svg viewBox="0 0 360 205" style="max-width:340px"><circle cx="180" cy="101" r="92" fill="#fde7d4" stroke="#e08a3c" stroke-width="4"/>${f}<rect x="88" y="95" width="10" height="12" fill="#1b1530"/><rect x="262" y="95" width="10" height="12" fill="#1b1530"/>${c}</svg>`},
+cycle(){return `<svg viewBox="0 0 360 230"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b1530"/></marker></defs><circle cx="40" cy="36" r="22" fill="#ffc23d"/><text x="40" y="74" text-anchor="middle" font-size="13">light</text><rect x="80" y="14" width="160" height="56" rx="12" fill="#b7e4a7" stroke="#2d6a4f" stroke-width="3"/><text x="160" y="38" text-anchor="middle" font-size="15" font-weight="700">Chloroplast</text><text x="160" y="58" text-anchor="middle" font-size="13">Photosynthesis</text><rect x="120" y="158" width="190" height="56" rx="12" fill="#ffd2a8" stroke="#a64b00" stroke-width="3"/><text x="215" y="182" text-anchor="middle" font-size="15" font-weight="700">Mitochondria</text><text x="215" y="202" text-anchor="middle" font-size="13">Cellular respiration</text><path d="M244 44C320 50 330 120 290 154" fill="none" stroke="#1b1530" stroke-width="3" marker-end="url(#ah)"/><text x="336" y="104" text-anchor="end" font-size="14" font-weight="700">sugar + O₂</text><path d="M118 186C40 180 30 110 100 74" fill="none" stroke="#1b1530" stroke-width="3" marker-end="url(#ah)"/><text x="16" y="134" font-size="14" font-weight="700">CO₂ + water</text></svg>`}
+};
+
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d'),ov=$('ov'),hud=$('hud'),pad=$('pad');
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+let save={name:'',done:{},att:{}};
+function loadSave(){try{const s=JSON.parse(localStorage.getItem('mitoQuest1'));if(s&&s.done)save=s}catch(e){}}
+function persist(){try{localStorage.setItem('mitoQuest1',JSON.stringify(save))}catch(e){}}
+
+let W=0,map=[],gh=[],blocks=[],enemies=[],coins=[],parts=[],bumps=[],gateX=0,flagX=0,gateOpen=false;
+let wi=0,mode='title',cam=0,time=0,atp=0,score=0,lvScore=0,lvFirst=0,gateMsgT=0,cur=null;
+const P={x:64,y:0,w:22,h:28,vx:0,vy:0,on:false,face:1,shield:false,inv:0,coy:0,buf:0,cp:64};
+const keys={l:false,r:false,j:false};
+let dpr=1,cw=0,ch=0,scale=1,viewW=0,worldTop=0,padH=0,touch=false;
+
+function build(i){
+  let s=(i+3)*48271%2147483647;const R=()=>(s=s*16807%2147483647)/2147483647;
+  const w=WORLDS[i],extra=[],diff=Math.min(i,7);
+  gh=[];blocks=[];enemies=[];coins=[];parts=[];bumps=[];gateOpen=false;
+  let h=3;const flat=n=>{for(let k=0;k<n;k++)gh.push(h)};
+  const coin=(x,y)=>coins.push({x:x*T+T/2,y:y*T+T/2,got:false});
+  const foe=(x)=>enemies.push({x:x*T+3,y:0,w:26,h:24,vx:-(38+diff*6),dead:0,on:false,kind:(i>=5&&enemies.length%2)?1:0,place:true});
+  flat(12);
+  w.Q.forEach((qq,q)=>{
+    const kinds=['pit','tube','step','plat','bricks','pit','tube'];
+    const kind=q===0&&i===0?'bricks':kinds[Math.floor(R()*kinds.length)];
+    if(kind==='pit'){flat(1);const n=2+(R()<.3+diff*.06?1:0),x0=gh.length;for(let k=0;k<n;k++){gh.push(0);coin(x0+k,ROWS-h-3)}flat(2)}
+    else if(kind==='tube'){flat(2);const th=2+(diff>2&&R()<.5?1:0),x0=gh.length;flat(2);for(let k=0;k<2;k++)for(let y=0;y<th;y++)extra.push([x0+k,ROWS-h-1-y,5]);coin(x0,ROWS-h-th-2);coin(x0+1,ROWS-h-th-2);flat(2)}
+    else if(kind==='step'){h=clamp(h+(R()<.5?-1:1)*(1+(R()<.35?1:0)),2,5);flat(3)}
+    else if(kind==='plat'){flat(1);const x0=gh.length;for(let k=0;k<4;k++)gh.push(0);extra.push([x0+1,ROWS-h-2,2],[x0+2,ROWS-h-2,2]);coin(x0+1,ROWS-h-3);coin(x0+2,ROWS-h-3);flat(2)}
+    else{flat(1);const x0=gh.length;flat(5);for(let k=1;k<4;k++){extra.push([x0+k,ROWS-h-3,2]);coin(x0+k,ROWS-h-4)}}
+    flat(3);const bx=gh.length;flat(4);blocks.push({x:bx,y:ROWS-h-4,q,done:false});
+    const ex=gh.length;flat(6+Math.floor(R()*3));
+    if(i>0||q>0){foe(ex+3);if(R()<diff*.12)foe(ex+5)}
+  });
+  flat(6);gateX=gh.length;flat(6);flagX=gh.length;flat(10);
+  W=gh.length;map=[];
+  for(let x=0;x<W;x++){const col=new Array(ROWS).fill(0);for(let y=ROWS-gh[x];y<ROWS;y++)if(gh[x])col[y]=1;map.push(col)}
+  for(const[x,y,v]of extra)if(map[x])map[x][y]=v;
+  for(const b of blocks)map[b.x][b.y]=3;
+  for(let y=0;y<ROWS-gh[gateX];y++)map[gateX][y]=6;
+  for(const e of enemies)e.y=(ROWS-gh[Math.floor((e.x+13)/T)])*T-e.h;
+  P.cp=2*T;respawn(true);cam=0;lvScore=0;lvFirst=0;
+}
+const tile=(tx,ty)=>(tx<0||tx>=W||ty<0||ty>=ROWS)?0:map[tx][ty];
+function solidAt(tx,ty){if(tx<0||tx>=W)return true;const v=tile(tx,ty);return (v>=1&&v<=5)||(v===6&&!gateOpen)}
+function collide(o,dx,dy){
+  const r={head:null,ground:false,wall:false};
+  o.x+=dx;
+  if(dx){const y0=Math.floor(o.y/T),y1=Math.floor((o.y+o.h-.01)/T);
+    if(dx>0){const tx=Math.floor((o.x+o.w-.01)/T);for(let ty=y0;ty<=y1;ty++)if(solidAt(tx,ty)){o.x=tx*T-o.w;r.wall=true;break}}
+    else{const tx=Math.floor(o.x/T);for(let ty=y0;ty<=y1;ty++)if(solidAt(tx,ty)){o.x=(tx+1)*T;r.wall=true;break}}}
+  o.y+=dy;
+  if(dy){const x0=Math.floor(o.x/T),x1=Math.floor((o.x+o.w-.01)/T);
+    if(dy>0){const ty=Math.floor((o.y+o.h-.01)/T);for(let tx=x0;tx<=x1;tx++)if(solidAt(tx,ty)){o.y=ty*T-o.h;r.ground=true;break}}
+    else{const ty=Math.floor(o.y/T);let best=null,bd=1e9;for(let tx=x0;tx<=x1;tx++)if(solidAt(tx,ty)){const d=Math.abs((tx+.5)*T-(o.x+o.w/2));if(d<bd){bd=d;best=[tx,ty]}}if(best){o.y=(ty+1)*T;r.head=best}}}
+  return r;
+}
+function respawn(first){
+  const tx=clamp(Math.floor((P.cp+11)/T),0,W-1);let ty=0;while(ty<ROWS&&!solidAt(tx,ty))ty++;
+  P.x=P.cp;P.y=ty*T-P.h-2;P.vx=0;P.vy=0;P.inv=first?0:1.5;P.on=false;
+}
+function burst(x,y,col,n,sp){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(sp||160)*(.4+Math.random()*.8);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,l:.8+Math.random()*.4,c:col,r:2+Math.random()*3})}}
+function hurt(pit){
+  if(!pit&&P.shield){P.shield=false;P.inv=1.5;burst(P.x+11,P.y+14,'#7cf29a',16);toast('Shield popped!');return}
+  burst(P.x+11,Math.min(P.y+14,VH-10),'#ff8a3d',18);atp=Math.max(0,atp-3);respawn(false);toast(pit?'You fell! Back to your checkpoint.':'A virus got you! Back to your checkpoint.');
+}
+let toastT=null;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2000)}
+
+function update(dt){
+  time+=dt;
+  const dir=(keys.r?1:0)-(keys.l?1:0),acc=P.on?1500:1000,max=215;
+  if(dir){P.vx+=dir*acc*dt;P.face=dir}else{const f=(P.on?1500:400)*dt;P.vx=Math.abs(P.vx)<=f?0:P.vx-Math.sign(P.vx)*f}
+  P.vx=clamp(P.vx,-max,max);
+  P.coy=P.on?.1:P.coy-dt;P.buf-=dt;
+  if(P.buf>0&&P.coy>0){P.vy=-650;P.coy=0;P.buf=0;P.on=false}
+  P.vy=Math.min(P.vy+((P.vy<0&&!keys.j)?3800:1800)*dt,900);
+  const r=collide(P,P.vx*dt,P.vy*dt);
+  if(r.wall)P.vx=0;
+  P.on=r.ground;if(r.ground)P.vy=0;
+  if(r.head){P.vy=80;hitTile(r.head[0],r.head[1])}
+  if(P.inv>0)P.inv-=dt;
+  if(P.y>VH+40)hurt(true);
+  if(!gateOpen&&P.x+P.w>=gateX*T-2){gateMsgT-=dt;if(gateMsgT<=0){const d=blocks.filter(b=>b.done).length;toast(`The membrane gate is closed. Answer every ? block to open it (${d}/${blocks.length}).`);gateMsgT=3}}
+  if(gateOpen&&P.x+P.w>flagX*T+10&&mode==='play'){levelDone();return}
+  for(const e of enemies){
+    if(e.dead){e.dead-=dt;continue}
+    if(Math.abs(e.x-P.x)>T*22)continue;
+    e.vy=Math.min((e.vy||0)+1800*dt,900);
+    const er=collide(e,e.vx*dt,e.vy*dt);
+    if(er.ground)e.vy=0;
+    if(er.wall)e.vx=-e.vx;
+    else if(er.ground){const fx=e.vx>0?e.x+e.w+2:e.x-2;if(!solidAt(Math.floor(fx/T),Math.floor((e.y+e.h+4)/T)))e.vx=-e.vx}
+    if(e.y>VH+40){e.dead=-1;e.gone=true}
+    if(P.x<e.x+e.w&&P.x+P.w>e.x&&P.y<e.y+e.h&&P.y+P.h>e.y){
+      if(P.vy>0&&P.y+P.h-e.y<16){e.dead=.5;P.vy=-430;score+=25;lvScore+=25;burst(e.x+13,e.y+12,'#c9a7ff',10)}
+      else if(P.inv<=0)hurt(false);
+    }
+  }
+  enemies=enemies.filter(e=>!(e.dead<0||e.gone));
+  for(const c of coins)if(!c.got&&Math.abs(c.x-(P.x+11))<18&&Math.abs(c.y-(P.y+14))<22){c.got=true;atp++;burst(c.x,c.y,'#ffd84a',6,90)}
+  for(const p of parts){p.vy+=600*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}
+  parts=parts.filter(p=>p.l>0);
+  for(const b of bumps)b.t-=dt;bumps=bumps.filter(b=>b.t>0);
+  cam=clamp(P.x-viewW*.4,0,Math.max(0,W*T-viewW));
+}
+function hitTile(tx,ty){
+  const v=map[tx][ty];if(v>=2&&v<=4)bumps.push({x:tx,y:ty,t:.18});
+  if(v===3){const b=blocks.find(b=>b.x===tx&&b.y===ty);if(b&&!b.done)openQ(b)}
+}
+
+/* ---------- drawing ---------- */
+function shade(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>clamp(Math.round(a<0?v*(1+a):v+(255-v)*a),0,255);return `rgb(${f(r)},${f(g)},${f(b)})`}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawDeco(w){
+  const top=-worldTop/scale,par=cam*.3,base=VH-2*T;
+  ctx.save();
+  const each=(sp,fn)=>{const i0=Math.floor(par/sp)-1,i1=Math.ceil((par+viewW)/sp)+1;for(let i=i0;i<=i1;i++){let s=(i*9301+49297)%233280;if(s<0)s+=233280;const R=()=>(s=(s*9301+49297)%233280)/233280;fn(i*sp-par,R,i)}};
+  if(w.deco==='hills'){
+    each(230,(x,R)=>{ctx.fillStyle='rgba(255,255,255,.85)';const cy=40+R()*90;for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(x+k*22,cy-(k===1?10:0),18+(k===1?6:0),0,7);ctx.fill()}});
+    each(260,(x,R)=>{ctx.fillStyle=w.dc;ctx.beginPath();const r=90+R()*70;ctx.ellipse(x,base+20,r,r*.7,0,Math.PI,0);ctx.fill();ctx.fillStyle=shade(w.dc,.2);ctx.beginPath();ctx.ellipse(x-r*.3,base-r*.35,r*.18,r*.1,-.4,0,7);ctx.fill()});
+  }else if(w.deco==='mountains'){
+    each(240,(x,R)=>{const hh=140+R()*110;ctx.fillStyle=w.dc;ctx.beginPath();ctx.moveTo(x-130,base+20);ctx.lineTo(x,base-hh);ctx.lineTo(x+130,base+20);ctx.fill();ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.moveTo(x-28,base-hh+hh*.22);ctx.lineTo(x,base-hh);ctx.lineTo(x+28,base-hh+hh*.22);ctx.lineTo(x+10,base-hh+hh*.16);ctx.lineTo(x-6,base-hh+hh*.25);ctx.fill()});
+  }else if(w.deco==='grid'){
+    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;const off=(cam*.5)%32;ctx.beginPath();for(let x=-off;x<viewW+32;x+=32){ctx.moveTo(x,top);ctx.lineTo(x,VH)}for(let y=VH;y>top;y-=32){ctx.moveTo(0,y);ctx.lineTo(viewW,y)}ctx.stroke();
+    ctx.strokeStyle='rgba(91,42,134,.35)';ctx.lineWidth=4;each(420,(x,R)=>{ctx.beginPath();const a=60+R()*60;for(let k=0;k<=40;k++){const t=k/40,yy=base-30-Math.exp(-(((t-.5)/.18)**2))*(a+80);k?ctx.lineTo(x+t*360,yy):ctx.moveTo(x+t*360,yy)}ctx.stroke()});
+  }else if(w.deco==='bubbles'){
+    each(120,(x,R)=>{for(let k=0;k<3;k++){const r=4+R()*12,sp=20+R()*30,yy=((R()*VH*1.6-time*sp)%(VH*1.6)+VH*1.6)%(VH*1.6)+top-40;ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+R()*100,yy,r,0,7);ctx.stroke()}});
+    each(300,(x,R)=>{ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.ellipse(x,base+30,140+R()*60,60,0,Math.PI,0);ctx.fill()});
+  }else if(w.deco==='cells'){
+    each(170,(x,R)=>{const y=top+40+R()*(VH-top-140),r=26+R()*30;ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(x,y,r,r*.8,R()*2,0,7);ctx.fill();ctx.fillStyle='rgba(176,36,90,.25)';ctx.beginPath();ctx.arc(x+r*.15,y,r*.32,0,7);ctx.fill()});
+  }else if(w.deco==='crystals'){
+    each(150,(x,R)=>{const y=top+30+R()*(VH-top-150),s=10+R()*14,c=['#c9a7ff','#7bdff2','#ff9fd0'][Math.floor(R()*3)];ctx.strokeStyle=c;ctx.globalAlpha=.55;ctx.lineWidth=s*.45;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-s,y-s*1.4);ctx.lineTo(x+s,y+s*1.4);ctx.moveTo(x+s,y-s*1.4);ctx.lineTo(x-s,y+s*1.4);ctx.stroke();ctx.globalAlpha=1});
+    ctx.fillStyle='#1a1229';each(90,(x,R)=>{const hh=20+R()*60;ctx.beginPath();ctx.moveTo(x-18,top);ctx.lineTo(x,top+hh);ctx.lineTo(x+18,top);ctx.fill()});
+  }else if(w.deco==='leaves'){
+    ctx.fillStyle='#ffe066';ctx.beginPath();ctx.arc(viewW-90,top+90,46,0,7);ctx.fill();ctx.strokeStyle='#ffe066';ctx.lineWidth=5;for(let k=0;k<10;k++){const a=k/10*Math.PI*2+time*.2;ctx.beginPath();ctx.moveTo(viewW-90+Math.cos(a)*58,top+90+Math.sin(a)*58);ctx.lineTo(viewW-90+Math.cos(a)*74,top+90+Math.sin(a)*74);ctx.stroke()}
+    each(200,(x,R)=>{const hh=110+R()*90;ctx.fillStyle=shade(w.dc,-.25);ctx.fillRect(x-6,base-hh,12,hh+30);ctx.fillStyle=w.dc;ctx.beginPath();ctx.arc(x,base-hh,40+R()*20,0,7);ctx.arc(x-34,base-hh+22,30,0,7);ctx.arc(x+34,base-hh+22,30,0,7);ctx.fill()});
+  }
+  ctx.restore();
+}
+function drawTiles(w){
+  const x0=Math.max(0,Math.floor(cam/T)),x1=Math.min(W-1,Math.ceil((cam+viewW)/T));
+  for(let tx=x0;tx<=x1;tx++)for(let ty=0;ty<ROWS;ty++){
+    const v=map[tx][ty];if(!v)continue;
+    let X=tx*T-cam,Y=ty*T;const bp=bumps.find(b=>b.x===tx&&b.y===ty);if(bp)Y-=Math.sin(bp.t/.18*Math.PI)*8;
+    if(v===1){ctx.fillStyle=w.ground;ctx.fillRect(X,Y,T+.5,T+.5);
+      if(tile(tx,ty-1)!==1){ctx.fillStyle=w.top;ctx.fillRect(X,Y,T+.5,10);ctx.fillStyle=shade(w.top,-.2);for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(X+4+k*8,Y+10,4,0,Math.PI);ctx.fill()}}
+      else{ctx.fillStyle=shade(w.ground,-.18);const s=(tx*31+ty*17)%7;ctx.beginPath();ctx.ellipse(X+8+s*2,Y+10+s,5,4,0,0,7);ctx.ellipse(X+22-s,Y+24-s,4,3,0,0,7);ctx.fill()}}
+    else if(v===2){ctx.fillStyle=w.brick;ctx.fillRect(X,Y,T,T);ctx.strokeStyle=shade(w.brick,-.35);ctx.lineWidth=2;ctx.strokeRect(X+1,Y+1,T-2,T-2);ctx.beginPath();ctx.moveTo(X,Y+16);ctx.lineTo(X+T,Y+16);ctx.moveTo(X+16,Y);ctx.lineTo(X+16,Y+16);ctx.moveTo(X+8,Y+16);ctx.lineTo(X+8,Y+T);ctx.moveTo(X+24,Y+16);ctx.lineTo(X+24,Y+T);ctx.stroke();ctx.fillStyle=shade(w.brick,.35);ctx.beginPath();ctx.arc(X+8,Y+8,2.5,0,7);ctx.arc(X+24,Y+8,2.5,0,7);ctx.fill()}
+    else if(v===3){const g=.5+.5*Math.sin(time*4);rr(X+1,Y+1,T-2,T-2,5);ctx.fillStyle='#ffc93c';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#a86a00';ctx.stroke();ctx.fillStyle=`rgba(255,255,255,${.25+g*.25})`;ctx.fillRect(X+5,Y+5,6,6);ctx.fillStyle='#7a4a00';ctx.font='22px Bungee, Verdana, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',X+16,Y+18)}
+    else if(v===4){rr(X+1,Y+1,T-2,T-2,5);ctx.fillStyle='#9c8466';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#5e4a33';ctx.stroke();ctx.fillStyle='#2fbf5a';ctx.beginPath();ctx.moveTo(X+9,Y+16);ctx.lineTo(X+14,Y+22);ctx.lineTo(X+24,Y+10);ctx.lineWidth=4;ctx.strokeStyle='#e6ffe9';ctx.stroke()}
+    else if(v===5){const topT=tile(tx,ty-1)!==5;ctx.fillStyle='rgba(225,246,255,.92)';ctx.fillRect(X+3,Y,T-6,T+.5);ctx.fillStyle='#34c77b';ctx.fillRect(X+5,topT?Y+12:Y,T-10,topT?T-12:T+.5);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(X+7,Y,3,T);ctx.strokeStyle='#4b7f99';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X+3,Y);ctx.lineTo(X+3,Y+T);ctx.moveTo(X+T-3,Y);ctx.lineTo(X+T-3,Y+T);ctx.stroke();if(topT){rr(X,Y-2,T,8,3);ctx.fillStyle='#dff3fb';ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(X+20,Y+20+Math.sin(time*3+tx)*3,3,0,7);ctx.fill()}}
+    else if(v===6&&!gateOpen){ctx.fillStyle='rgba(255,120,170,.35)';ctx.fillRect(X+4,Y,T-8,T);ctx.strokeStyle='#ffd166';ctx.lineWidth=2;for(let k=0;k<4;k++){const yy=Y+4+k*8;ctx.beginPath();ctx.moveTo(X+8,yy);ctx.quadraticCurveTo(X+12,yy+3+Math.sin(time*5+k)*2,X+16,yy);ctx.moveTo(X+24,yy);ctx.quadraticCurveTo(X+20,yy+3,X+16,yy);ctx.stroke();ctx.fillStyle='#ff4d80';ctx.beginPath();ctx.arc(X+6,yy,3.5,0,7);ctx.arc(X+26,yy,3.5,0,7);ctx.fill()}}
+  }
+}
+function drawFlag(){
+  const x=flagX*T+T/2-cam,gy=(ROWS-gh[flagX])*T,top=gy-8*T;if(x<-60||x>viewW+60)return;
+  ctx.lineWidth=4;for(const[ph,c]of[[0,'#3a86ff'],[Math.PI,'#ff006e']]){ctx.strokeStyle=c;ctx.beginPath();for(let y=top;y<=gy;y+=4){const xx=x+Math.sin((y-top)/18+ph+time*2)*8;y===top?ctx.moveTo(xx,y):ctx.lineTo(xx,y)}ctx.stroke()}
+  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;for(let y=top+6;y<gy;y+=14){ctx.beginPath();ctx.moveTo(x+Math.sin((y-top)/18+time*2)*8,y);ctx.lineTo(x+Math.sin((y-top)/18+Math.PI+time*2)*8,y);ctx.stroke()}
+  ctx.fillStyle='#ffc93c';ctx.beginPath();ctx.arc(x,top-6,8,0,7);ctx.fill();
+  const wave=Math.sin(time*4)*4;ctx.fillStyle=gateOpen?'#2fbf5a':'#9aa5b1';ctx.beginPath();ctx.moveTo(x+10,top);ctx.lineTo(x+62,top+16+wave);ctx.lineTo(x+10,top+34);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x+20,top+17);ctx.lineTo(x+27,top+24);ctx.lineTo(x+39,top+10);ctx.stroke();
+}
+function drawMito(){
+  ctx.save();ctx.translate(P.x+P.w/2-cam,P.y+P.h/2+2);
+  if(P.inv>0&&Math.floor(time*14)%2)ctx.globalAlpha=.35;
+  if(P.shield){ctx.strokeStyle='rgba(124,242,154,'+(.6+.3*Math.sin(time*6))+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,21,0,7);ctx.stroke()}
+  const run=P.on&&Math.abs(P.vx)>20,lg=run?Math.sin(time*18)*5:0;
+  ctx.fillStyle='#3b1d55';ctx.beginPath();ctx.ellipse(-6+lg,12,6,3.5,0,0,7);ctx.ellipse(6-lg,12,6,3.5,0,0,7);ctx.fill();
+  const sy=P.vy<-50?1.08:P.vy>200?.95:1;ctx.scale(P.face*(2-sy),sy);
+  ctx.fillStyle='#ff8a3d';ctx.strokeStyle='#8a3b12';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,0,15,12,-.12,0,7);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#ffd0a8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-11,5);for(let k=0;k<5;k++)ctx.lineTo(-8+k*4.5,k%2?7:2);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(2,-4,4.6,0,7);ctx.arc(10,-4,4.2,0,7);ctx.fill();
+  ctx.fillStyle='#1b1530';ctx.beginPath();ctx.arc(3.6,-3.6,2.2,0,7);ctx.arc(11.4,-3.6,2,0,7);ctx.fill();
+  ctx.strokeStyle='#3b1d55';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-14,-6);ctx.quadraticCurveTo(-4,-14,14,-9);ctx.stroke();
+  ctx.restore();
+}
+function drawEnemy(e){
+  const x=e.x+e.w/2-cam,y=e.y+e.h;if(x<-40||x>viewW+40)return;
+  ctx.save();ctx.translate(x,y);
+  if(e.dead){ctx.scale(1.3,.3)}
+  if(e.kind===1){ctx.strokeStyle='#1e6b3a';ctx.lineWidth=2;ctx.beginPath();const d=e.vx>0?-1:1;ctx.moveTo(d*14,-10);for(let k=1;k<6;k++)ctx.lineTo(d*(14+k*4),-10+Math.sin(time*14+k)*4);ctx.stroke();rr(-14,-22,28,20,10);ctx.fillStyle='#53d16f';ctx.fill();ctx.strokeStyle='#1e6b3a';ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle='#1e6b3a';ctx.beginPath();ctx.arc(-6,-12,2,0,7);ctx.arc(4,-15,2,0,7);ctx.arc(7,-8,2,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-d*6,-14,4,0,7);ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(-d*7,-14,2,0,7);ctx.fill()}
+  else{const lp=Math.sin(time*14)*3;ctx.strokeStyle='#4a1a5e';ctx.lineWidth=2;ctx.beginPath();for(const s of[-1,1]){ctx.moveTo(0,-8);ctx.lineTo(s*9,-4+lp*s*.3);ctx.lineTo(s*12+lp*s,0);ctx.moveTo(0,-8);ctx.lineTo(s*5,-3);ctx.lineTo(s*6-lp*s,0)}ctx.stroke();ctx.fillStyle='#6b3d8a';ctx.fillRect(-2.5,-13,5,6);ctx.beginPath();for(let k=0;k<6;k++){const a=k/6*Math.PI*2+Math.PI/6;ctx.lineTo(Math.cos(a)*9,-21+Math.sin(a)*9)}ctx.closePath();ctx.fillStyle='#a855f7';ctx.fill();ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-3,-22,3,0,7);ctx.arc(4,-22,3,0,7);ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(-3+(e.vx>0?1:-1),-21,1.6,0,7);ctx.arc(4+(e.vx>0?1:-1),-21,1.6,0,7);ctx.fill();ctx.strokeStyle='#4a1a5e';ctx.beginPath();ctx.moveTo(-7,-27);ctx.lineTo(-1,-25);ctx.moveTo(8,-27);ctx.lineTo(2,-25);ctx.stroke()}
+  ctx.restore();
+}
+function draw(){
+  const w=WORLDS[wi];
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const g=ctx.createLinearGradient(0,0,0,ch);g.addColorStop(0,w.sky[0]);g.addColorStop(1,w.sky[1]);ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch);
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,0,dpr*worldTop);
+  drawDeco(w);drawTiles(w);drawFlag();
+  for(const c of coins){if(c.got)continue;const x=c.x-cam;if(x<-20||x>viewW+20)continue;const sx=Math.abs(Math.cos(time*3+c.x*.05));ctx.save();ctx.translate(x,c.y+Math.sin(time*3+c.x)*2);ctx.scale(Math.max(sx,.15),1);ctx.fillStyle='#ffd84a';ctx.strokeStyle='#b07d00';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#b07d00';ctx.beginPath();ctx.moveTo(1,-6);ctx.lineTo(-4,1);ctx.lineTo(0,1);ctx.lineTo(-1,6);ctx.lineTo(4,-1);ctx.lineTo(0,-1);ctx.closePath();ctx.fill();ctx.restore()}
+  for(const e of enemies)drawEnemy(e);
+  drawMito();
+  for(const p of parts){ctx.globalAlpha=clamp(p.l,0,1);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x-cam,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1;
+  if(padH){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=shade(w.ground,-.35);ctx.fillRect(0,ch-padH,cw,padH)}
+}
+
+/* ---------- loop ---------- */
+let last=0;
+function frame(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(mode==='play')update(dt);else time+=dt*.5;draw();hudSync();requestAnimationFrame(frame)}
+let hk='';
+function hudSync(){const d=blocks.filter(b=>b.done).length,k=`${wi}|${d}|${atp}|${score}`;if(k===hk)return;hk=k;$('hWorld').textContent=`W${wi+1} ${WORLDS[wi].name}`;$('hQ').textContent=`${d}/${blocks.length}`;$('hA').textContent=atp;$('hS').textContent=score}
+
+function resize(){
+  dpr=Math.min(window.devicePixelRatio||1,2);cw=innerWidth;ch=innerHeight;
+  cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
+  touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+  pad.classList.toggle('on',touch&&mode==='play');
+  padH=touch?130:0;const hudH=56,worldH=ch-padH-hudH;
+  scale=Math.max(.5,Math.min(worldH/VH,cw/480));viewW=cw/scale;worldTop=ch-padH-VH*scale;
+}
+addEventListener('resize',resize);
+
+/* ---------- input ---------- */
+function jumpDown(){if(!keys.j)P.buf=.13;keys.j=true}
+addEventListener('keydown',e=>{if(mode!=='play'||e.target.tagName==='INPUT')return;const k=e.key;
+  if(k==='ArrowLeft'||k==='a'||k==='A')keys.l=true;else if(k==='ArrowRight'||k==='d'||k==='D')keys.r=true;else if(k==='ArrowUp'||k===' '||k==='w'||k==='W'){if(!e.repeat)jumpDown()}else if(k==='Escape'||k==='p'||k==='P'){pauseMenu()}else return;e.preventDefault()});
+addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')keys.l=false;if(k==='ArrowRight'||k==='d'||k==='D')keys.r=false;if(k==='ArrowUp'||k===' '||k==='w'||k==='W')keys.j=false});
+addEventListener('blur',()=>{keys.l=keys.r=keys.j=false});
+for(const[id,key]of[['bL','l'],['bR','r'],['bJump','j']]){const b=$(id);
+  const on=e=>{e.preventDefault();b.classList.add('down');if(key==='j')jumpDown();else keys[key]=true};
+  const off=e=>{b.classList.remove('down');keys[key]=false};
+  b.addEventListener('pointerdown',on);for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,off);
+  b.addEventListener('contextmenu',e=>e.preventDefault())}
+$('menuBtn').addEventListener('click',()=>{if(mode==='play')pauseMenu()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pauseMenu()});
+
+/* ---------- screens ---------- */
+function setMode(m){mode=m;hud.hidden=!(m==='play'||m==='q');pad.classList.toggle('on',touch&&m==='play');keys.l=keys.r=keys.j=false;for(const b of pad.querySelectorAll('.pbtn'))b.classList.remove('down')}
+function show(html){ov.hidden=false;ov.innerHTML=`<div class="card">${html}</div>`;ov.scrollTop=0}
+function hide(){ov.hidden=true;ov.innerHTML=''}
+const unlocked=i=>i===0||!!save.done[i-1]||!!save.done[i];
+function title(){
+  setMode('title');wi=0;build(0);cam=0;
+  show(`<h1>Mito's Cell Quest</h1><p class="sub">Biology semester 1 review · 9 worlds · ${TOTALQ} questions · about 40 minutes</p>
+  <label for="nm">Your first and last name</label><input type="text" id="nm" maxlength="40" autocomplete="off" value="${esc(save.name||'')}">
+  <div class="how"><div><b>Move and jump</b>Arrow keys or the on-screen buttons. Stomp viruses from above.</div><div><b>Hit every ? block</b>Jump into it from below to get a question. First-try answers give a shield.</div><div><b>Open the gate</b>The membrane gate opens when all ? blocks are answered. Touch the DNA flag to finish.</div></div>
+  <div class="row"><button class="btn" id="go">Start</button></div>`);
+  $('go').onclick=()=>{save.name=($('nm').value||'').trim();persist();worldMap()};
+}
+function worldMap(){
+  setMode('map');
+  const tiles=WORLDS.map((w,i)=>{const d=save.done[i],u=unlocked(i);return `<button class="wbtn" data-i="${i}" style="background:${w.ui}" ${u?'':'disabled'}><span class="n">World ${i+1}</span><span class="t">${esc(w.name)}</span><span class="s">${d?`Cleared · ${d.first}/${d.total} first try`:u?`${w.Q.length} questions`:'Locked'}</span></button>`}).join('');
+  const any=Object.keys(save.done).length;
+  show(`<h2>World map</h2><p class="sub">${save.name?esc(save.name)+', c':'C'}lear each world to unlock the next one.</p><div class="map">${tiles}</div><div class="row">${any?'<button class="btn alt" id="res">My results</button>':''}<button class="btn alt" id="back">Change name</button></div>`);
+  ov.querySelectorAll('.wbtn').forEach(b=>b.onclick=()=>intro(+b.dataset.i));
+  if(any)$('res').onclick=results;$('back').onclick=title;
+}
+function intro(i){
+  wi=i;build(i);setMode('intro');
+  const w=WORLDS[i];
+  show(`<span class="tag">World ${i+1} of 9</span><h2 style="margin-top:10px">${esc(w.name)}</h2><p><b>Topics:</b> ${esc(w.topics)}</p><p>Find all <b>${w.Q.length} ? blocks</b>. Answer them all to open the membrane gate, then touch the DNA flag.</p><div class="row"><button class="btn" id="go">Let's go</button><button class="btn alt" id="mp">World map</button></div>`);
+  $('go').onclick=()=>{hide();setMode('play')};$('mp').onclick=worldMap;
+}
+function pauseMenu(){
+  setMode('pause');
+  show(`<h2>Paused</h2><p>World ${wi+1}: ${esc(WORLDS[wi].name)} · ${blocks.filter(b=>b.done).length} of ${blocks.length} ? blocks answered</p><div class="row"><button class="btn" id="rs">Resume</button><button class="btn alt" id="mp">World map</button></div><p class="sub">Leaving to the map restarts this world.</p>`);
+  $('rs').onclick=()=>{hide();setMode('play')};$('mp').onclick=worldMap;
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function openQ(b){
+  setMode('q');const Q=WORLDS[wi].Q[b.q],ans=Q.c[Q.a||0];
+  const opts=Q.k?Q.c.slice():shuffle(Q.c.slice());cur={b,tries:0,Q,ans};
+  const can='speechSynthesis' in window;
+  show(`<div class="qhead"><span class="tag">? block ${b.q+1} of ${blocks.length}</span>${can?'<button class="speak" id="say"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#1b1530"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="#1b1530" stroke-width="2" fill="none"/></svg>Read aloud</button>':''}</div>
+  <div class="qtext">${esc(Q.q)}</div>${Q.f?`<div class="figwrap">${FIG[Q.f]()}</div>`:''}
+  <div id="ch">${opts.map((o,i)=>`<button class="choice" data-v="${esc(o)}"><span class="k">${'abcd'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="fb"></div>`);
+  if(can)$('say').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(Q.q+' '+opts.map((o,i)=>'abcd'[i]+'. '+o).join('. '));u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+  ov.querySelectorAll('.choice').forEach(btn=>btn.onclick=()=>pick(btn));
+}
+function pick(btn){
+  if(btn.disabled)return;cur.tries++;
+  const fb=$('fb');
+  if(btn.dataset.v===cur.ans){
+    btn.classList.add('right');ov.querySelectorAll('.choice').forEach(c=>c.disabled=true);
+    const pts=cur.tries===1?100:cur.tries===2?50:20;score+=pts;lvScore+=pts;
+    fb.innerHTML=`<div class="fb yes"><b>${cur.tries===1?'Correct! +100':'You got it! +'+pts}</b>${esc(cur.Q.t)}</div><div class="row"><button class="btn" id="cont">Keep going</button></div>`;
+    $('cont').onclick=closeQ;$('cont').focus();
+  }else{
+    btn.classList.add('wrong');btn.disabled=true;
+    fb.innerHTML=`<div class="fb no"><b>Not quite.</b>Read the question again and try another answer.</div>`;
+  }
+}
+function closeQ(){
+  try{speechSynthesis.cancel()}catch(e){}
+  const b=cur.b;b.done=true;map[b.x][b.y]=4;P.cp=b.x*T;
+  save.att[`${wi}-${b.q}`]=cur.tries;persist();
+  const first=cur.tries===1;if(first){lvFirst++;P.shield=true}
+  const n=first?5:2;atp+=n;burst(b.x*T+16,b.y*T,'#ffd84a',14,200);
+  hide();setMode('play');
+  if(blocks.every(x=>x.done)){gateOpen=true;burst(gateX*T+16,(ROWS-gh[gateX]-3)*T,'#ff4d80',30,260);toast('All questions answered! The membrane gate is open. Run to the DNA flag!')}
+  else toast(first?`+${n} ATP and a shield! ${blocks.filter(x=>x.done).length}/${blocks.length} blocks done.`:`+${n} ATP. ${blocks.filter(x=>x.done).length}/${blocks.length} blocks done.`);
+}
+function levelDone(){
+  setMode('done');const w=WORLDS[wi],tot=w.Q.length;
+  save.done[wi]={first:lvFirst,total:tot,score:lvScore};persist();
+  burst(P.x,P.y,'#2fbf5a',30,260);
+  const lastW=wi===WORLDS.length-1;
+  show(`<span class="tag">World ${wi+1} cleared</span><h2 style="margin-top:10px">${esc(w.name)} complete!</h2>
+  <div class="stats"><div><b>${lvFirst}/${tot}</b>right on the first try</div><div><b>${lvScore}</b>points this world</div><div><b>${atp}</b>ATP collected so far</div></div>
+  <div class="row">${lastW?'<button class="btn" id="nx">See my certificate</button>':'<button class="btn" id="nx">Next world</button>'}<button class="btn alt" id="mp">World map</button></div>`);
+  $('nx').onclick=()=>lastW?results():intro(wi+1);$('mp').onclick=worldMap;
+}
+function results(){
+  setMode('results');
+  let firstAll=0,answered=0,pts=0;const rows=[],miss=[];
+  WORLDS.forEach((w,i)=>{let f=0,a=0;w.Q.forEach((q,j)=>{const t=save.att[`${i}-${j}`];if(t){a++;if(t===1)f++;else miss.push({w:i,q})}});firstAll+=f;answered+=a;pts+=(save.done[i]?.score||0);rows.push(`<tr><td>${i+1}. ${esc(w.name)}</td><td class="n">${a?`${f} / ${w.Q.length}`:'not played'}</td></tr>`)});
+  const pct=answered?Math.round(firstAll/answered*100):0;
+  const today=new Date().toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+  show(`<div class="cert"><span class="tag">Biology review results</span><h2 style="margin-top:10px">${esc(save.name||'Player')}</h2><p class="sub">${today} · ${Object.keys(save.done).length} of 9 worlds cleared</p>
+  <div class="stats"><div><b>${firstAll}/${answered}</b>right on first try</div><div><b>${pct}%</b>first-try score</div><div><b>${pts}</b>total points</div></div>
+  <div class="scroll"><table class="res"><tr><th>World</th><th style="text-align:right">First try</th></tr>${rows.join('')}</table></div>
+  ${miss.length?`<p style="margin-top:14px"><b>Study these before the final:</b></p><ol class="miss">${miss.map(m=>`<li>${esc(m.q.q)}<br><b>Answer:</b> ${esc(m.q.c[m.q.a||0])}</li>`).join('')}</ol>`:'<p style="margin-top:14px"><b>Perfect so far. Every question right on the first try!</b></p>'}
+  <p class="sub">Take a screenshot of this page and turn it in on Schoology.</p></div>
+  <div class="row"><button class="btn" id="mp">World map</button></div>`);
+  $('mp').onclick=worldMap;
+}
+
+function start(d){
+  loadSave();if(d&&d.save&&d.save.done)save=d.save;
+  resize();title();requestAnimationFrame(frame);
+}
+start({});
+}
+</script>
+
+</body>
+</html>
