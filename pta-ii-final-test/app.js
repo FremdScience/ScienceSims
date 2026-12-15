@@ -138,17 +138,40 @@ const TIPS=['Sig figs: zeros between nonzero digits always count; leading zeros 
 const CAR_NAMES={boat:'Hydrogen H-1 harbor launch',c6:'Carbon C6',cs55:'Cesium Cs-55',compact:'City Share compact',sedan:'City Share sedan',suv:'City Share SUV',van:'City Share van'};
 const soundButton=()=>{const on=sfx.volume>0;return `<button id="sound-toggle" data-act="sound-toggle" aria-pressed="${on}">${on?'Sound: on':'Sound: off'}</button>`};
 const LOGO=`<h1 aria-label="PTA II: The Final Test">PTA <i class="numeral">II</i><span>THE FINAL TEST</span></h1><div class="subtitle">Periodic Table Auto</div>`;
-function title(){openModal('title',`<span class="title-chip">ISOTOPE BAY · FINALS WEEK</span>${LOGO}<p class="lead">Seven units. Seven contacts across the bay. One final. Borrow a ride, clear every unit, and walk in ready.</p>${state.started?`<p class="save-line">Saved game on this device: <b>${savedSummary()}</b></p>`:''}<div class="actions"><button class="primary" data-act="start">${state.started?'Continue this game':'Start studying'}</button>${state.started?'<button data-act="new-player">New player</button>':''}<button data-act="guide">How to play</button>${soundButton()}<button id="music-toggle" data-act="music-toggle" aria-pressed="${theme.playing}">${theme.playing?'Music: on':'Music: off'}</button></div><p class="title-tip"><b>TIP</b>${TIPS[Math.floor(Math.random()*TIPS.length)]}</p><p class="byline">AN ORIGINAL CHEMISTRY REVIEW GAME · NO ACCOUNT NEEDED<br>Keyboard + touch · Progress stays in this browser</p>${storageOK?'':'<p class="save-warn" role="alert">This browser is not saving progress (private browsing or blocked storage). Tell your teacher before you start.</p>'}`,'title-card')}
+function title(){openModal('title',`<span class="title-chip">ISOTOPE BAY · FINALS WEEK</span>${LOGO}<p class="lead">Seven units. Seven contacts across the bay. One final. Borrow a ride, clear every unit, and walk in ready.</p>${state.started?`<p class="save-line">Saved game on this device: <b>${savedSummary()}</b></p>`:''}<div class="actions"><button class="primary" data-act="start">${state.started?'Continue this game':'Start studying'}</button><button data-act="choose-unit">Choose a unit</button>${state.started?'<button data-act="new-player">New player</button>':''}<button data-act="guide">How to play</button>${soundButton()}<button id="music-toggle" data-act="music-toggle" aria-pressed="${theme.playing}">${theme.playing?'Music: on':'Music: off'}</button></div><p class="title-tip"><b>TIP</b>${TIPS[Math.floor(Math.random()*TIPS.length)]}</p><p class="byline">AN ORIGINAL CHEMISTRY REVIEW GAME · NO ACCOUNT NEEDED<br>Keyboard + touch · Progress stays in this browser</p>${storageOK?'':'<p class="save-warn" role="alert">This browser is not saving progress (private browsing or blocked storage). Tell your teacher before you start.</p>'}`,'title-card')}
+function chooseUnit(){
+  const rows=UNITS.map(unit=>{
+    const saved=runner.unit?.id===unit.id?runner.run:state.paused?.[unit.id];
+    const action=saved?'Resume':state.completed.includes(unit.id)?'Replay':'Start';
+    return `<div class="unit-row" style="--c:${districtOf(unit).color}">
+      <span class="unit-num" aria-hidden="true">${unitNo(unit)}</span><div><b>${esc(unit.title)}</b>${saved?`<small>Step ${saved.step+1} of ${unit.steps.length}</small>`:''}</div>
+      <button data-choose-unit="${unit.id}" aria-label="${action} Unit ${unit.unit} · ${esc(unit.title)}">${action}</button></div>`;
+  }).join('');
+  openModal('choose-unit',`<h2>Choose a unit</h2><div class="unit-list">${rows}</div><div class="actions"><button data-act="title">Back to title</button></div>`,'narrow unit-picker');
+}
 function splash(){openModal('splash',`<button class="splash-start" data-act="splash-start"><span class="title-chip">ISOTOPE BAY · FINALS WEEK</span>${LOGO}<span class="tap-start">Tap to start</span><small class="splash-note">${songAllowed()?'♪ With the PTA theme · or press any key':'Sound is off · or press any key'}</small></button>`,'title-card splash-card')}
 const songAllowed=()=>sfx.volume>0&&(state.settings.musicVolume??.6)>0;
 /** Title screen Music button: the theme beat can be stopped without muting the game's sound effects. */
 function musicButton(){const b=$('#music-toggle');if(b){b.textContent=theme.playing?'Music: on':'Music: off';b.setAttribute('aria-pressed',String(theme.playing))}}
 function savedSummary(){const n=state.completed.length,when=state.savedAt?new Date(state.savedAt):null;return `${n} of ${UNITS.length} units cleared${when&&!isNaN(when)?` · last played ${when.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})} ${when.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`:''}`}
-function start(){const first=!state.started;state.started=true;closeModal();if(!storageOK)setTimeout(()=>toast('Heads up: this browser is not saving progress. Tell your teacher.',7000),400);
+function beginPlay(){const first=!state.started;state.started=true;if(!storageOK)setTimeout(()=>toast('Heads up: this browser is not saving progress. Tell your teacher.',7000),400);
   if(state.completed.includes('u1')&&!state.cs55Told)tellCs55();
-  if(first){state.tutorial=0;record('Welcome to Isotope Bay','Seven contacts each run a review mission for one unit. Hints are free; the last hint is a worked example.');tutorialIntro()}
+  if(first)record('Welcome to Isotope Bay','Seven contacts each run a review mission for one unit. Hints are free; the last hint is a worked example.');
+  return first;
+}
+function start(){const first=beginPlay();closeModal();
+  if(first){state.tutorial=0;tutorialIntro()}
   else if(runner.active())setTimeout(()=>toast(`Unit ${runner.unit.unit} is in progress. ${touchUI()?'Tap':'Click'} Resume to pick up where you left off.`,5000),500);
   sync();save()}
+function playChosenUnit(id){
+  const station=stationOf(id);
+  if(!station||!unitById(id))return;
+  beginPlay();
+  state.tutorial=3;
+  if(runner.active()&&runner.unit.id===id){save();return runner.reopen()}
+  if(!state.paused?.[id])moveToContact(station,true);
+  runner.start(id);
+}
 function tellCs55(){state.cs55Told=true;record('New car unlocked','A blue Cesium Cs-55 is parked at the far south end of the Octet Beach boardwalk, past the marina.');setTimeout(()=>toast('New car unlocked: a blue Cesium Cs-55. Clue: follow the beach boardwalk south, past the marina, to the very end.',9000),900);save()}
 function tutorialIntro(){const t=touchUI();openModal('tutorial',`${closeButton()}<div class="eyebrow">WELCOME / BAYVIEW RESEARCH CENTER</div><h2>Finals week in Isotope Bay.</h2><div class="call-who"><div class="portrait">IP</div><div><b>Dr. Imani Park</b><small>Study hall director</small></div></div><p class="quote">“Seven contacts across the bay each run a ten-minute review mission, one per unit. Do them in any order. Your phone tracks everything.”</p><div class="help-grid"><div><b>1 · Walk</b><p>${t?'Put your left thumb in the lower-left of the screen and slide.':'WASD or arrow keys. Shift jogs.'}</p></div><div><b>2 · Look around</b><p>${t?'Drag the city with your right thumb.':'Drag the city with the mouse. R recenters.'}</p></div><div><b>3 · Borrow the fleet car</b><p>${t?'Tap Borrow car. Hold GAS and steer with your left thumb. BRAKE stops, then reverses.':'Press E by the black Carbon C6. W drives, A/D steer, S brakes, then reverses. Space is the handbrake; H honks.'}</p></div><div><b>4 · Use your phone</b><p>${t?'Tap Phone':'Press P'} for missions, the map, Lab Notes, the periodic table and your progress report.</p></div></div><p class="small-note">Fleet cars are authorized city vehicles. Traffic and pedestrians always yield. Missions are never failed: wrong answers explain themselves. All chemistry is virtual.</p><div class="actions"><button class="primary" data-act="close">Step into the city</button><button data-act="skip-tutorial">Skip the driving lesson</button></div>`)}
 function checkTutorial(){if(state.tutorial>=3||runner.active())return;const t=touchUI();
@@ -229,12 +252,15 @@ function radioApp(){const cur=state.settings.station??-1;openModal('phone',phone
 function openApp(id){({missions:missionsApp,map:cityMap,notes:()=>notesApp(),table:()=>table('phone'),progress:progressApp,photo:startPhoto,radio:radioApp,settings:pause})[id]?.()}
 function startPhoto(){photoMode=true;closeModal();toast(`Photo mode: the HUD is hidden. ${touchUI()?'Drag to frame your shot and take an iPad screenshot.':'Drag to frame your shot.'} Tap Exit photo mode when you’re done.`,4500)}
 function endPhoto(){photoMode=false;sync()}
-/** "Go now": stand on the contact's street, 95 out (inside talk range, 115), facing the contact, with the camera behind on the
+/** Place the player on the contact's street, 95 out (inside talk range, 115), facing the contact, with the camera behind on the
  * street's centre line, where no palm or lamp can block the view. The side nearer the middle of the city wins. */
-function travelTo(id){const s=stationOf(id);if(!s)return;const {ROAD_Y,BOUNDS,circleCollides,WORLD}=cityMod,ew=ROAD_Y.some(y=>Math.abs(y-s.y)<40),mid={x:WORLD.width/2,y:WORLD.height/2};
+function moveToContact(s,inCar=false){const {ROAD_Y,BOUNDS,circleCollides,WORLD}=cityMod,ew=ROAD_Y.some(y=>Math.abs(y-s.y)<40),mid={x:WORLD.width/2,y:WORLD.height/2};
   const spots=[-95,95].map(d=>ew?{x:s.x+d,y:s.y}:{x:s.x,y:s.y+d}),inside=q=>q.x>BOUNDS.minX+60&&q.x<BOUNDS.maxX-60&&q.y>BOUNDS.minY+60&&q.y<BOUNDS.maxY-60&&!circleCollides(q.x,q.y,20);
   const p=(spots.filter(inside).length?spots.filter(inside):[{x:s.x+40,y:s.y+80}]).sort((a,b)=>Math.hypot(a.x-mid.x,a.y-mid.y)-Math.hypot(b.x-mid.x,b.y-mid.y))[0];
-  world.loadPosition({...world.getState(),x:p.x,y:p.y,angle:Math.atan2(s.y-p.y,s.x-p.x),inVehicle:false,vehicle:null,speed:0});world.recenterCamera?.();world.notify?.();if(state.waypoint)setWaypoint(null);closeModal();toast(`You’re at ${unitById(id)?.contact?.name||s.name}. ${touchUI()?'Tap Talk':'Press F'} to start.`,4000)}
+  world.loadPosition({...world.getState(),x:p.x,y:p.y,angle:Math.atan2(s.y-p.y,s.x-p.x),inVehicle:inCar,vehicle:inCar?'car':null,speed:0});world.recenterCamera?.();world.notify?.();if(state.waypoint)setWaypoint(null);
+}
+function travelTo(id){const station=stationOf(id);if(!station)return;
+  moveToContact(station);closeModal();toast(`You’re at ${unitById(id)?.contact?.name||station.name}. ${touchUI()?'Tap Talk':'Press F'} to start.`,4000)}
 
 // ------------------------------------------------------------------ map, table, settings
 function setWaypoint(p,label=''){if(p){state.waypoint={x:Math.round(p.x),y:Math.round(p.y)};wpLabel=label;world.setWaypoint?.(state.waypoint.x,state.waypoint.y)}else{state.waypoint=null;wpLabel='';world.clearWaypoint?.()}save()}
@@ -282,7 +308,7 @@ function guide(){openModal('guide',`${closeButton()}<div class="eyebrow">HOW TO 
 function pause(){const q=state.settings.quality||'auto';openModal('pause',`${closeButton()}<div class="eyebrow">PAUSED · SETTINGS</div><h2>The bay can wait.</h2><div class="options"><label>Graphics quality <select id="quality"><option value="auto" ${q==='auto'?'selected':''}>Automatic (recommended)</option><option value="high" ${q==='high'?'selected':''}>High</option><option value="balanced" ${q==='balanced'?'selected':''}>Balanced</option><option value="low" ${q==='low'?'selected':''}>Battery saver</option></select></label><label>Time of day <select id="time-of-day">${[['auto','Auto cycle'],['day','Day'],['golden','Golden hour'],['night','Night']].map(([v,n])=>`<option value="${v}" ${(state.settings.timeOfDay||'auto')===v?'selected':''}>${n}</option>`).join('')}</select></label><label>Speed units <select id="units"><option value="mph" ${state.settings.units!=='kmh'?'selected':''}>MPH</option><option value="kmh" ${state.settings.units==='kmh'?'selected':''}>KM/H</option></select></label><label><input id="guide-line" type="checkbox" ${state.settings.guideLine!==false?'checked':''}>Show the gold route on the street</label><label>Music volume <input id="music-volume" type="range" min="0" max="1" step=".1" value="${state.settings.musicVolume??.6}"></label><label>Sound effects <input id="volume" type="range" min="0" max="1" step=".1" value="${state.settings.volume}"><span id="vol-label">${Math.round(state.settings.volume*100)}%</span></label><label><input id="engine-sound" type="checkbox" ${state.settings.engineSound!==false?'checked':''}>Engine sound</label><label><input id="reduced" type="checkbox" ${state.settings.reducedMotion?'checked':''}>Reduce camera motion and effects</label><label><input id="show-touch" type="checkbox" ${touchUI()?'checked':''}>Show on-screen touch controls</label><label>Touch movement <select id="control-style"><option value="stick" ${state.settings.controlStyle!=='buttons'?'selected':''}>Floating thumbstick</option><option value="buttons" ${state.settings.controlStyle==='buttons'?'selected':''}>Arrow buttons</option></select></label><label>Control size <input id="control-size" type="range" min="0.8" max="1.3" step=".1" value="${state.settings.controlSize||1}"></label><label>Camera sensitivity <input id="camera-sensitivity" type="range" min="0.5" max="1.5" step=".25" value="${state.settings.cameraSensitivity||1}"></label><label><input id="auto-camera" type="checkbox" ${state.settings.autoCamera!==false?'checked':''}>Ease the camera back behind me</label></div><p class="small-note">Missions are never timed out or failed.${world.canvas?.dataset?.renderFps?` Graphics: ${world.canvas.dataset.quality||''} · ~${world.canvas.dataset.renderFps} fps.`:''}</p><div class="actions"><button class="primary" data-act="close">Resume</button><button data-act="recenter">Recenter camera</button><button data-act="recover">Return to HQ</button>${runner.active()?`<button data-act="quit-mission">Leave Unit ${runner.unit.unit}</button>`:''}<button data-act="guide">Controls guide</button><button data-act="phone">Phone</button><button class="danger" data-act="reset-confirm">Reset all progress</button></div><p class="small-note">${save()?'Progress saved in this browser.':'Browser storage is unavailable. You can play, but progress will not survive reloading.'}</p>`,'narrow')}
 
 // ------------------------------------------------------------------ actions
-const actions={start,close:closeModal,finale,'finale-explore':()=>{closeModal();toast('Free roam! Replay any unit from your phone, and element coins are still out there.',5000)},guide,pause,table:()=>table(),summary:progressApp,map:cityMap,download,phone,reload:()=>location.reload(),
+const actions={start,'choose-unit':chooseUnit,close:closeModal,finale,'finale-explore':()=>{closeModal();toast('Free roam! Replay any unit from your phone, and element coins are still out there.',5000)},guide,pause,table:()=>table(),summary:progressApp,map:cityMap,download,phone,reload:()=>location.reload(),
   'close-guide':()=>state.started?closeModal():title(),'table-back':backToTask,brief:briefLog,'waypoint-clear':()=>{setWaypoint(null);drawMap()},
   resume:()=>{if(runner.active()||runner.cleared)runner.reopen();else closeModal()},
   results:()=>openResults(),
@@ -309,6 +335,7 @@ document.addEventListener('click',e=>{if(modal==='splash'){e.preventDefault();ac
   if(d.app)return openApp(d.app);
   if(d.notes)return notesApp(d.notes);
   if(d.route){const s=stationOf(d.route),u=unitById(d.route);setWaypoint(s,`Unit ${u.unit} · ${u.contact?.name||''}`);closeModal();toast(`Route set to ${u.contact?.name||s.name} (Unit ${u.unit}). Follow the gold route.`,3500);return}
+  if(d.chooseUnit&&modal==='choose-unit')return playChosenUnit(d.chooseUnit);
   if(d.travel)return travelTo(d.travel);
   if(d.switch){runner.quit();const u=unitById(d.switch);if(u)runner.offer(u);return}
   if(d.conf){const [id,v]=d.conf.split(':');state.confidence[id]=Number(v);save();b.parentNode.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on))});return}
@@ -330,7 +357,7 @@ document.addEventListener('change',event=>{
 });
 document.addEventListener('keydown',e=>{if(modal==='splash'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key!=='Tab'){e.preventDefault();actions['splash-start']();return}
   if(e.key==='Tab'&&modal){const items=$$('.dialog button:not(:disabled),.dialog input,.dialog select,.dialog summary,.dialog a').filter(el=>el.getClientRects().length);if(items.length){const f=items[0],l=items.at(-1);if(e.shiftKey&&(document.activeElement===f||document.activeElement===$('.dialog'))){e.preventDefault();l.focus()}else if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f.focus()}}return}
-  if(e.key==='Escape'){e.preventDefault();if(modal==='title'||modal==='stale')return;if(photoMode&&!modal)return endPhoto();if(modal){if(modal==='table'&&returnTo)backToTask();else state.started?closeModal():title()}else pause();return}
+  if(e.key==='Escape'){e.preventDefault();if(modal==='title'||modal==='stale')return;if(modal==='choose-unit')return title();if(photoMode&&!modal)return endPhoto();if(modal){if(modal==='table'&&returnTo)backToTask();else state.started?closeModal():title()}else pause();return}
   // number keys answer choice cards; Enter presses the card's main button
   if((modal==='mission'||modal==='talk')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){const k=e.key;
     // a held key must not answer twice
