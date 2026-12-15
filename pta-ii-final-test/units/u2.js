@@ -178,21 +178,10 @@ export default {
         'Solid = locked in place; liquid = close but flowing; gas = far apart and fast.',
         'Worked example: honey pours and takes the jar\'s shape but keeps its volume → liquid; its particles slide past each other.'
       ]},
-    {type:'choice', id:'u2-sealed',
-      prompt:'A sealed zip bag holding two powders and some water reads 152.4 g on a balance. They react, fizz and puff up the bag. New reading?',
-      options:['More than 152.4 g','Less than 152.4 g','Exactly 152.4 g','It depends on how much gas forms'],
-      answer:2,
-      why:'The system (the bag and everything inside) is sealed. The gas was made from atoms already in the bag, and no atoms crossed the boundary, so the mass stays 152.4 g.',
-      wrong:{
-        0:'The gas was made from atoms already in the bag. Nothing new came in.',
-        1:'Gas has mass, and none escaped the sealed bag.',
-        3:'However much gas forms, it is made of atoms that were already inside the sealed bag.'
-      },
-      hints:[
-        'Can anything get into or out of the sealed bag?',
-        'Atoms rearrange in a reaction, but they are not created or destroyed.',
-        'Worked example: a sealed jar reads 80.0 g while a nail rusts inside. It still reads 80.0 g: the oxygen used came from the air inside the jar.'
-      ]},
+    {type:'build',kind:'boundary',id:'u2-sealed',
+      prompt:"Mark the weighed system and investigate what changes when the seal opens.",
+      why:"Atoms rearrange inside a sealed system. Opening it allows gas to cross the boundary.",
+      hints:["Trace the outside of the bag, including the gas space.", "Decide whether matter can cross the boundary in each trial.", "Worked example: a sealed bottle of fizzy water has the same mass before and after shaking."]},
     {type:'gate', id:'u2-open',
       prompt:'Now the bag is unzipped and the reading drops. Drive through the right explanation.',
       a:'Gas atoms left the system', b:'Atoms were destroyed',

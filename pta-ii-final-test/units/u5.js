@@ -44,21 +44,10 @@ export default {
         '[Kr] covers 36 electrons. Tin has 50: fill 5s, then 4d, then 5p.',
         'Worked example: arsenic (33) → [Ar] 4s² 3d¹⁰ 4p³.'
       ]},
-    {type:'choice', id:'u5-errors',
-      prompt:'The garage log has four configurations. Which one is CORRECT?',
-      options:['Sc: [Ar] 3d³','Mg: 1s² 2s² 2p⁸','K: [Ar] 4s¹','Se: [Kr] 4s² 3d¹⁰ 4p⁴'],
-      answer:2,
-      why:'Potassium has 19 electrons: argon\'s 18 plus one in 4s → [Ar] 4s¹.',
-      wrong:{
-        0:'4s fills before 3d. Scandium (21) is [Ar] 4s² 3d¹.',
-        1:'A p sublevel holds at most 6. Magnesium is 1s² 2s² 2p⁶ 3s².',
-        3:'Use the noble gas BEFORE the element: selenium (34) starts with [Ar], not [Kr] (36).'
-      },
-      hints:[
-        'Check each one: right number of electrons? Sublevel limits? Right noble gas?',
-        'p holds at most 6 and d at most 10; the shortcut uses the noble gas from the row above; 4s fills before 3d.',
-        'Worked example: "Na: [Ne] 3s²" is wrong. Sodium has 11 electrons, so it is [Ne] 3s¹.'
-      ]},
+    {type:'build',kind:'repair',id:'u5-errors',
+      prompt:"Find and repair both faulty electron parking tickets.",
+      why:"A valid configuration accounts for every electron and respects each sublevel’s capacity.",
+      hints:["Start with the noble gas immediately preceding the element.", "Add the core electrons and remaining sublevel electrons to check the total.", "Worked example: neutral Si has 14 electrons. Its [Ne] core accounts for 10, leaving 3s² 3p²."]},
     {type:'collect', id:'u5-argon',
       prompt:'VIP lane: drive through ions with the same configuration as argon (18 electrons). Collect 3.',
       pickups:[

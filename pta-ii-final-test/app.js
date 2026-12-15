@@ -1,14 +1,15 @@
 /** PTA II: The Final Test — app shell: HUD, phone, saving, input wiring and the seven unit missions (run by mission-ui.js). */
+import {mountCalculator} from './calculator.js';
 import {attachTabletControls,InputMixer} from './controls.js?v=2.0.0';
 import {CityWorld as FlatWorld,DOORSTEPS as WORLD_DOORSTEPS} from './world.js?v=2.0.0';
 import * as flatMod from './world.js?v=2.0.0';
-import * as world3d from './world3d.js?v=2.0.0';
+import * as world3d from './world3d.js?v=2.1.0';
 import * as cityMod from './city.js?v=2.0.0';
 import {ELEMENTS,CATEGORIES,TABLE_NOTE,REFERENCE_CONDITIONS,MASS,EN_ALL,configOf,fullConfigOf,shellsOf} from './elements.js?v=2.0.0';
 import {Radio,STATIONS,Sfx} from './radio.js?v=2.0.0';
 import {ThemeSong} from './theme.js?v=2.0.0';
-import {SAVE_KEY,freshState,readSave,writeSave,UNITS,pickTouch,toastMs,pushBrief,repFor,rankFor,COIN_TOTAL,reportText,totals} from './core.js?v=2.0.0';
-import {MissionRunner} from './mission-ui.js?v=2.0.0';
+import {SAVE_KEY,freshState,readSave,writeSave,UNITS,pickTouch,toastMs,pushBrief,repFor,rankFor,COIN_TOTAL,reportText,totals} from './core.js?v=2.1.0';
+import {MissionRunner} from './mission-ui.js?v=2.1.0';
 
 const {stations,buildings,DISTRICTS,START,WORLD}=cityMod,ELEMENT_COINS=cityMod.ELEMENT_COINS||[];
 const toKmh=world3d.toKmh||(v=>v*.36);
@@ -96,7 +97,7 @@ function updateRadio(){const st=state.settings.station??-1;radio.station=st;radi
   const chip=$('#radio');chip.classList.toggle('hidden',!state.started||modal==='title'||photoMode||!(worldInfo.inVehicle||state.settings.radioOnFoot));chip.classList.toggle('on',st>=0);chip.style.setProperty('--station',STATIONS[st]?.color||'#ffffff55');$('#radio-label').textContent=st>=0?STATIONS[st].name:'RADIO OFF'}
 function cycleRadio(){const s=state.settings;s.station=((s.station??-1)+2)%(STATIONS.length+1)-1;radio.volume=s.musicVolume??.6;radio.tune(s.station);if(!radioWanted())radio.stop();const st=STATIONS[s.station];toast(st?`📻 ${st.name} · ${st.tag}`:'📻 Radio off',2600);updateRadio();save()}
 function sync(){if(modal!=='finale'&&world.finaleOn)world.endFinale?.();if(theme.playing&&!['splash','title','guide','newplayer'].includes(modal))theme.stop(1.6);document.body.classList.toggle('finale-on',modal==='finale');document.body.classList.toggle('photo-mode',photoMode&&!modal);
-  world.updateConfig({scene:runner.active()?runner.scene():null,cameraSensitivity:state.settings.cameraSensitivity||1,autoCamera:state.settings.autoCamera!==false,
+  world.updateConfig({returnCargo:runner.unit?.id==='u3' && (runner.step?.water==='docks' || runner.step?.id==='u3-masses' || (runner.step?.prelab==='cooling' && !runner.run.bench?.passed)),scene:runner.active()?runner.scene():null,cameraSensitivity:state.settings.cameraSensitivity||1,autoCamera:state.settings.autoCamera!==false,
   paused:!!modal||!state.started,reducedMotion:state.settings.reducedMotion,completed:state.completed,activeMission:trackedTarget(),touchMode:touchUI(),skin:'teal',
   quality:state.settings.quality||'auto',guideLine:state.settings.guideLine!==false&&!photoMode,titleCam:modal==='title'||modal==='splash'});
   document.body.classList.toggle('playing',state.started&&!modal);updateHUD();updateEngineSound();updateRadio()}
@@ -123,7 +124,9 @@ function setInert(on){for(const id of INERT){const e=document.getElementById(id)
 function focusKey(a){if(!a||!a.closest?.('.dialog'))return null;const d=Object.entries(a.dataset||{})[0];if(d)return `${a.tagName.toLowerCase()}[data-${d[0].replace(/[A-Z]/g,c=>'-'+c.toLowerCase())}="${CSS.escape(d[1])}"]`;return a.id?'#'+CSS.escape(a.id):null}
 function openModal(type,html,cls=''){const same=!!modal&&type===modal,key=same?focusKey(document.activeElement):null;if(!modal||modal==='celebrate')holdToast();modal=type;clearInputs();
   $('#modal-root').innerHTML=`<div class="scrim ${type==='title'||type==='splash'?'title-screen':type==='finale'?'finale-screen':type==='phone'?'phone-screen':''}"><section role="dialog" aria-modal="true" class="dialog ${cls}" tabindex="-1">${html}</section></div>`;
-  const d=$('.dialog'),h=d.querySelector('h1,h2,h3');if(h){h.id||='dialog-title';d.setAttribute('aria-labelledby',h.id)}else d.setAttribute('aria-label',type);setInert(true);sync();
+  const d=$('.dialog');
+  if(type==='mission' && runner.run)mountCalculator(d,runner.run.calculator||={});
+  const h=d.querySelector('h1,h2,h3');if(h){h.id||='dialog-title';d.setAttribute('aria-labelledby',h.id)}else d.setAttribute('aria-label',type);setInert(true);sync();
   setTimeout(()=>{if(!d.isConnected)return;const t=key&&d.querySelector(key);(t&&!t.disabled?t:d).focus({preventScroll:true})})}
 function closeModal(){const was=modal;modal=null;$('#modal-root').innerHTML='';setInert(false);if(was==='offer')world.endCinematic?.();sync();save();resumeToast();
   // the last Unit Cleared card closed any other way than its main button: the finale still comes up
@@ -270,7 +273,7 @@ function finaleHTML(){const rep=repFor(state),rk=rankFor(rep),coins=Math.min(COI
   <div class="finale-grid">${tiles}</div>
   <div class="frow"><div class="frank"><div class="frank-badge" aria-hidden="true">★</div><div><small>FINAL RANK</small><b>${rk.title}</b><span>${rep} REP</span></div></div>
   <div class="fstats"><span><b>${totals(state).firstTry}</b> first-try answers</span><span><b>${totals(state).revisions}</b> revisions<i class="fx"> (that’s how you learn)</i></span><span><b>${coins}/${COIN_TOTAL}</b> element coins</span><span><b>${dist<10?dist.toFixed(1):Math.round(dist)}</b> ${metric?'km':'miles'} driven</span></div></div>
-  <p class="fin-next">${shaky.length?`Before the final, replay: <b>${shaky.map(u=>`Unit ${u.unit} (${esc(u.title)})`).join(', ')}</b>.`:'Want more practice? Replay any unit from your phone: the questions stay the same, so aim for every answer on the first try.'}</p>
+  <p class="fin-next">${shaky.length?`Before the final, replay: <b>${shaky.map(u=>`Unit ${u.unit} (${esc(u.title)})`).join(', ')}</b>.`:'Want more practice? Replay any unit from your phone: field investigations offer another set of readings or cargo to practice.'}</p>
   <div class="actions"><button class="primary" data-act="finale-explore">Explore the bay</button><button data-act="download">Download progress report</button></div></div>`}
 function finale(){if(state.completed.length<UNITS.length)return;state.finishedAt||=new Date().toISOString();save();world.startFinale?.();sfx.fanfare?.();openModal('finale',finaleHTML(),'finale-card')}
 function download(){const now=new Date(),text=reportText(state,now),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
@@ -319,12 +322,19 @@ document.addEventListener('change',e=>{const id=e.target.id,s=state.settings;if(
 
 // ------------------------------------------------------------------ keyboard, sound, lifecycle
 const motionKeys=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift',' '];
+document.addEventListener('input',event=>{
+  if(event.target.matches('.bench input[data-field]'))runner.setField(event.target.dataset.field,event.target.value);
+});
+document.addEventListener('change',event=>{
+  if(event.target.matches('.bench select[data-field]'))runner.setField(event.target.dataset.field,event.target.value);
+});
 document.addEventListener('keydown',e=>{if(modal==='splash'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key!=='Tab'){e.preventDefault();actions['splash-start']();return}
-  if(e.key==='Tab'&&modal){const items=$$('.dialog button:not(:disabled),.dialog input,.dialog select,.dialog a');if(items.length){const f=items[0],l=items.at(-1);if(e.shiftKey&&(document.activeElement===f||document.activeElement===$('.dialog'))){e.preventDefault();l.focus()}else if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f.focus()}}return}
+  if(e.key==='Tab'&&modal){const items=$$('.dialog button:not(:disabled),.dialog input,.dialog select,.dialog summary,.dialog a').filter(el=>el.getClientRects().length);if(items.length){const f=items[0],l=items.at(-1);if(e.shiftKey&&(document.activeElement===f||document.activeElement===$('.dialog'))){e.preventDefault();l.focus()}else if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f.focus()}}return}
   if(e.key==='Escape'){e.preventDefault();if(modal==='title'||modal==='stale')return;if(photoMode&&!modal)return endPhoto();if(modal){if(modal==='table'&&returnTo)backToTask();else state.started?closeModal():title()}else pause();return}
   // number keys answer choice cards; Enter presses the card's main button
   if((modal==='mission'||modal==='talk')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){const k=e.key;
     // a held key must not answer twice
+    if(e.target.closest?.('.pocket-calc')||e.target.matches?.('.bench select, .bench input'))return;
     if(/^[1-9]$/.test(k)){const b=$$('.dialog [data-m^="choice:"]')[Number(k)-1];if(b){e.preventDefault();if(!e.repeat)b.click();return}}
     if(runner.step?.type==='numeric'||runner.step?.kind==='gauge'){const map={'.':'.','-':'−',e:'E',E:'E',Backspace:'back'};if(/^[0-9]$/.test(k)||map[k]){e.preventDefault();runner.handle('key:'+(map[k]||k));return}}
     // Enter = the card's main button, also right after clicking a keypad key (which leaves that key focused)

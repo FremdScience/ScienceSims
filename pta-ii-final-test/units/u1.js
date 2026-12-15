@@ -17,7 +17,7 @@ export default {
     'Sig figs: nonzero digits count; zeros count between digits or at the end after a decimal point; leading zeros never count.',
     'Multiply or divide: round the answer to the fewest sig figs in the measurements.',
     'Scientific notation: coefficient from 1 to 10; numbers smaller than 1 get a negative exponent.',
-    'Higher temperature, higher concentration, more surface area or a catalyst speed up a reaction: more (and harder) particle collisions.'
+    'Higher concentration or more exposed surface can increase collision frequency. Higher temperature increases average collision energy. A catalyst lowers the activation energy.'
   ],
   debrief:'Inspection passed! You separated observations from inferences, chose the right tools, read a cylinder and a ruler to one estimated digit, moved between scientific notation and standard form, counted and kept sig figs through multiplication and division, and used particle collisions to explain reaction rates.',
   steps:[
@@ -63,15 +63,10 @@ export default {
         'Worked example: weighing a 5 g paper clip → balance, g. Measuring 12.0 mL of juice → graduated cylinder, mL.'
       ]},
     {type:'drive', site:2, label:'Precision Tower', text:'Drive to Precision Tower, where the instruments live.'},
-    {type:'build', kind:'gauge', id:'u1-cylinder',
-      prompt:'Read the graduated cylinder at the bottom of the meniscus. Record one digit past the smallest marks.',
-      tool:'cylinder', min:0, max:50, major:10, minor:1, value:42.7, unit:'mL',
-      why:'The marks are every 1 mL, so you estimate the tenths place: 42.7 mL (42.6 or 42.8 is also fine).',
-      hints:[
-        'Find the last mark below the meniscus, then estimate how far it is to the next mark.',
-        'Marks every 1 mL → record to the tenths place (0.1 mL). Read the bottom of the curve.',
-        'Worked example: marks every 1 mL and the meniscus just under halfway from 18 to 19 → 18.4 mL.'
-      ]},
+    {type:'build',kind:'precision',id:'u1-cylinder',
+      prompt:"Certify two graduated cylinders for the inspection.",
+      why:"Each reading includes its unit and one estimated digit beyond the smallest scale division.",
+      hints:["Find the bottom of the meniscus.", "Check the scale divisions on each instrument before deciding how many decimal places to record.", "Worked example: with marks every 0.1 mL, a meniscus halfway between 1.2 and 1.3 mL reads 1.25 mL."]},
     {type:'build', kind:'gauge', id:'u1-ruler',
       prompt:'Measure the sensor bar with the ruler. Record one digit past the smallest marks.',
       tool:'ruler', min:0, max:5, major:1, minor:0.1, value:2.84, unit:'cm',
@@ -132,7 +127,7 @@ export default {
         'Worked example: 0.03070 → 3, 0, 7, 0 → 4 sig figs. 9,100 → 2 sig figs.'
       ]},
     {type:'numeric', id:'u1-multiply',
-      prompt:'A floor tile measures 4.25 cm by 3.1 cm. What is its area? Round to the correct sig figs.',
+      prompt:'A rectangular floor tile measures 4.25 cm by 3.1 cm. Use area = length × width. Calculate the area in cm² and round to the correct significant figures.',
       answer:13, unit:'cm²', sigfigs:2, rule:'muldiv',
       why:'4.25 × 3.1 = 13.175. When multiplying, keep the fewest sig figs of the inputs: 3.1 has 2, so the area is 13 cm².',
       wrong:{'13.175':'Right math, but round it: 3.1 has only 2 sig figs, so the answer gets 2.','13.2':'4.25 has 3 sig figs, but 3.1 has only 2. Use the smaller number: 2 sig figs.'},
@@ -163,7 +158,7 @@ export default {
         {label:'Raise the concentration', ok:true, why:'More particles in the same space collide more often.'}
       ],
       need:3,
-      why:'Temperature, concentration, surface area and catalysts all change how often particles collide with enough energy to react.',
+      why:'Concentration and surface area affect collision frequency. Higher temperature increases average collision energy. A catalyst provides a pathway with lower activation energy.',
       hints:[
         'What makes particles collide more often, or harder?',
         'Faster particles, more particles, more exposed particles, or a catalyst all speed things up.',

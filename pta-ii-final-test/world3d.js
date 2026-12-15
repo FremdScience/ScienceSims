@@ -388,6 +388,9 @@ export class CityWorld extends FlatWorld{
    * the festival buoys and the seawall signs (one atlas, one draw call). */
   buildHarbor(){
     this.launch=buildLaunch();this.launch.rotation.order='YZX';this.scene.add(this.launch);
+    // Sealed cargo tank on the aft deck during the return leg.
+    this.returnTank=new THREE.Mesh(new THREE.CylinderGeometry(5,5,8,12),new THREE.MeshStandardMaterial({color:'#71cecd',metalness:.35,roughness:.3}));
+    this.returnTank.position.set(-26,11,0);this.returnTank.visible=false;this.launch.add(this.returnTank);
     this.launchState={pitch:0,roll:0,yaw:null,speed:0,wakeX:0,wakeY:0,sprayAt:-9,steamAt:-9};
     this.wake=new Puffs(this.scene,120,{life:2.6,grow:2.4,opacity:.55});this.spray=new Puffs(this.scene,48,{life:.8,grow:.6,gravity:90,flat:false,opacity:.8});
     this.steam=new Puffs(this.scene,40,{life:4.2,grow:2.6,gravity:-2,flat:false,color:'#f4f6f7',opacity:.4});this.puffs=[this.wake,this.spray,this.steam];
@@ -416,6 +419,10 @@ export class CityWorld extends FlatWorld{
     // festival buoys: a bobbing ring of red/white buoys around the Festival Buoys site (instanced, one draw call)
     const c=WATER_SITES.buoys,spots=[];for(let k=0;k<14;k++){const a=k/14*Math.PI*2,x=c.x+Math.cos(a)*150,z=c.y+Math.sin(a)*105;if(waterClearance(x,z)>14)spots.push({x,z,ph:k*1.7})}
     const im=new THREE.InstancedMesh(buoyGeometry(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5}),Math.max(1,spots.length));im.count=spots.length;im.castShadow=true;im.frustumCulled=false;this.scene.add(im);
+    // Festival lights use one instanced mesh, switched on when Energy is cleared.
+    this.pierLights=new THREE.InstancedMesh(new THREE.SphereGeometry(2.6,8,6),new THREE.MeshBasicMaterial({color:'#ffda84'}),12);
+    for(let i=0;i<12;i++){const z=D+(i-5.5)*10;this.pierLights.setMatrixAt(i,new THREE.Matrix4().makeTranslation(sx+2,25+1.8*Math.cos(i*.7),z))}
+    this.scene.add(this.pierLights);
     this.festival={mesh:im,spots};this.updateHarborDecor(0,true)}
   /** Festival buoys bob and sway (no allocations). */
   updateHarborDecor(t,still=false){const F=this.festival;if(!F)return;const o=this.tmpObj3||(this.tmpObj3=new THREE.Object3D());
@@ -897,6 +904,8 @@ export class CityWorld extends FlatWorld{
   /** Launch placement. Moored: at this.boat (or the berth), bobbing. Aboard: follows the player with pitch from the throttle,
    * a bank into fast turns like a planing hull (+roll = starboard down, order YZX) and the swell; the player stands at the helm (the fleet car stays parked at this.car). */
   updateLaunch(realDt,dt,reduced,t,boat){const L=this.launch,S=this.launchState;if(!L||!S)return;const p=this.player,b=boat?p:(this.boat||LAUNCH_BERTH),angle=Number.isFinite(b.angle)?b.angle:0;
+    this.returnTank.visible=!!this.config.returnCargo;
+    this.pierLights.visible=!!this.config.completed?.includes('u3');
     const sp=boat?p.speed||0:0,speedN=clamp(Math.abs(sp)/300,0,1),acc=dt>0?(sp-S.speed)/dt:0;S.speed=sp;
     const turn=boat&&dt>0&&S.yaw!==null?wrap(angle-S.yaw)/dt:0;S.yaw=angle;
     const pitchT=reduced?0:clamp(acc/2400,-.04,.06)+speedN*.035,rollT=reduced?0:clamp(turn*speedN*.09,-.1,.1),k=Math.min(1,realDt*(boat?4:2));S.pitch+=(pitchT-S.pitch)*k;S.roll+=(rollT-S.roll)*k;

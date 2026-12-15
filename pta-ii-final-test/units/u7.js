@@ -19,7 +19,7 @@ export default {
     'Lewis structures: every atom gets an octet (hydrogen gets 2). If single bonds leave an atom short, use a double or triple bond.',
     'Ionic (metal + nonmetal): electrons are transferred; draw the ions in brackets with their charges. Covalent (nonmetals only): electrons are shared.'
   ],
-  debrief:'Octet Beach is safe for Beach Day! You drew Lewis dot symbols, counted valence electrons for a molecule and a polyatomic ion, built structures with single, double and triple bonds and an ion in brackets, and told ionic transfers from covalent sharing.',
+  debrief:'Octet Beach is safe for Beach Day! You drew Lewis dot symbols, counted valence electrons for a molecule and a polyatomic ion, built structures with single, double and triple bonds and an ion in brackets, and transferred electrons to build a bracketed ionic diagram.',
   steps:[
     {type:'talk', who:'contact', text:'Start at the Valence Surf Shop. Their surfboards need the right number of dots.'},
     {type:'drive', site:1, label:'Valence Surf Shop', text:'Drive to the Valence Surf Shop.'},
@@ -121,20 +121,9 @@ export default {
         'Metal + nonmetal = ionic (transferred). Only nonmetals = covalent (shared).',
         'Worked example: SrCl₂ → Sr is a metal → ionic. CS₂ → both nonmetals → covalent.'
       ]},
-    {type:'choice', id:'u7-ionic-lewis',
-      prompt:'Which is the correct Lewis structure for the ionic compound CaCl₂?',
-      options:['Ca shares one pair with each Cl','Ca²⁺ with 2 dots; two Cl⁻ with 7 dots each','[Ca]²⁺ with no dots; two [Cl]⁻ with 8 dots each','[Ca]²⁻ with 8 dots; two [Cl]⁺ with no dots'],
-      answer:2,
-      why:'Ca gives one valence electron to each Cl. Ca becomes Ca²⁺ with no valence dots; each chloride ion gains 1 electron for 8 dots. Each ion goes in brackets with its charge.',
-      wrong:{
-        0:'Ca is a metal: it transfers electrons instead of sharing them.',
-        1:'Ca gave away both valence electrons, so it shows no dots; each Cl⁻ now has 8.',
-        3:'Metals LOSE electrons and become positive; nonmetals gain them and become negative.'
-      },
-      hints:[
-        'Is CaCl₂ ionic or covalent?',
-        'Ca (group 2) loses 2 electrons; each Cl (group 17) gains 1.',
-        'Worked example: KF → [K]⁺ with no dots and [F]⁻ with 8 dots.'
-      ]}
+    {type:'build',kind:'ionic',id:'u7-ionic-lewis',
+      prompt:"Build the ionic Lewis diagram for the ice pop stand’s order.",
+      why:"The metal transfers one electron to each halogen. Brackets and charges show the resulting ions.",
+      hints:["Move one electron to each halogen. Count the remaining dots on the metal.", "Put brackets around each ion. Gaining an electron gives a negative charge.", "Worked example: in NaCl, Na loses one electron and becomes 1+. Chlorine gains that electron and becomes 1− with eight dots."]}
   ]
 };

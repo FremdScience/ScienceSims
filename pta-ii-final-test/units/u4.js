@@ -57,21 +57,10 @@ export default {
         'A positive ion LOST electrons: electrons = protons − charge.',
         'Worked example: ⁴⁰Ca²⁺ → 20 protons, 20 neutrons, 18 electrons.'
       ]},
-    {type:'choice', id:'u4-notation',
-      prompt:'Exhibit 3\'s particle has 16 protons, 17 neutrons and 18 electrons. Which notation matches it?',
-      options:['³³S²⁺','³³S²⁻','¹⁷S²⁻','³³Cl⁻'],
-      answer:1,
-      why:'16 protons = sulfur. Mass number = 16 + 17 = 33. Two extra electrons (18 − 16) → a 2− charge: ³³S²⁻.',
-      wrong:{
-        0:'More electrons than protons means a NEGATIVE charge.',
-        2:'The top number is the mass number: protons + neutrons = 33.',
-        3:'Chlorine has 17 protons; 16 protons is sulfur.'
-      },
-      hints:[
-        'The number of protons decides the element.',
-        'Mass number = protons + neutrons. Charge = protons − electrons.',
-        'Worked example: 8 protons, 10 neutrons, 10 electrons → ¹⁸O²⁻.'
-      ]},
+    {type:'build',kind:'isotope',id:'u4-notation',
+      prompt:"Engrave the isotope label for the particle in the museum scanner.",
+      why:"Atomic number counts protons, mass number counts protons and neutrons, and net charge compares protons and electrons.",
+      hints:["Use the periodic table to identify the element from its protons.", "Add protons and neutrons for mass number. Subtract electrons from protons for charge.", "Worked example: 9 protons, 10 neutrons and 10 electrons give fluorine-19 with a 1− charge."]},
     {type:'drive', site:2, label:'Isotope Tower', text:'Drive to Isotope Tower.'},
     {type:'choice', id:'u4-common',
       prompt:'Gallium has two isotopes: gallium-69 and gallium-71. Its average atomic mass is 69.72 amu. Which isotope is more common?',

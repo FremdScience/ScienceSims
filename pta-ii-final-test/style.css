@@ -627,3 +627,44 @@ body:not(.touch-mode) .radio-chip{left:auto;right:calc(190px + var(--sar));botto
 .map-tiles .tile-list{gap:4px}
 .map-tiles .tile-list button{min-width:46px;justify-content:center;padding:4px 6px}
 .map-tiles .tile-list button small{display:none}
+
+/* Field instruments: bench graphics stay beside their controls on classroom tablets. */
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.bench-display,.bench-controls{min-width:0}
+.bench-display{background:#14282e;border:1px solid #426269;border-radius:12px;padding:14px}
+.bench-display h4{margin:0 0 12px;color:#9ee9dc;font-size:16px}
+.bench-display .fig{display:block;margin:auto;max-width:100%;height:auto}
+.bench-art{display:block;width:100%;height:auto}
+.bench-art text{fill:#e1eeed;font:12px system-ui,sans-serif}
+.bench-art g[style] text{fill:inherit}
+.bench-controls{display:grid;gap:9px}
+.bench-controls p,.bench-results{margin:0;line-height:1.4}
+.bench-results:not(:empty){padding:12px 0 0 22px}
+.bench label{display:grid;gap:4px;color:#dbe9e9;font-size:14px;font-weight:650}
+.bench select,.bench input{width:100%;min-height:44px;min-width:0;color:#f0f8f6;background:#203940;border:1px solid #6b878b;border-radius:7px;padding:8px;font:inherit}
+.bench button{min-height:44px}
+.bench-buttons{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.bench button.selected{color:#e3fff7}
+.bench-ion{display:grid;align-content:start;gap:5px;min-width:0}
+.bench-ions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bench-ion button{padding:6px;line-height:1.25}
+.bag-overlay{position:relative}
+.bag-overlay .boundary-pin{position:absolute;min-width:36px;min-height:36px;padding:2px;border:1px solid #ffdc8e;background:#284044;color:#ffe199;transform:translate(-50%,-50%)}
+@media(max-width:680px){.bench{grid-template-columns:1fr}.bench-display{max-width:100%}.bench-art{max-height:155px}.bag-overlay .bench-art{max-height:none}.bench-controls{gap:7px}}
+.pocket-calc{margin:0 0 10px}
+.pocket-calc summary{display:list-item;list-style-position:inside;width:fit-content;cursor:pointer;color:#b5e7de;background:#213b42;border:1px solid #507578;border-radius:7px;padding:8px 12px;font-size:14px;font-weight:700;min-height:34px}
+.pocket-calc .calc-shell{width:min(100%,258px);margin:8px 0;padding:12px;border:2px solid #677880;border-radius:14px;background:linear-gradient(145deg,#394a55,#263640);box-shadow:inset 0 -4px 0 #1c2b32}
+.calc-screen{background:#c3d4ab;color:#192f28;border:3px inset #6a796a;border-radius:5px;padding:6px 10px;overflow-wrap:anywhere;font-family:ui-monospace,monospace}
+.calc-screen small,.calc-shell>small{font-size:10px;letter-spacing:.04em}
+.calc-expression{font-size:15px;min-height:18px;text-align:right}
+.calc-screen output{display:block;text-align:right;min-height:23px;font-size:19px;font-weight:bold}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0}
+.calc-keys button,.touch-mode .calc-keys button{padding:3px;min-height:44px;font-size:16px;background:#405764;color:white;border-radius:5px;box-shadow:inset 0 -2px 0 #1d303a}
+.calc-keys button:nth-child(4n),.calc-keys button:first-child{background:#305967}
+.calc-keys button[data-calc="="]{background:#f4cf79;color:#132d34}
+@media(min-width:840px){.pocket-calc[open]{float:right;width:258px;margin:0 0 12px 15px}.bench-card:has(.pocket-calc[open]) .bench{grid-template-columns:1fr}.mission-card:has(.pocket-calc[open]) .tool-row{clear:both}}
+@media(max-width:839px){.pocket-calc[open] .calc-shell{margin:8px auto}}
+.calc-keys button[data-calc="×10ⁿ"]{grid-column:1 / -1;min-height:36px}
+.calc-screen small{color:#354637;font-weight:700}
+.answer-label{display:block;margin:0 0 5px;color:#b9d3d3;font-size:13px}
+.recorder-data{margin:6px 0;color:#c8e3e1}.recorder-data summary{cursor:pointer}

@@ -1,13 +1,14 @@
 /** PTA II mission runner + panels: figures (SVG), keypad, sort/order/choice cards, the atom builder, the
  * Electron Parking Garage, the Lewis builder, and the controller that walks a unit's steps and drives the
  * world scene. The app passes an adapter (see constructor) so this file never touches app internals. */
+import {investigations} from './activities/index.js';
 import {isInteractive,gradeNumeric,gradeGauge,gradeAtom,atomAnswer,gradeElectrons,electronAnswer,configText,AUFBAU,CAP,ORBITALS,nobleCore,
  gradeLewis,lewisTotal,electronsAround,gradeSort,gradeOrder,gradeChoice,newRun,recordAttempt,runStats,keepBest,tickRun,elementOf,sup,gaugePrecision,decimalsOf} from './missions.js?v=2.0.0';
 /** Per-step card state. Kept in one place so a reload, a new step and a solved step all start from the same defaults. */
 const freshUI=()=>({hint:0,seen:0,entry:'',placed:{},order:[],picked:new Set()});
 import {buildings,DISTRICTS,ROAD_X,ROAD_Y,BOUNDS,stations,circleCollides,BEACH,PLAZAS,SEA_AREA,WATER_SITES,WATER_POINTS,waterClearance} from './city.js?v=2.0.0';
 import {ELEMENTS} from './elements.js?v=2.0.0';
-import {toastMs} from './core.js?v=2.0.0';
+import {toastMs} from './core.js?v=2.1.0';
 import {DOORSTEPS as WORLD_DOORSTEPS} from './world.js?v=2.0.0';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -86,7 +87,7 @@ function rulerSVG(f){const W=420,L=16,R=14,xs=v=>L+(v-f.min)/(f.max-f.min)*(W-L-
 
 // ================================================================== small widgets
 const KEYS=['7','8','9','4','5','6','1','2','3','.','0','−'];
-function keypadHTML(value,unit){return `<div class="np"><div class="np-display" aria-live="polite"><span>${esc(value||' ')}</span>${unit?`<small>${esc(unit)}</small>`:''}</div>
+function keypadHTML(value,unit){return `<div class="np"><small class="answer-label">Mission answer</small><div class="np-display" aria-live="polite"><span>${esc(value||' ')}</span>${unit?`<small>${esc(unit)}</small>`:''}</div>
  <div class="np-keys">${KEYS.map(k=>`<button data-m="key:${k}">${k}</button>`).join('')}<button data-m="key:E" title="times ten to the power">×10ⁿ</button><button data-m="key:back" aria-label="Delete">⌫</button><button data-m="key:clear">Clear</button></div></div>`}
 /** Show "3.5E-3" as "3.5 × 10⁻³" while typing. */
 const prettyEntry=v=>{const [m,e]=String(v||'').split('E');return e===undefined?m:`${m} × 10${e?sup(e):'□'}`};
@@ -171,7 +172,7 @@ export class MissionRunner{
   this.beat=setTimeout(()=>{this.beat=null;if(this.run!==run||(run&&run.step!==k))return;if(this.app.modalOpen?.())return;if(!this.run)return this.finish();this.enterStep()},ms)}
  cancelBeat(){if(this.beat)clearTimeout(this.beat);this.beat=null;if(this.ui)this.ui.beat=false}
  /** Move the run to the next step. After the last step the clear is recorded at once (see complete()). */
- advance(){this.run.step++;this.run.picked=[];this.run.hintSeen=0;this.app.clearWaypoint?.();if(this.run.step>=this.unit.steps.length)this.complete();else this.app.save()}
+ advance(){delete this.run.calculator;delete this.run.bench;this.run.step++;this.run.picked=[];this.run.hintSeen=0;this.app.clearWaypoint?.();if(this.run.step>=this.unit.steps.length)this.complete();else this.app.save()}
  /** Re-open whatever the current step needs (after the student closed a card or reloaded). */
  reopen(){if(this.ui?.beat){this.cancelBeat();if(!this.run)return this.finish();return this.enterStep()}if(this.cleared&&!this.run)return this.finish();if(!this.run)return;if(this.ui?.solved||!this.step)return this.step?this.enterStep():this.finish();const st=this.step;
   if(st.type==='talk')return this.showTalk(st);
@@ -282,7 +283,45 @@ export class MissionRunner{
  toolButtons(){return `<button data-m="hint">Hint</button><button data-m="table">Periodic table</button>`}
  showTalk(st){const c=this.unit.contact||{},who=st.who==='hq'?{name:'Bayview HQ',initials:'HQ'}:c;
   this.app.openModal('talk',`<div class="talk"><div class="portrait">${esc(who.initials||'??')}</div><div><b>${esc(who.name||'')}</b><p>${esc(st.text)}</p></div></div><div class="actions"><button class="primary" data-m="next">Continue</button></div>`,'narrow talk-card')}
+ activeBench(){
+  const st=this.step;
+  if(!st || this.ui.solved)return null;
+  return investigations[st.instrument||st.kind] || (st.prelab && !this.run.bench?.passed ? investigations[st.prelab] : null);
+ }
+ benchState(){
+  const id=this.unit.id;
+  return this.run.bench ||= {variant:this.state.completed.includes(id)?1+(this.state.replays?.[id]||0):0};
+ }
+ setField(key,value){
+  if(!this.activeBench() || !/^[a-z][a-z0-9]*$/i.test(key))return;
+  const state=this.benchState();
+  state[key]=value.slice(0,30);
+  // Only the preview is replaced, so typing keeps its caret and keyboard focus.
+  if(['isotope','ionic'].includes(this.step.kind)){
+   const template=document.createElement('template');
+   template.innerHTML=this.activeBench().view(state,figureHTML);
+   const target=document.querySelector('.bench-display');
+   if(target)target.replaceChildren(...template.content.querySelector('.bench-display').childNodes);
+  }
+  this.app.save();
+ }
+ handleBench(action){
+  const lab=this.activeBench();if(!lab)return;
+  const state=this.benchState(),result=lab.act(state,action);
+  if(!result)return;
+  if(result.redrawWrong){this.attempt(false);this.ui.fb=result.redrawWrong;this.ui.fbWrong=true;this.app.sfx.chime?.(false);return this.showCard()}
+  if(result.wrong){this.attempt(false);return this.wrong(result.wrong)}
+  if(result.complete && !this.step.prelab){this.attempt(true);return this.correct(result.complete)}
+  if(result.complete){state.passed=true;this.ui.hint=0;this.ui.seen=0;this.run.hintSeen=0}
+  this.ui.fb=result.complete||result.note;this.ui.fbWrong=false;this.app.save();this.showCard();
+ }
  showCard(){const st=this.step,ui=this.ui;let body='';
+  const lab=this.activeBench();
+  if(lab){
+   const title=st.labPrompt||st.instrumentPrompt||st.prompt;
+   return this.app.openModal('mission',this.head()+'<h3>'+esc(title)+'</h3>'+lab.view(this.benchState(),figureHTML)+
+    '<div id="feedback" class="feedback '+(ui.fbWrong?'wrong':'')+'" role="status">'+esc(ui.fb||'')+'</div><div class="tool-row">'+this.toolButtons()+'<button data-m="pause">Pause</button></div>','mission-card bench-card');
+  }
   if(st.type==='choice'){const opts=st.options.map((o,i)=>`<button data-m="choice:${i}" class="${ui.done===i?'selected':''}">${esc(o)}</button>`).join('');body=`<div class="choice-list">${opts}</div>`}
   else if(st.type==='numeric')body=keypadHTML(prettyEntry(ui.entry),st.unit)+`<div class="actions"><button class="primary" data-m="check">Check</button></div>`;
   else if(st.type==='sort')body=this.sortHTML(st);
@@ -358,6 +397,7 @@ export class MissionRunner{
   if(!st)return;
   if(k==='go')return this.go();
   if(k==='hint')return this.hint();
+  if(k==='bench')return this.handleBench(a);
   if(k==='table')return this.app.table();
   if(k==='pause')return this.app.pause?.();
   if(k==='choice'){const i=Number(a),r=gradeChoice(st,i);this.attempt(r.ok);if(r.ok){ui.done=i;return this.correct(r.text)}return this.wrong(r.text)}
@@ -394,7 +434,7 @@ export class MissionRunner{
   if(k.startsWith('lone-')){const i=Number(k.slice(5));ui.lewis.lone[i]=Math.max(0,Math.min(4,ui.lewis.lone[i]+Number(a)));return this.showCard()}
  }
  attempt(ok){const r=recordAttempt(this.run,ok);if(ok&&r.first)this.app.onFirstTry?.();if(!ok)this.app.onWrong?.();this.app.save()}
- hint(){const st=this.step,h=st?.hints||[];if(!h.length)return this.feedback('No hint for this one.',false);const i=Math.min(this.ui.hint||0,h.length-1);this.ui.hint=Math.min(h.length-1,(this.ui.hint||0)+1);if(i+1>Math.max(this.ui.seen||0,this.run.hintSeen||0)){this.ui.seen=i+1;this.run.hintSeen=i+1;this.run.hints++}
+ hint(){const st=this.step,h=(this.activeBench()&&st.labHints)||st?.hints||[];if(!h.length)return this.feedback('No hint for this one.',false);const i=Math.min(this.ui.hint||0,h.length-1);this.ui.hint=Math.min(h.length-1,(this.ui.hint||0)+1);if(i+1>Math.max(this.ui.seen||0,this.run.hintSeen||0)){this.ui.seen=i+1;this.run.hintSeen=i+1;this.run.hints++}
   const text=`Hint ${i+1}/${h.length}: ${h[i]}`;if(document.getElementById('feedback'))this.feedback(text,false);else this.app.toast(text,8000)}
  feedback(text,wrong){this.ui.fb=text;this.ui.fbWrong=wrong;const f=document.getElementById('feedback');if(f){f.textContent=text;f.classList.toggle('wrong',!!wrong);f.classList.toggle('good',!wrong&&/^✓/.test(text))}}
  wrong(text){this.app.sfx.chime?.(false);this.feedback(text||'Not yet. Try a hint.',true)}

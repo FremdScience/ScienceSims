@@ -9,7 +9,7 @@
 export default {
   id:'u6', unit:6, title:'Trend Setters', district:'trend', minutes:10,
   contact:{name:'Dr. Zainab Okafor', role:'Trend Plaza City Planner', initials:'ZO'},
-  brief:'Trend Plaza\'s new district plan goes to the city council tonight, and every block must follow the periodic trends.',
+  brief:'Trend Plaza has three unlabeled sample crates. Test their properties, sign the shipping tags and deliver the evidence before the council meets.',
   intro:[
     'Zainab Okafor, city planner. Trend Plaza is laid out like the periodic table.',
     'Families live in columns, periods run in rows, and everything follows the trends.',
@@ -23,7 +23,7 @@ export default {
     'Metals: shiny, bendable, good conductors, react with CuCl₂. Nonmetals: dull, brittle, poor conductors. Metalloids: a mix.',
     'Metals react with water more vigorously down a group and toward the left of a period. Metal compounds in water → basic (blue/purple); nonmetal compounds → acidic (red/orange).'
   ],
-  debrief:'The council approved Trend Plaza\'s plan! You ranked ionization energies, explained radius with "distance wins / protons win", sorted families and ion charges, classified metals, nonmetals and metalloids, found an element by period and group, predicted values, reactivity and formulas, compared unknown elements from data, and read universal indicator colors.',
+  debrief:'The council approved Trend Plaza\'s plan! You ranked ionization energies, explained radius with "distance wins / protons win", sorted families and ion charges, tested and tagged three unknown samples, found an element by period and group, predicted values, reactivity and formulas, compared unknown elements from data, and read universal indicator colors.',
   steps:[
     {type:'talk', who:'contact', text:'First stop: Ionization Energy Co. Their power meters need ranking.'},
     {type:'drive', site:1, label:'Ionization Energy Co.', text:'Drive to Ionization Energy Co.'},
@@ -73,29 +73,11 @@ export default {
         'Group 1 = alkali, group 2 = alkaline earth, group 17 = halogens, group 18 = noble gases.',
         'Worked example: lithium is in group 1 → alkali metal → Li⁺. Argon is in group 18 → noble gas → no ion.'
       ]},
-    {type:'sort', id:'u6-metals',
-      prompt:'Plaza lab results: classify each sample as a metal, nonmetal or metalloid.',
-      bins:[{id:'metal',label:'Metal'},{id:'nonmetal',label:'Nonmetal'},{id:'metalloid',label:'Metalloid'}],
-      items:[
-        {label:'Shiny, bends, conducts well', bin:'metal', why:'Luster, bending and high conductivity are metal properties.'},
-        {label:'Dull, shatters, doesn\'t conduct', bin:'nonmetal', why:'Dull, brittle and nonconducting → nonmetal.'},
-        {label:'Shiny but shatters, conducts a little', bin:'metalloid', why:'Mixed: metal-like luster, nonmetal-like brittleness, low conductivity.'},
-        {label:'Reacts with CuCl₂ and conducts well', bin:'metal', why:'Reacting with copper(II) chloride is evidence of a metal.'},
-        {label:'Dull yellow powder, no conductivity', bin:'nonmetal', why:'Dull and nonconducting → nonmetal.'},
-        {label:'Gray, shiny, brittle, weak conductor', bin:'metalloid', why:'In-between properties → metalloid.'}
-      ],
-      why:'Metals: shiny, bendable, good conductors, react with CuCl₂. Nonmetals: dull, brittle, poor conductors. Metalloids: a mix of the two.',
-      wrong:{
-        metal:'Metals bend and conduct WELL. A brittle sample isn\'t a metal.',
-        nonmetal:'Shiny, or conducts even a little? Then it isn\'t a nonmetal.',
-        metalloid:'Metalloids mix properties. All metal-like → metal; all nonmetal-like → nonmetal.'
-      },
-      hints:[
-        'Check luster, bending and conductivity.',
-        'All metal-like = metal. All nonmetal-like = nonmetal. A mix = metalloid.',
-        'Worked example: shiny, bends and conducts → metal. Shiny, cracks when bent and conducts slightly → metalloid.'
-      ]},
-    {type:'drive', site:2, label:'Family Reunion Hall', text:'Drive to the Family Reunion Hall.'},
+    {type:'build',kind:'samples',id:'u6-metals',
+      prompt:"Three crates lost their shipping labels. Test each sample and sign its evidence tag.",
+      why:"The bend and conductivity tests distinguish the three crates. Deliver the signed samples to Family Reunion Hall.",
+      hints:["Compare at least two properties. A shiny surface alone fits several samples.", "Look for the combination of brittleness and weak conductivity.", "Worked example: a strip that flattens and conducts strongly has two properties typical of a metal."]},
+    {type:'drive', site:2, label:'Family Reunion Hall', text:'Deliver the three tagged crates to Family Reunion Hall.'},
     {type:'gate', id:'u6-column',
       prompt:'Sulfur and selenium form look-alike compounds, H₂S and H₂Se. Why? Drive through the reason.',
       a:'Same number of energy levels', b:'Same valence electrons (6)',
@@ -177,22 +159,10 @@ export default {
         'Same column → same ion charge → same formula pattern.',
         'Worked example: BaCl₂ exists, so strontium + bromine → SrBr₂.'
       ]},
-    {type:'choice', id:'u6-unknown',
-      prompt:'Four made-up elements are in the same group. Which one loses its outermost electron most easily?',
-      figure:{kind:'table', head:['Element','Radius (pm)','1st IE (kJ/mol)'], rows:[['Q','139','870'],['V','103','1,250'],['X','160','795'],['Z','120','950']]},
-      options:['V: it has the highest IE','Q: its values are in the middle','X: largest radius and lowest IE','Z: it is smaller than Q'],
-      answer:2,
-      why:'The lowest first IE means the least energy is needed to remove an electron. X also has the largest radius, so its outer electron is farthest from the nucleus and held most weakly. X is lowest in the group.',
-      wrong:{
-        0:'A high IE means it takes MORE energy to remove an electron. That\'s the hardest, not the easiest.',
-        1:'Look for the extremes: the lowest IE and the largest radius.',
-        3:'Smaller atoms hold their electrons more tightly. Look for the largest radius.'
-      },
-      hints:[
-        'IE is the energy needed to remove an electron: lower = easier.',
-        'Larger radius → electron farther away → easier to remove.',
-        'Worked example: atom A (150 pm, 700 kJ/mol) vs. atom B (110 pm, 1,000 kJ/mol) → A loses an electron more easily.'
-      ]},
+    {type:'build',kind:'dispatch',id:'u6-unknown',
+      prompt:"Which unknown should dispatch release for the electron-removal test?",
+      why:"A lower ionization energy means less energy is needed to remove the outermost electron.",
+      hints:["Compare both readings within each row.", "Read the first ionization energy first, then find the matching radius.", "Worked example: of two samples measuring 540 and 910 kJ/mol, the one at 540 kJ/mol requires less energy."]},
     {type:'sort', id:'u6-indicator',
       prompt:'The Bistro adds each compound to water with universal indicator. Sort them by the color they turn.',
       bins:[{id:'acid',label:'Red/orange: acidic'},{id:'base',label:'Blue/purple: basic'}],

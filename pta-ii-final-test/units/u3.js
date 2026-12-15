@@ -26,7 +26,7 @@ export default {
     'Exothermic: energy flows OUT to the surroundings (they warm). Endothermic: energy flows IN from the surroundings (they cool).',
     'Percent efficiency = (useful ÷ total) × 100. The rest spreads to the surroundings; energy is never destroyed, and matter is not turned into energy.'
   ],
-  debrief:'The harbor festival is on! You linked temperature to particle motion, tracked energy from hot to cold, compared specific heats, solved Q = m × SH × ΔT for Q and SH, used Hf and Hv with a heating curve, compared ΔT for different masses, sorted exothermic and endothermic processes, found where "lost" energy really goes, and spotted thermal equilibrium in data.',
+  debrief:'The harbor festival is on! You linked temperature to particle motion, tracked energy from hot to cold, compared specific heats, solved Q = m × SH × ΔT for Q and SH, used Hf and Hv, budgeted the Steam Barge heater, and interpreted a cooling curve, compared ΔT for different masses, sorted exothermic and endothermic processes, found where "lost" energy really goes, and spotted thermal equilibrium in data.',
   steps:[
     {type:'talk', who:'contact', text:'Heat wave! This year the festival is on the water. Start at the Ice House, then take my harbor launch out to the festival.'},
     {type:'drive', site:1, label:'Ice House', text:'Get to the Ice House.', timer:90},
@@ -133,7 +133,7 @@ export default {
         'Segment 2 is at 0 °C (melting); segment 4 is at 100 °C. Compare Hf and Hv.',
         'Worked example: a substance with Hf = 100 J/g and Hv = 900 J/g has a boiling plateau 9 times as long as its melting plateau at the same heating rate.'
       ]},
-    {type:'numeric', id:'u3-boil', figure:CURVE,
+    {type:'numeric', id:'u3-boil', figure:CURVE, instrument:'heater', instrumentPrompt:'Set the Steam Barge heater budget to vaporize the whole batch.',
       prompt:'In segment 4, the batch is 40.0 g of water boiling at 100 °C. How much energy does it need, in kJ? (Hv = 2,260 J/g)',
       answer:90.4, unit:'kJ', tolerance:0.02,
       why:'Boiling: Q = m × Hv = 40.0 × 2,260 = 90,400 J = 90.4 kJ. There is no ΔT: the temperature stays at 100 °C.',
@@ -158,8 +158,10 @@ export default {
         'ΔT = Q ÷ (m × SH). What happens to ΔT when m is 3 times smaller?',
         'Worked example: 600 J into 40 g vs. 80 g of water → the 40 g sample warms twice as much.'
       ]},
-    {type:'drive', water:'docks', label:'Thermal Docks', text:'Bring the launch back to the Thermal Docks.'},
-    {type:'sort', id:'u3-exoendo',
+    {type:'drive', water:'docks', label:'Thermal Docks', text:'Take the sealed cargo to the Thermal Docks. Its recorder logs the cooling curve during the crossing.'},
+    {type:'sort', id:'u3-exoendo', prelab:'cooling',
+      labPrompt:'Unload the return cargo. Use its cooling record to sign the phase-change and energy log.',
+      labHints:['Read the flat intervals against the temperature axis. Inspect each segment to see the particles.', 'For an energy amount, use the size of the temperature change on a slope and the phase-change constant on a plateau.', 'Worked example: cooling 10 g by 5 °C with SH 2 J/(g·°C) removes 100 J. Freezing that mass with Hf 60 J/g removes 600 J.'],
       prompt:'Festival check: sort each process by which way energy flows.',
       bins:[{id:'exo',label:'Exothermic: energy OUT to surroundings'},{id:'endo',label:'Endothermic: energy IN from surroundings'}],
       items:[
