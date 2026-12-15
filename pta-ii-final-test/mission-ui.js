@@ -139,16 +139,21 @@ export class MissionRunner{
  active(){return !!(this.unit&&this.run)}
 
  // ---------------------------------------------------------------- offering and starting
- offer(unit){const st=this.contact(unit),done=this.state.completed.includes(unit.id),c=unit.contact||{};
+ offer(unit){const st=this.contact(unit),done=this.state.completed.includes(unit.id),c=unit.contact||{},kept=this.state.paused?.[unit.id];
   this.app.openModal('offer',`<div class="call"><div class="eyebrow">${done?'REPLAY':'INCOMING'} · UNIT ${String(unit.unit).padStart(2,'0')} · ${esc(DISTRICTS.find(d=>d.id===unit.district)?.name||'')}</div>
    <div class="call-who"><div class="portrait">${esc(c.initials||'??')}</div><div><b>${esc(c.name||'Contact')}</b><small>${esc(c.role||'')}</small></div></div>
    <h2>${esc(unit.title)}</h2><p class="lead">${esc(unit.brief||'')}</p>${(unit.intro||[]).length?`<div class="call-lines">${unit.intro.map(l=>`<p>“${esc(l)}”</p>`).join('')}</div>`:''}
-   <p class="small-note">About ${unit.minutes||10} minutes · Unit ${unit.unit} of 7${done?' · You already cleared this one: replay for extra practice.':''}</p>
-   <div class="actions"><button class="primary" data-m="start:${unit.id}">${done?'Replay mission':'Start mission'}</button><button data-m="later">Not now</button></div></div>`,'narrow call-card');
+   <p class="small-note">About ${unit.minutes||10} minutes · Unit ${unit.unit} of 7${kept?` · You left this at step ${kept.step+1} of ${unit.steps.length}: Resume picks up there.`:done?' · You already cleared this one: replay for extra practice.':''}</p>
+   <div class="actions"><button class="primary" data-m="start:${unit.id}">${kept?'Resume mission':done?'Replay mission':'Start mission'}</button>${kept?`<button data-m="restart:${unit.id}">Start over</button>`:''}<button data-m="later">Not now</button></div></div>`,'narrow call-card');
   try{this.world.cinematic?.({x:st.x+38,y:st.y-25,yaw:Math.PI*.75,distance:90,height:40,duration:6})}catch{}}
- start(id){const unit=this.unitById(id);if(!unit)return;const s=this.state;this.cancelBeat();this.cleared=null;delete s.pendingCleared;this.unit=unit;this.run=newRun(unit);s.active=unit.id;s.run=this.run;
-  try{this.world.endCinematic?.()}catch{}this.app.record(`Unit ${unit.unit}: ${unit.title}`,unit.brief||'');this.app.banner(`UNIT ${String(unit.unit).padStart(2,'0')}`,unit.title,'Mission started');this.app.save();this.enterStep()}
- quit(){const s=this.state;this.cancelBeat();this.clearTimer();this.unit=null;this.run=null;this.cleared=null;this.ui=freshUI();s.active=null;s.run=null;delete s.pendingCleared;this.app.closeModal();this.app.sync();this.app.save()}
+ /** Start a unit, or pick up a unit the student left partway at the same step (fresh = start over). */
+ start(id,fresh=false){const unit=this.unitById(id);if(!unit)return;const s=this.state;this.cancelBeat();this.clearTimer();if(this.unit&&this.run&&this.unit.id!==unit.id)this.park();
+  this.cleared=null;delete s.pendingCleared;const kept=!fresh&&s.paused?.[unit.id];if(s.paused)delete s.paused[unit.id];
+  this.unit=unit;this.run=kept||newRun(unit);if(kept){this.run.lastAt=Date.now();this.run.picked||=[]}s.active=unit.id;s.run=this.run;
+  try{this.world.endCinematic?.()}catch{}if(!kept)this.app.record(`Unit ${unit.unit}: ${unit.title}`,unit.brief||'');this.app.banner(`UNIT ${String(unit.unit).padStart(2,'0')}`,unit.title,kept?`Mission resumed · step ${this.run.step+1} of ${unit.steps.length}`:'Mission started');this.app.save();this.enterStep()}
+ /** Keep the current unit's place when the student leaves it after step 1, so starting it again resumes at the same step. */
+ park(){const s=this.state,u=this.unit,r=this.run;if(u&&r&&r.step>0&&r.step<u.steps.length){tickRun(r);(s.paused||={})[u.id]=r}}
+ quit(){const s=this.state;this.cancelBeat();this.clearTimer();this.park();this.unit=null;this.run=null;this.cleared=null;this.ui=freshUI();s.active=null;s.run=null;delete s.pendingCleared;this.app.closeModal();this.app.sync();this.app.save()}
  /** Time spent playing (called on every save). */
  tick(){if(this.run)tickRun(this.run)}
 
@@ -180,7 +185,7 @@ export class MissionRunner{
  complete(){const unit=this.unit,run=this.run,s=this.state;if(!unit||!run)return null;this.clearTimer();tickRun(run);
   const stats=runStats(run,unit),prev=s.stats?.[unit.id],first=!s.completed.includes(unit.id);
   if(first)s.completed.push(unit.id);else(s.replays||={})[unit.id]=(s.replays[unit.id]||0)+1;
-  (s.stats||={})[unit.id]=keepBest(prev,stats);s.active=null;s.run=null;this.run=null;this.cleared={unit,stats,first};s.pendingCleared={unit:unit.id,stats,first};this.app.save();return this.cleared}
+  (s.stats||={})[unit.id]=keepBest(prev,stats);if(s.paused)delete s.paused[unit.id];s.active=null;s.run=null;this.run=null;this.cleared={unit,stats,first};s.pendingCleared={unit:unit.id,stats,first};this.app.save();return this.cleared}
  /** Show the Unit Cleared card (recording the clear first if that hasn't happened yet). */
  finish(){if(this.run)this.complete();const c=this.cleared;this.cleared=null;this.unit=null;this.ui=freshUI();delete this.state.pendingCleared;
   this.app.closeModal();this.app.sync();this.app.save();if(c)this.app.onCleared(c.unit,c.stats,c.first)}
@@ -346,6 +351,7 @@ export class MissionRunner{
  // ---------------------------------------------------------------- input from the cards
  handle(action){const [k,a,b]=action.split(':'),st=this.step,ui=this.ui;
   if(k==='start')return this.start(a);
+  if(k==='restart')return this.start(a,true);
   if(k==='later'){try{this.world.endCinematic?.()}catch{}return this.app.closeModal()}
   if(k==='quit')return this.quit();
   if(k==='next'){if(ui.solved)return this.step?this.enterStep():this.finish();return this.next()}

@@ -23,7 +23,7 @@ const colors={alkali:'#694f37',alkaline:'#655b34',transition:'#285264','post-tra
 const unitById=id=>UNITS.find(u=>u.id===id);
 const districtOf=u=>DISTRICTS.find(d=>d.id===u?.district)||{name:'',color:'#ffc46a'};
 const stationOf=id=>stations.find(s=>s.id===id);
-const suggested=()=>UNITS.find(u=>!state.completed.includes(u.id))||null;
+const suggested=()=>UNITS.find(u=>!state.completed.includes(u.id)&&state.paused?.[u.id])||UNITS.find(u=>!state.completed.includes(u.id))||null;// a unit left partway first
 const unitNo=u=>String(u.unit).padStart(2,'0');
 const el=s=>ELEMENTS.find(e=>e.symbol===s);
 const valence=s=>{const e=el(s);if(!e||!e.group)return null;if(s==='He')return 2;if(e.group<=2)return e.group;if(e.group>=13)return e.group-10;return null};
@@ -192,7 +192,7 @@ function worldAction(id){id=String(id);if(id.startsWith('drop-')){if(Date.now()-
 // ------------------------------------------------------------------ contacts and the mission flow
 function interactStation(id){if(!runner.active()&&runner.cleared)return runner.reopen();if(id==='hq')return phone();const u=unitById(id);if(!u)return;
   if(runner.active()){if(runner.unit.id===id)return runner.reopen();const cur=runner.unit;
-    return openModal('switch',`${closeButton()}<div class="eyebrow">UNIT ${unitNo(u)} · ${esc(u.contact?.name||'')}</div><h2>You’re in the middle of Unit ${cur.unit}.</h2><p>Finish <b>${esc(cur.title)}</b> first, or leave it and start <b>${esc(u.title)}</b>. Leaving restarts Unit ${cur.unit} next time.</p><div class="actions"><button class="primary" data-act="resume">Keep going with Unit ${cur.unit}</button><button data-switch="${u.id}">Leave it and start Unit ${u.unit}</button></div>`,'narrow')}
+    return openModal('switch',`${closeButton()}<div class="eyebrow">UNIT ${unitNo(u)} · ${esc(u.contact?.name||'')}</div><h2>You’re in the middle of Unit ${cur.unit}.</h2><p>Finish <b>${esc(cur.title)}</b> first, or leave it and start <b>${esc(u.title)}</b>. Unit ${cur.unit} keeps your place, so you can pick it up later.</p><div class="actions"><button class="primary" data-act="resume">Keep going with Unit ${cur.unit}</button><button data-switch="${u.id}">Leave it and start Unit ${u.unit}</button></div>`,'narrow')}
   runner.offer(u)}
 function unitCleared(unit,stats,firstClear){const first=firstClear??!state.cleared?.[unit.id];(state.cleared||={})[unit.id]=true;world.setCityProgress?.(state.completed.length);world.effect?.('confetti',worldInfo.x||0,worldInfo.y||0);if(sfx.fanfare)sfx.fanfare();else sfx.jingle();
   record(`Unit ${unit.unit} cleared: ${unit.title}`,`${stats.firstRight}/${stats.asked} right on the first try. ${unit.debrief||''}`);
@@ -212,7 +212,7 @@ function phone(){const u=runner.active()?runner.unit:null;
    <p class="phone-foot">${repFor(state)} REP · ${rankFor(repFor(state)).title}</p>`),'phone-card')}
 function missionsApp(){const sug=suggested();
   openModal('phone',phoneFrame(`<div class="app-head"><button data-act="phone" aria-label="Back to the phone home screen">‹</button><b>Missions</b></div><div class="unit-list">${UNITS.map(u=>{const done=state.completed.includes(u.id),s=state.stats[u.id],cur=(runner.active()&&runner.unit.id===u.id),d=districtOf(u);
-    return `<div class="unit-row ${done?'done':''}" style="--c:${d.color}"><span class="unit-num">${unitNo(u)}</span><div><b>${esc(u.title)}</b><small>${esc(u.contact?.name||'')} · ${esc(d.name)}${done&&s?` · ${s.firstRight}/${s.asked} first try`:''}</small></div><span class="unit-state">${cur?'IN PROGRESS':done?'✓ CLEARED':u.id===sug?.id?'NEXT UP':''}</span><span class="unit-btns"><button data-route="${u.id}">Route</button><button data-travel="${u.id}">Go now</button></span></div>`}).join('')}</div>
+    return `<div class="unit-row ${done?'done':''}" style="--c:${d.color}"><span class="unit-num">${unitNo(u)}</span><div><b>${esc(u.title)}</b><small>${esc(u.contact?.name||'')} · ${esc(d.name)}${done&&s?` · ${s.firstRight}/${s.asked} first try`:''}</small></div><span class="unit-state">${cur?'IN PROGRESS':done?'✓ CLEARED':state.paused?.[u.id]?'PAUSED':u.id===sug?.id?'NEXT UP':''}</span><span class="unit-btns"><button data-route="${u.id}">Route</button><button data-travel="${u.id}">Go now</button></span></div>`}).join('')}</div>
    <p class="small-note">Do the units in any order. <b>Route</b> sets the gold GPS line; <b>Go now</b> drops you at the contact.</p>`,'MISSIONS'),'phone-card phone-wide')}
 function notesApp(id){notesUnit=id||notesUnit||runner.unit?.id||suggested()?.id||UNITS[0].id;const u=unitById(notesUnit);
   openModal('phone',phoneFrame(`<div class="app-head"><button data-act="phone" aria-label="Back to the phone home screen">‹</button><b>Lab Notes</b></div><div class="notes-tabs" role="tablist">${UNITS.map(x=>`<button role="tab" aria-selected="${x.id===u.id}" data-notes="${x.id}" class="${x.id===u.id?'selected':''}">${x.unit}</button>`).join('')}</div>
@@ -283,7 +283,7 @@ const actions={start,close:closeModal,finale,'finale-explore':()=>{closeModal();
   'close-guide':()=>state.started?closeModal():title(),'table-back':backToTask,brief:briefLog,'waypoint-clear':()=>{setWaypoint(null);drawMap()},
   resume:()=>{if(runner.active()||runner.cleared)runner.reopen();else closeModal()},
   results:()=>openResults(),
-  'quit-mission':()=>{const u=runner.unit;if(!u)return closeModal();runner.quit();toast(`You left Unit ${u.unit}. Talk to ${u.contact?.name||'the contact'} to start it again.`,4500)},
+  'quit-mission':()=>{const u=runner.unit;if(!u)return closeModal();runner.quit();toast(`You left Unit ${u.unit}. Your place is saved: talk to ${u.contact?.name||'the contact'} to pick it up.`,4500)},
   'sound-toggle':()=>{if(sfx.volume>0)theme.stop(.3);state.settings.volume=sfx.volume>0?0:.6;state.settings.sfxChosen=true;if(sfx.volume>0){radio.ensure();sfx.chime(true)}const b=$('#sound-toggle');if(b){b.textContent=sfx.volume>0?'Sound: on':'Sound: off';b.setAttribute('aria-pressed',String(sfx.volume>0))}save();musicButton()},
   'skip-tutorial':()=>{state.tutorial=3;closeModal();const u=suggested();toast(u?`Follow the gold route to ${u.contact?.name||'your contact'} for Unit ${u.unit}, or open your phone to pick any unit.`:'Open your phone to pick a unit.');save()},
   recover:()=>{world.recover();closeModal();toast('Returned safely to HQ.');save()},
