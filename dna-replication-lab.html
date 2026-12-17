@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DNA Structure and Replication Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bench:#E8EEF6; --panel:#FFFFFF; --ink:#16233A; --muted:#55657E; --line:#C9D4E4;
+  --accent:#4338CA; --accent-ink:#FFFFFF; --good:#157F3D; --bad:#B42318; --focus:#1D6FD1;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bench);color:var(--ink);font-family:"Atkinson Hyperlegible",Verdana,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+h1{font-size:1.35rem;margin:0}
+.sub{color:var(--muted);font-size:.95rem}
+.hint{background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:10px 14px;font-size:1.05rem;display:flex;gap:10px;align-items:center;min-height:52px}
+.hint b{color:var(--accent)}
+.step{flex:none;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:3px 10px;font-weight:700;font-size:.85rem}
+.stage{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(22,35,58,.06),0 6px 18px rgba(22,35,58,.06)}
+svg#sim{display:block;width:100%;height:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:inherit;font-weight:700;font-size:1rem;border-radius:10px;border:2px solid var(--accent);background:var(--panel);color:var(--accent);padding:10px 16px;min-height:44px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.msg{flex:1 1 260px;min-height:44px;display:flex;align-items:center;padding:8px 12px;border-radius:10px;background:#F1F4FA;font-size:1rem}
+.msg.good{background:#E6F4EA;color:var(--good)}
+.msg.bad{background:#FDECEA;color:var(--bad)}
+.how{margin-top:10px;color:var(--muted);font-size:.92rem;line-height:1.4}
+.modal{position:fixed;inset:0;background:rgba(10,16,30,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.card{background:#fff;border-radius:14px;max-width:900px;width:100%;max-height:92vh;overflow:auto;padding:16px}
+.card h2{margin:0 0 6px;font-size:1.2rem}
+.card img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.card p{margin:6px 0 10px;color:var(--muted)}
+.card .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
+a.btnlink{display:inline-flex;align-items:center;font-weight:700;border-radius:10px;border:2px solid var(--accent);color:var(--accent);padding:10px 16px;text-decoration:none;min-height:44px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>DNA Structure and Replication Lab</h1>
+    <span class="sub">Use this lab to answer the questions on your handout.</span>
+  </header>
+
+  <div class="hint" role="status" aria-live="polite"><span class="step" id="stepTag">Build</span><span id="hint"></span></div>
+
+  <div class="stage">
+    <svg id="sim" viewBox="0 0 1100 610" aria-label="DNA lab workspace"></svg>
+  </div>
+
+  <div class="bar">
+    <button class="primary" id="enzyme" disabled>Release enzyme</button>
+    <button id="camera">📷 Take picture</button>
+    <button id="compare" hidden>Compare with original DNA</button>
+    <button id="reset">Start over</button>
+    <div class="msg" id="msg" aria-live="polite">Tip: tap any part of the molecule to see its name.</div>
+  </div>
+  <p class="how"><b>How to move parts:</b> drag a part from the box on the right onto a dotted spot, or tap a part to pick it up and then tap the spot.</p>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h2 id="mTitle">Picture</h2>
+    <p id="mText"></p>
+    <img id="mImg" alt="">
+    <div class="row"><a class="btnlink" id="mDl" download="DNA-picture.png" href="#">Save picture</a><button class="primary" id="mClose">Close</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const ROWS=8, Y0=105, DY=60, MID=410, SHIFT=200, TRAYX=840;
+const COL={A:'#E5484D',C:'#F5C542',G:'#3B82F6',T:'#22A05A'};
+const NAME={A:'Adenine',C:'Cytosine',G:'Guanine',T:'Thymine'};
+const COMP={A:'T',T:'A',C:'G',G:'C'};
+const SHAPE={A:'point',T:'notch',C:'bump',G:'socket'};
+const FONT='Verdana, Arial, sans-serif';
+const svg=document.getElementById('sim');
+const $=id=>document.getElementById(id);
+const rowY=i=>Y0+i*DY;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const smooth=t=>t*t*(3-2*t);
+
+let S, slots=[], parts=[], drag=null, picked=null, anim=null;
+
+function reset(){
+  S={phase:'build',
+     L:Array.from({length:ROWS},()=>({p:false,n:null})),
+     R:Array.from({length:ROWS},()=>({p:false,n:null})),
+     N1:Array(ROWS).fill(null), N2:Array(ROWS).fill(null),
+     split:Array(ROWS).fill(0), hel:-100, polRow:[0,0]};
+  drag=null;picked=null;if(anim)cancelAnimationFrame(anim);anim=null;
+  say('Tip: tap any part of the molecule to see its name.');
+  $('compare').hidden=true;
+  update();
+}
+
+/* ---------- drawing helpers (return SVG markup) ---------- */
+function basePath(b,M,y,dir){
+  const F=M-dir*85, N=M, h=12, sh=SHAPE[b];
+  let d=`M${F},${y-h} L${N},${y-h} `;
+  if(sh==='point') d+=`L${N+dir*10},${y} L${N},${y+h} `;
+  else if(sh==='notch') d+=`L${N-dir*10},${y} L${N},${y+h} `;
+  else { const out=sh==='bump'; const sweep=(dir>0)===out?1:0; d+=`L${N},${y-8} A8 8 0 0 ${sweep} ${N},${y+8} L${N},${y+h} `; }
+  d+=`L${F},${y+h} Z`;
+  return `<path d="${d}" fill="${COL[b]}" stroke="#1f2937" stroke-width="1.5" stroke-linejoin="round"/>`+
+         `<text x="${(F+N)/2}" y="${y+5}" text-anchor="middle" font-family="${FONT}" font-size="15" font-weight="700" fill="#111827">${b}</text>`;
+}
+function sugar(x,y){
+  let pts=[];for(let k=0;k<5;k++){const a=-Math.PI/2+k*2*Math.PI/5;pts.push((x+Math.cos(a)*16).toFixed(1)+','+(y+Math.sin(a)*16).toFixed(1))}
+  return `<polygon points="${pts.join(' ')}" fill="#F3F8D2" stroke="#7C8B32" stroke-width="2"/>`;
+}
+function phosphate(x,y){return `<circle cx="${x}" cy="${y}" r="11" fill="#9FD8F2" stroke="#2F7FA6" stroke-width="2"/><circle cx="${x-3}" cy="${y-3}" r="3" fill="#fff" opacity=".7"/>`}
+function nucleoside(b,M,y,dir){const sx=M-dir*110;return `<line x1="${sx}" y1="${y}" x2="${M-dir*85}" y2="${y}" stroke="#7C8B32" stroke-width="3"/>`+sugar(sx,y)+basePath(b,M,y,dir)}
+function nucleotide(b,M,y,dir){const px=M-dir*150,sx=M-dir*110;return `<line x1="${px}" y1="${y}" x2="${sx}" y2="${y}" stroke="#475569" stroke-width="4"/>`+phosphate(px,y)+nucleoside(b,M,y,dir)}
+function dashSlot(kind,M,y,dir){
+  const px=M-dir*150,sx=M-dir*110,F=M-dir*85;
+  const st='fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 4"';
+  if(kind==='p')return `<circle cx="${px}" cy="${y}" r="11" ${st}/>`;
+  let pts=[];for(let k=0;k<5;k++){const a=-Math.PI/2+k*2*Math.PI/5;pts.push((sx+Math.cos(a)*16).toFixed(1)+','+(y+Math.sin(a)*16).toFixed(1))}
+  return `<polygon points="${pts.join(' ')}" ${st}/><rect x="${Math.min(F,M)}" y="${y-12}" width="85" height="24" rx="3" ${st}/>`;
+}
+
+/* Draws one strand. Ms = meeting-line x for each row, dir=+1 (bases point right) or -1 (bases point left).
+   get(i) -> {p:bool, n:base|null}. key identifies the strand for slots. */
+function strand(Ms,dir,get,kind,key,showSlots,collect){
+  let back='',body='';
+  const col=kind==='new'?'#5EC4B6':'#334155';
+  for(let i=0;i<ROWS;i++){
+    const it=get(i),y=rowY(i),M=Ms[i],px=M-dir*150,sx=M-dir*110;
+    if(it.p&&it.n)back+=`<line x1="${px}" y1="${y}" x2="${sx}" y2="${y}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+    if(i<ROWS-1){const nx=get(i+1),M2=Ms[i+1];if(it.n&&nx.p)back+=`<line x1="${sx}" y1="${y}" x2="${M2-dir*150}" y2="${rowY(i+1)}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`}
+    if(it.p)body+=phosphate(px,y);else if(showSlots)body+=dashSlot('p',M,y,dir);
+    if(it.n)body+=nucleoside(it.n,M,y,dir);else if(showSlots)body+=dashSlot('n',M,y,dir);
+    if(collect){
+      if(it.p)parts.push({x:px,y,r:13,t:'phosphate'});
+      if(it.n){parts.push({x:sx,y,r:17,t:'sugar'});parts.push({x:M-dir*42,y,r:30,ry:13,t:'base',b:it.n})}
+      if(showSlots){
+        if(!it.p&&key!=='N1'&&key!=='N2')slots.push({key,i,kind:'p',x:px,y});
+        if(!it.n)slots.push({key,i,kind:(key==='N1'||key==='N2')?'nt':'ns',x:sx,y,bx:M-dir*42});
+      }
+    }
+  }
+  return back+body;
+}
+
+function trayItems(){
+  const items=[];
+  if(S.phase==='build'||S.phase==='built'){
+    ['A','A','C','C','G','G','T','T'].forEach((b,k)=>items.push({type:'ns',b,M:1015,y:100+k*44}));
+    items.push({type:'p',x:905,y:530});items.push({type:'p',x:955,y:530});
+  }else if(S.phase==='pol'||S.phase==='done'){
+    ['A','C','G','T'].forEach((b,k)=>items.push({type:'nt',b,M:1030,y:100+k*50}));
+    ['A','C','G','T'].forEach((b,k)=>items.push({type:'nt',b,M:1030,y:360+k*50}));
+  }
+  return items;
+}
+function drawItem(it,x,y){ // x,y = anchor position for ghosts
+  if(it.type==='p')return phosphate(x??it.x,y??it.y);
+  if(it.type==='ns'){const M=x!=null?x+110:it.M;return nucleoside(it.b,M,y??it.y,1)}
+  const M=x!=null?x+110:it.M;return nucleotide(it.b,M,y??it.y,1);
+}
+function itemAnchor(it){return it.type==='p'?{x:it.x,y:it.y}:{x:it.M-110,y:it.y}}
+
+function markup(st,opt){
+  const collect=!!opt.collect;
+  if(collect){slots=[];parts=[]}
+  let m=`<rect x="0" y="0" width="1100" height="610" fill="#FBFCFE"/>`;
+  m+=`<g opacity=".5">`;for(let x=20;x<830;x+=40)m+=`<line x1="${x}" y1="0" x2="${x}" y2="610" stroke="#EEF2F8"/>`;m+=`</g>`;
+  const build=st.phase==='build'||st.phase==='built';
+  const LM=[],RM=[];for(let i=0;i<ROWS;i++){LM.push(MID-SHIFT*st.split[i]);RM.push(MID+SHIFT*st.split[i])}
+  const rep=!build;
+  if(rep){
+    const lab=(x,t,c)=>`<text x="${x}" y="58" text-anchor="middle" font-family="${FONT}" font-size="14" font-weight="700" fill="${c}">${t}</text>`;
+    if(st.phase!=='helicase'){
+      m+=lab(MID-SHIFT-110,'Original strand','#334155')+lab(MID+SHIFT+110,'Original strand','#334155');
+      if(st.phase==='pol'||st.phase==='done'){m+=lab(MID-SHIFT+110,'New strand','#1F8F80')+lab(MID+SHIFT-110,'New strand','#1F8F80')}
+    }
+    if(st.phase==='done'){
+      m+=`<text x="${MID-SHIFT}" y="30" text-anchor="middle" font-family="${FONT}" font-size="16" font-weight="700" fill="#4338CA">Daughter DNA molecule 1</text>`;
+      m+=`<text x="${MID+SHIFT}" y="30" text-anchor="middle" font-family="${FONT}" font-size="16" font-weight="700" fill="#4338CA">Daughter DNA molecule 2</text>`;
+    }
+  }
+  m+=strand(LM,1,i=>st.L[i],'orig','L',st.phase==='build',collect);
+  m+=strand(RM,-1,i=>st.R[i],'orig','R',st.phase==='build',collect);
+  if(st.phase==='pol'||st.phase==='done'){
+    const n1=Array(ROWS).fill(MID-SHIFT),n2=Array(ROWS).fill(MID+SHIFT);
+    m+=strand(n1,-1,i=>({p:!!st.N1[i],n:st.N1[i]}),'new','N1',st.phase==='pol',collect);
+    m+=strand(n2,1,i=>({p:!!st.N2[i],n:st.N2[i]}),'new','N2',st.phase==='pol',collect);
+    if(st.phase==='pol'){
+      const r1=st.N1.findIndex(v=>!v),r2=st.N2.findIndex(v=>!v);
+      if(r1>=0)m+=polymerase(MID-SHIFT+140,rowY(r1)-30);
+      if(r2>=0)m+=polymerase(MID+SHIFT-140,rowY(r2)-30);
+    }
+  }
+  if(st.phase==='helicase'&&st.hel>-60&&st.hel<660)m+=helicase(MID,st.hel);
+  if(opt.tray){
+    m+=`<rect x="${TRAYX}" y="10" width="250" height="590" rx="12" fill="#F4F6FB" stroke="#C9D4E4" stroke-width="2"/>`;
+    const items=trayItems();
+    const head=(y,t)=>`<text x="${TRAYX+125}" y="${y}" text-anchor="middle" font-family="${FONT}" font-size="16" font-weight="700" fill="#16233A">${t}</text>`;
+    if(build){m+=head(62,'Nucleosides')+`<line x1="${TRAYX+20}" y1="490" x2="${TRAYX+230}" y2="490" stroke="#C9D4E4" stroke-width="2"/>`+head(510,'Phosphates')}
+    else if(st.phase==='pol'||st.phase==='done'){m+=head(62,'Nucleotides')+`<line x1="${TRAYX+20}" y1="300" x2="${TRAYX+230}" y2="300" stroke="#C9D4E4" stroke-width="2"/>`+head(322,'Nucleotides')}
+    else m+=`<text x="${TRAYX+125}" y="300" text-anchor="middle" font-family="${FONT}" font-size="15" fill="#55657E">Enzymes at work…</text>`;
+    items.forEach(it=>{
+      const sel=picked&&picked===it;
+      if(sel){const a=itemAnchor(it);m+=`<rect x="${TRAYX+10}" y="${a.y-21}" width="230" height="42" rx="10" fill="#E0E7FF" stroke="#4338CA" stroke-width="2"/>`}
+      m+=drawItem(it);
+    });
+    if(collect)S._tray=items;
+  }
+  if(opt.ghost){const g=opt.ghost;m+=`<g opacity=".85">${drawItem(g.it,g.x,g.y)}</g>`}
+  return m;
+}
+function helicase(x,y){
+  return `<g><path d="M${x-34},${y-6} A36 30 0 1 1 ${x+34},${y-6} L${x+14},${y+22} L${x},${y+6} L${x-14},${y+22} Z" fill="#8B5CF6" stroke="#4C1D95" stroke-width="3"/>`+
+  `<circle cx="${x-12}" cy="${y-14}" r="4" fill="#fff"/><circle cx="${x+12}" cy="${y-14}" r="4" fill="#fff"/>`+
+  `<rect x="${x-52}" y="${y-62}" width="104" height="22" rx="6" fill="#fff" opacity=".9"/><text x="${x}" y="${y-46}" text-anchor="middle" font-family="${FONT}" font-size="14" font-weight="700" fill="#4C1D95">DNA helicase</text></g>`;
+}
+function polymerase(x,y){
+  return `<g><ellipse cx="${x}" cy="${y}" rx="30" ry="22" fill="#FB923C" stroke="#9A3412" stroke-width="3"/>`+
+  `<circle cx="${x-9}" cy="${y-5}" r="3.5" fill="#fff"/><circle cx="${x+9}" cy="${y-5}" r="3.5" fill="#fff"/>`+
+  `<rect x="${x-50}" y="${y+25}" width="100" height="18" rx="5" fill="#fff" opacity=".9"/><text x="${x}" y="${y+39}" text-anchor="middle" font-family="${FONT}" font-size="12" font-weight="700" fill="#9A3412">DNA polymerase</text></g>`;
+}
+
+function render(){svg.innerHTML=markup(S,{tray:true,collect:true,ghost:drag&&drag.moved?drag:null})}
+
+/* ---------- state + hints ---------- */
+const leftDone=()=>S.L.every(r=>r.p&&r.n), rightNs=()=>S.R.every(r=>r.n), rightDone=()=>S.R.every(r=>r.p&&r.n);
+function update(){
+  let tag='Build',h='';
+  if(S.phase==='build'){
+    if(!leftDone())h='<b>Build the left side:</b> drag a <b>phosphate</b> and a <b>nucleoside</b> into each dotted spot on the left. You choose the order of the bases.';
+    else if(!rightNs())h='<b>Build the right side:</b> drag the nucleoside whose base <b>fits</b> each base on the left. Look at the shapes of the ends!';
+    else if(!rightDone())h='<b>Finish the right side:</b> drag a phosphate into each dotted spot on the right.';
+    if(leftDone()&&rightDone()){S.phase='built'}
+  }
+  if(S.phase==='built'){tag='Build';h='The DNA molecule is complete. Record the left and right sides on your handout, then take a picture. When you are ready, click <b>Release enzyme</b>.'}
+  if(S.phase==='helicase'){tag='Replication';h='<b>DNA helicase</b> has been released. Watch what it does to the DNA molecule.'}
+  if(S.phase==='unzipped'){tag='Replication';h='DNA helicase is finished. Look at what happened to the molecule. Then click <b>Release enzyme</b> again to release <b>DNA polymerase</b>.'}
+  if(S.phase==='pol'){tag='Replication';h='<b>DNA polymerase</b> has been released. Drag nucleotides from the right onto the dotted spots on <b>both</b> strands.'}
+  if(S.phase==='done'){tag='Replication';h='Replication is complete! Compare the two daughter DNA molecules with each other and with the original. Take a picture for your handout.'}
+  $('stepTag').textContent=tag;$('hint').innerHTML=h;
+  $('enzyme').disabled=!(S.phase==='built'||S.phase==='unzipped');
+  $('compare').hidden=S.phase!=='done';
+  render();
+}
+function say(t,kind){const m=$('msg');m.innerHTML=t;m.className='msg'+(kind?' '+kind:'')}
+
+/* ---------- enzymes ---------- */
+$('enzyme').onclick=()=>{
+  picked=null;
+  if(S.phase==='built'){
+    S.phase='helicase';S.hel=-40;update();say('DNA helicase released.');
+    let last=performance.now();
+    const step=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;S.hel+=dt*130;
+      for(let i=0;i<ROWS;i++)S.split[i]=smooth(clamp((S.hel-rowY(i)+10)/110,0,1));
+      render();
+      if(S.hel<700)anim=requestAnimationFrame(step);else{S.split.fill(1);S.phase='unzipped';anim=null;say('The two strands are now apart.');update()}};
+    anim=requestAnimationFrame(step);
+  }else if(S.phase==='unzipped'){
+    S.phase='pol';say('DNA polymerase released. Two groups of nucleotides appeared on the right.');update();
+  }
+};
+
+/* ---------- pointer input: drag, or tap to pick then tap to place ---------- */
+function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function hitTray(pt){const items=S._tray||[];for(const it of items){const a=itemAnchor(it);if(Math.abs(pt.y-a.y)<21&&pt.x>TRAYX+10&&pt.x<TRAYX+240)return it}return null}
+function hitPart(pt){for(const p of parts){const ry=p.ry||p.r;if(((pt.x-p.x)/p.r)**2+((pt.y-p.y)/ry)**2<=1)return p}return null}
+function bestSlot(it,ax,ay){
+  const want=it.type==='p'?'p':it.type==='ns'?'ns':'nt';let best=null,bd=1e9;
+  for(const s of slots){if(s.kind!==want)continue;let d=Math.hypot(ax-s.x,ay-s.y);if(s.bx!=null)d=Math.min(d,Math.hypot(ax+70-s.bx,ay-s.y),Math.hypot(ax-s.bx,ay-s.y));if(d<bd){bd=d;best=s}}
+  return bd<60?best:null;
+}
+function place(it,s){
+  if(!s){say('Drop it on a dotted spot that matches the part.','bad');return false}
+  const b=it.b;
+  if(s.key==='L'){if(it.type==='p')S.L[s.i].p=true;else S.L[s.i].n=b;say(it.type==='p'?'Phosphate placed.':`${NAME[b]} nucleoside placed.`,'good')}
+  else if(s.key==='R'){
+    if(it.type==='p'){S.R[s.i].p=true;say('Phosphate placed.','good')}
+    else{const l=S.L[s.i].n;
+      if(!l){say('Put a nucleoside on the left side of this row first.','bad');return false}
+      if(b!==COMP[l]){say(`That base doesn’t fit with ${NAME[l]} (${l}). Look at the shapes of the ends: which base locks into it?`,'bad');return false}
+      S.R[s.i].n=b;say(`It fits! ${NAME[b]} pairs with ${NAME[l]}.`,'good')}
+  }else{
+    const other=s.key==='N1'?S.L[s.i].n:S.R[s.i].n;
+    if(b!==COMP[other]){say(`DNA polymerase won’t add that one. It doesn’t pair with the ${NAME[other]} (${other}) on the strand.`,'bad');return false}
+    (s.key==='N1'?S.N1:S.N2)[s.i]=b;say(`DNA polymerase added the ${NAME[b]} nucleotide to the new strand.`,'good');
+    if(S.N1.every(Boolean)&&S.N2.every(Boolean))S.phase='done';
+  }
+  update();return true;
+}
+const INFO={phosphate:'This is a <b>phosphate</b>.',sugar:'This is a <b>deoxyribose sugar</b> (the pentagon).'};
+svg.addEventListener('pointerdown',e=>{
+  if(S.phase==='helicase')return;
+  const pt=svgPt(e),it=hitTray(pt);
+  if(it){
+    const a=itemAnchor(it);drag={it,dx:pt.x-a.x,dy:pt.y-a.y,x:a.x,y:a.y,sx:pt.x,sy:pt.y,moved:false};
+    try{svg.setPointerCapture(e.pointerId)}catch(_){}
+    e.preventDefault();return;
+  }
+  drag={none:true,sx:pt.x,sy:pt.y};
+});
+svg.addEventListener('pointermove',e=>{
+  if(!drag||drag.none)return;const pt=svgPt(e);
+  if(!drag.moved&&Math.hypot(pt.x-drag.sx,pt.y-drag.sy)>8){drag.moved=true;picked=null}
+  if(drag.moved){drag.x=pt.x-drag.dx;drag.y=pt.y-drag.dy;render()}
+});
+svg.addEventListener('pointerup',e=>{
+  if(!drag)return;const pt=svgPt(e),d=drag;drag=null;
+  if(d.none){
+    if(picked){const s=bestSlot(picked,pt.x,pt.y)||bestSlot(picked,pt.x-60,pt.y);if(s){if(place(picked,s))picked=null;render();return}}
+    const p=hitPart(pt);
+    if(p){say(p.t==='base'?`This is a <b>nitrogenous base</b>: ${NAME[p.b]} (${p.b}).`:INFO[p.t])}
+    else if(picked){picked=null;say('Put that part back.')}
+    render();return;
+  }
+  if(d.moved){place(d.it,bestSlot(d.it,d.x,d.y));render();return}
+  // a tap on a tray item: pick it up and name it
+  picked=d.it;
+  const it=d.it;
+  if(it.type==='p')say('Phosphate picked up. Now tap a dotted circle to place it.');
+  else if(it.type==='ns')say(`<b>Nucleoside</b> picked up: a deoxyribose sugar + the nitrogenous base ${NAME[it.b]} (${it.b}). Now tap a dotted spot.`);
+  else say(`<b>Nucleotide</b> picked up: a phosphate + a deoxyribose sugar + the nitrogenous base ${NAME[it.b]} (${it.b}). Now tap a dotted spot.`);
+  render();
+});
+svg.addEventListener('pointercancel',()=>{drag=null;render()});
+
+/* ---------- pictures ---------- */
+function snapshot(st,title,text){
+  const inner=markup(st,{tray:false});
+  const src=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 610" width="1660" height="1220">${inner}</svg>`;
+  const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=1660;c.height=1220;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    let url;try{url=c.toDataURL('image/png')}catch(_){url=img.src}
+    $('mImg').src=url;$('mDl').href=url;$('mTitle').textContent=title;$('mText').innerHTML=text;$('modal').hidden=false;$('mClose').focus()};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src);
+}
+const COPY='<b>To copy it:</b> on an iPad, press and hold the picture, then tap <b>Copy</b>. On a computer, right-click the picture and choose <b>Copy Image</b>. Then paste it into your handout.';
+$('camera').onclick=()=>snapshot(S,'Your picture',COPY);
+$('compare').onclick=()=>{const o={...S,phase:'built',split:Array(ROWS).fill(0)};snapshot(o,'Original DNA molecule','This is the DNA molecule you built before replication. Compare it with the two daughter DNA molecules.')};
+$('mClose').onclick=()=>{$('modal').hidden=true;$('camera').focus()};
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').hidden=true});
+$('reset').onclick=()=>{if(confirmReset())reset()};
+function confirmReset(){if(S.phase==='build'&&!S.L.some(r=>r.p||r.n))return true;return window.confirm('Start over? Your DNA molecule will be cleared.')}
+
+reset();
+})();
+</script>
+</body>
+</html>
